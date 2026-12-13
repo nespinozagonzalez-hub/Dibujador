@@ -123,6 +123,33 @@ python3 ganchos.py g10 --stills 4,10    # fotogramas para revisar
 Los tipos de ronda nuevos están en `hooks.py` (`ClueRound`, `SentenceRound`, `MemoryRound`, `RapidRound`,
 `TruthsRound`, `BlinkGridRound`) y se pueden usar también en vídeos de varias rondas para YouTube.
 
+## Cápsulas de contenido para docentes (cuarta tanda)
+
+Reels de 44-45 s que explican una idea de didáctica con piezas de papel recortado, siguiendo los guiones de
+GamiAula: fondo celeste, azul tinta, coral y verde petróleo para marcar cambios, la pregunta arriba desde el
+primer cuadro, los rótulos quietos al menos dos segundos y la fuente al pie. La locución va como subtítulos
+(dos líneas como máximo), así sirven de apunte para grabar la voz encima; la música queda baja para la voz.
+El borde derecho y la franja de abajo quedan libres para la interfaz de Instagram.
+
+| Cápsula | Pregunta | Qué se ve | Fuente | Duración |
+|---|---|---|---|---|
+| `c01` taxonomía de Bloom | ¿Cómo sabemos que alguien entendió? | una mano pone «Comprender las reglas» en un tablero; la tarjeta se da vuelta (explica), una jugada en la casilla roja (aplica), una regla de desempate escrita y probada con dados (crea) | Krathwohl, 2002 | 44 s |
+| `c05` cooperación y roles | Cuando el trabajo grupal lo hace una persona | uno arma la torre solo, se rebobina, aparece la meta común, tres roles desde arriba (propone, construye, comprueba), cada uno explica una decisión y los roles rotan | Johnson y Johnson, 2009 | 45 s |
+| `c06` organización del aula | La misma sala, tres formas de usarla | nueve pupitres que pasan a filas (trabajo individual), U (discusión) e islas (proyecto), y los tres planos lado a lado | Wannarka y Ruhl, 2008 | 44 s |
+
+```bash
+python3 c01_bloom.py                    # -> videos/c01_taxonomia_bloom.mp4 (+ _portada.jpg)
+python3 c06_sala.py --stills 8,20,40    # fotogramas para revisar
+```
+
+El motor está en `capsula.py` (piezas de papel, personajes, manos, tarjetas que se dan vuelta, cámara, subtítulos,
+sonidos de papel, lápiz y fichas). Cada cápsula es un archivo con sus planos y tiempos.
+
+Pendientes de la serie: Marzano y Kendall, piensa-conversa-comparte, rompecabezas (Jigsaw), estaciones de
+aprendizaje, pregunta bisagra, DUA y andamiaje (guiones de GamiAula), más técnicas cooperativas simples
+(Pujolàs), neuromitos, estudiar mejor (recuperar y espaciar), tiempo de espera (Rowe) y gamificar no es poner
+puntos.
+
 ## Más ideas para la próxima tanda
 
 - ¿Qué fracción no vale ½? (2/4, 3/6, 5/10 … y una 3/5) · pizarra
