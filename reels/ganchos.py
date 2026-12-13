@@ -1,6 +1,7 @@
-"""ganchos.py -- the hook series: one question per reel (15-25 s), the hook is the title from the very first frame,
-then the countdown, the reveal and a closing call to comment. Each reel is a block of data below: change the emojis,
-the words or the answers and render again (a saying becomes a film, a singer becomes a footballer ...).
+"""ganchos.py -- the hook series: the hook is the title from the very first frame, then the countdown, the reveal and
+a closing call to comment. Most reels ask one question (15-30 s); the guessing ones (g01, g01b, g02) play five rounds
+(about 50 s): their `round` returns a list and `label` names the pill ("DICHO 2/5"). Each reel is a block of data
+below: change the emojis, the words or the answers and render again (a saying becomes a film, a singer a footballer ...).
 
     python3 ganchos.py g01                 # one reel  -> videos/g01_dicho_emoji.mp4 (+ _portada.jpg)
     python3 ganchos.py all                 # the whole series
@@ -29,20 +30,36 @@ def outro(icon, line1, line2, line3=None):
 
 # ================================================================ the series: one block per reel
 REELS = {
-    'g01': dict(
+    'g01': dict(                                    # five sayings, like the first dichos reel
         file='g01_dicho_emoji', style='editorial', hook=('¿QUÉ DICHO SE ESCONDE', 'EN ESTOS EMOJIS?'),
-        round=lambda: Q.EmojiRound('🦐 😴 🌊', 'Camarón que se duerme, se lo lleva la corriente',
-                                   category='DICHO POPULAR', think=7, show=4.5),
-        outro=outro('🏠', '¿Cómo lo dicen en tu casa?', 'Escribe tu versión en comentarios')),
-    'g01b': dict(                                   # the same reel with a film instead of a saying
+        label='DICHO',
+        round=lambda: [Q.EmojiRound(e, a, category='', think=6, show=3.5) for e, a in [
+            ('🦐 😴 🌊', 'Camarón que se duerme, se lo lleva la corriente'),
+            ('👄 💀 🐟', 'Por la boca muere el pez'),
+            ('👀 🚫 ❤️ 🚫', 'Ojos que no ven, corazón que no siente'),
+            ('⏰ 🌅 🙏', 'Al que madruga, Dios lo ayuda'),
+            ('🐒 👗 = 🐒', 'Aunque la mona se vista de seda, mona se queda')]],
+        outro=outro('🏠', '¿Cuántos adivinaste? __ / 5', '¿Cómo los dicen en tu casa?')),
+    'g01b': dict(                                   # the same reel with films instead of sayings
         file='g01b_pelicula_emoji', style='pastel_blue', hook=('¿QUÉ PELÍCULA SE ESCONDE', 'EN ESTOS EMOJIS?'),
-        round=lambda: Q.EmojiRound('❄️ 👸 👸 ⛄', 'Frozen', category='PELÍCULA', think=6, show=4.0),
-        outro=outro('🍿', '¿La adivinaste?', 'Deja otra película en emojis')),
+        label='PELÍCULA',
+        round=lambda: [Q.EmojiRound(e, a, category='', think=5, show=3.0) for e, a in [
+            ('❄️ 👸 👸 ⛄', 'Frozen'),
+            ('🦁 👑', 'El rey león'),
+            ('🚢 🧊 💔', 'Titanic'),
+            ('🧸 🤠 🚀', 'Toy Story'),
+            ('🏠 🎈 🎈 👴', 'Up')]],
+        outro=outro('🍿', '¿Cuántas adivinaste? __ / 5', 'Deja otra película en emojis')),
     'g02': dict(
-        file='g02_pelicula_sin_vocales', style='aurora', hook=('¿RECONOCES ESTA PELÍCULA', 'CON PURAS CONSONANTES?'),
-        round=lambda: Q.NoVowelRound('UNA NOCHE EN EL MUSEO', 'PELÍCULA', think=8, show=4.0,
-                                     hint='Las exhibiciones cobran vida'),
-        outro=outro('🎬', '¿Antes o después de la pista?', 'Comenta ANTES o DESPUÉS')),
+        file='g02_pelicula_sin_vocales', style='aurora', hook=('¿RECONOCES ESTAS PELÍCULAS', 'CON PURAS CONSONANTES?'),
+        label='PELÍCULA',
+        round=lambda: [Q.NoVowelRound(a, '', think=6, show=3.5, hint=t) for a, t in [
+            ('UNA NOCHE EN EL MUSEO', 'Las exhibiciones cobran vida'),
+            ('HARRY POTTER', 'Un niño mago con gafas'),
+            ('LA BELLA Y LA BESTIA', 'Una rosa encantada'),
+            ('MI VILLANO FAVORITO', 'Unos ayudantes amarillos'),
+            ('EL SEÑOR DE LOS ANILLOS', 'Un anillo que hay que destruir')]],
+        outro=outro('🎬', '¿Cuántas adivinaste? __ / 5', 'Comenta cuántas sacaste sin pista')),
     'g03': dict(
         file='g03_quien_es', style='synthwave', hook=('¿CON CUÁNTOS EMOJIS', 'ADIVINAS A LA CANTANTE?'),
         round=lambda: H.ClueRound(['🇨🇴', '🎤', '🐺'], 'Shakira', sub='Cantante colombiana',
@@ -414,13 +431,14 @@ def make(key):
     class Reel(Q.Quiz):
         name = spec['file']
         title = spec['hook']
-        label = ''
+        label = spec.get('label', '')
         hook = True
         theme = THEMES[spec['style']]
         outro_show = 3.0
 
         def rounds(self, long=False):
-            return [spec['round']()]
+            r = spec['round']()
+            return r if isinstance(r, list) else [r]
 
         def paint(self, L):
             return PAINTERS[spec['style']](L)
