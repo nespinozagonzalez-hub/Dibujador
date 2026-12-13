@@ -1,6 +1,7 @@
 """ganchos.py -- the hook series: the hook is the title from the very first frame, then the countdown, the reveal and
-a closing call to comment. Most reels ask one question (15-30 s); the guessing ones (g01, g01b, g02) play five rounds
-(about 50 s): their `round` returns a list and `label` names the pill ("DICHO 2/5"). Each reel is a block of data
+a closing call to comment. The guessing reels play four or five rounds (about 50-60 s): their `round` returns a list
+and `label` names the pill ("DICHO 2/5"); the others are a single challenge (15-30 s). g01 is already published:
+leave it as it is. Each reel is a block of data
 below: change the emojis, the words or the answers and render again (a saying becomes a film, a singer a footballer ...).
 
     python3 ganchos.py g01                 # one reel  -> videos/g01_dicho_emoji.mp4 (+ _portada.jpg)
@@ -60,17 +61,32 @@ REELS = {
             ('MI VILLANO FAVORITO', 'Unos ayudantes amarillos'),
             ('EL SEÑOR DE LOS ANILLOS', 'Un anillo que hay que destruir')]],
         outro=outro('🎬', '¿Cuántas adivinaste? __ / 5', 'Comenta cuántas sacaste sin pista')),
-    'g03': dict(
-        file='g03_quien_es', style='synthwave', hook=('¿CON CUÁNTOS EMOJIS', 'ADIVINAS A LA CANTANTE?'),
-        round=lambda: H.ClueRound(['🇨🇴', '🎤', '🐺'], 'Shakira', sub='Cantante colombiana',
-                                  ask='¿Con qué pista la adivinaste?', category='¿QUIÉN ES?', think=9),
-        outro=outro('🎤', '¿Con cuántas pistas?', 'Comenta 1, 2 o 3')),
-    'g04': dict(
-        file='g04_palabra_justa', style='notebook', hook=('LA SALA ESTABA ABARROTADA.', '¿CÓMO ESTABA?'),
-        round=lambda: H.SentenceRound('*abarrotada*', ['Llena', 'Silenciosa', 'Desordenada'], 0,
-                                      prompt='Elige lo que significa', note='Abarrotada = llena a tope',
-                                      category='VOCABULARIO', think=7, show=6.0),
-        outro=outro('📚', '¿Acertaste?', 'Usa «abarrotada» en una frase')),
+    'g03': dict(                                    # five famous people, three emoji clues each
+        file='g03_quien_es', style='synthwave', hook=('¿CON CUÁNTOS EMOJIS', 'ADIVINAS AL PERSONAJE?'),
+        label='¿QUIÉN ES?',
+        round=lambda: [H.ClueRound(c, a, sub=sub, think=7.2, show=3.6) for c, a, sub in [
+            (['🇨🇴', '🎤', '🐺'], 'Shakira', 'Cantante colombiana'),
+            (['🇦🇷', '⚽', '🐐'], 'Lionel Messi', 'Futbolista argentino'),
+            (['🇲🇽', '🎨', '🌺'], 'Frida Kahlo', 'Pintora mexicana'),
+            (['🧑‍🔬', '👅', 'E=mc²'], 'Albert Einstein', 'Físico, el de la relatividad'),
+            (['🇨🇱', '📝', '👩‍🏫'], 'Gabriela Mistral', 'Poeta y profesora chilena, Premio Nobel')]],
+        outro=outro('🎤', '¿Cuántos adivinaste? __ / 5', '¿Con cuántas pistas? Comenta')),
+    'g04': dict(                                    # four words in context, each one acted out at the reveal
+        file='g04_palabra_justa', style='notebook', hook=('¿QUÉ SIGNIFICA', 'LA PALABRA DESTACADA?'),
+        label='PALABRA',
+        round=lambda: [
+            H.SentenceRound('La sala estaba *abarrotada*.', ['Llena', 'Silenciosa', 'Desordenada'], 0,
+                            prompt='Elige lo que significa', note='Abarrotada = llena a tope', think=7, show=5.5),
+            H.SentenceRound('El gato entró *sigiloso*.', ['Muy rápido', 'Sin hacer ruido', 'Mojado'], 1,
+                            prompt='Elige lo que significa', note='Sigiloso = sin hacer ruido', think=7, show=4.5,
+                            pic='🐈 🤫'),
+            H.SentenceRound('La sopa estaba *insípida*.', ['Muy salada', 'Muy caliente', 'Sin sabor'], 2,
+                            prompt='Elige lo que significa', note='Insípida = sin sabor', think=7, show=4.5,
+                            pic='🥣 😐'),
+            H.SentenceRound('El arcoíris fue *efímero*.', ['Duró poco', 'Fue enorme', 'Tuvo muchos colores'], 0,
+                            prompt='Elige lo que significa', note='Efímero = que dura poco', think=7, show=4.5,
+                            pic='🌈 ⏱️')],
+        outro=outro('📚', '¿Cuántas acertaste? __ / 4', 'Comenta una frase con una de ellas')),
     'g05': dict(
         file='g05_mercado', style='chalk', hook=('¿CUÁNTO VALE', 'EL JAMÓN?'),
         round=lambda: Q.EquationRound(
@@ -95,13 +111,27 @@ REELS = {
                                    ['Lo estoy viendo ahora mismo', '¡Me encanta ganar!', '¡Por supuesto!'],
                                    per=2, show=5.5, category='3 PREGUNTAS · 2 SEGUNDOS'),
         outro=outro('🙊', '¿Se te escapó alguno?', 'Comenta tu mejor respuesta')),
-    'g10': dict(
-        file='g10_dos_verdades', style='cyanotype', hook=('¿CUÁL ES INVENTADA?', 'DATOS SOBRE LOS PULPOS'),
-        round=lambda: H.TruthsRound('🐙', [('❤️❤️❤️', 'Tiene tres corazones'), ('💙', 'Su sangre es azul'),
-                                           ('🦴', 'Tiene huesos en los brazos')], 2,
-                                    note='El pulpo no tiene ni un hueso: por eso pasa por rendijas diminutas.',
-                                    category='DOS VERDADES Y UNA FALSA', think=8, show=6.0),
-        outro=outro('🐙', '¿Te engañó?', 'Comenta otro animal para la serie')),
+    'g10': dict(                                    # four sea animals: the background is the octopus sun print
+        file='g10_dos_verdades', style='cyanotype', hook=('¿CUÁL ES INVENTADA?', 'ANIMALES DEL MAR'),
+        label='ANIMAL',
+        round=lambda: [
+            H.TruthsRound('🐙', [('❤️❤️❤️', 'Tiene tres corazones'), ('💙', 'Su sangre es azul'),
+                                 ('🦴', 'Tiene huesos en los brazos')], 2,
+                          note='El pulpo no tiene ni un hueso: por eso pasa por rendijas diminutas.',
+                          category='PULPO', think=8, show=4.5),
+            H.TruthsRound('🐢', [('🏠', 'Puede salir de su caparazón'), ('🏖️', 'Vuelve a la playa donde nació para poner sus huevos'),
+                                 ('🎂', 'Puede vivir más de 50 años')], 0,
+                          note='Su caparazón está unido a la columna: no puede salir de él.',
+                          category='TORTUGA MARINA', think=8, show=4.5),
+            H.TruthsRound('🐋', [('📏', 'Es el animal más grande que ha existido'), ('🦈', 'Come tiburones'),
+                                 ('💨', 'Respira por un orificio en la cabeza')], 1,
+                          note='Come kril, unos crustáceos diminutos: ¡toneladas al día!',
+                          category='BALLENA AZUL', think=8, show=4.5),
+            H.TruthsRound('🦈', [('🦷', 'Le salen dientes nuevos toda la vida'), ('✋', 'Su piel raspa como una lija'),
+                                 ('🍼', 'Es un mamífero, como la ballena')], 2,
+                          note='Es un pez: respira por branquias. La ballena sí es mamífero.',
+                          category='TIBURÓN', think=8, show=4.5)],
+        outro=outro('🐙', '¿Cuántas te engañaron? __ / 4', 'Comenta otro animal para la serie')),
 }
 
 

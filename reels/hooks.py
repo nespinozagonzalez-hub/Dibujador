@@ -16,6 +16,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 import engine as E
+from quiz import is_text as Q_is_text, token as Q_token
 from engine import back_out, clamp01, ease_inout, ease_out, text_layer
 from quiz import (IN, Round, circle_img, comp, comp_c, emoji_run, lerp, mark_img, rgba, row_image, rrect_img, tight,
                   token, with_alpha, wrap_fit)
@@ -87,7 +88,11 @@ class ClueRound(Round):
             q = tight(text_layer('?', int(ts * 0.62), th['pill_ink'], 'black'))
             comp(b, q, (ts - q.width) / 2, (ts - q.height) / 2)
             f = rrect_img(ts, ts, ts * 0.2, th['option_fill'], th['option_edge'], 5)
-            e = emoji_run(c, int(ts * 0.64))
+            if Q_is_text(c):                                     # a text clue such as 'E=mc²'
+                e = Q_token(c, int(ts * 0.5), th['option_ink'])
+                if e.width > ts * 0.84: e = e.resize((int(ts * 0.84), int(e.height * ts * 0.84 / e.width)), Image.LANCZOS)
+            else:
+                e = emoji_run(c, int(ts * 0.64))
             comp(f, e, (ts - e.width) / 2, (ts - e.height) / 2)
             self.backs.append(b)
             self.fronts.append(f)
@@ -149,12 +154,14 @@ class ClueRound(Round):
 # ================================================================ sentence + scene
 class SentenceRound(Round):
     """a sentence whose key word is written *between asterisks*, a prompt and three options. At the reveal the
-    right option goes green, the others leave, and a little room fills with people (the word acted out)"""
+    right option goes green, the others leave, and the word is acted out: by default a little room fills with
+    people (for «abarrotada»); with pic='🐈 🤫' a panel shows those emojis popping in instead"""
 
     def __init__(self, sentence, options, correct, prompt='¿Qué significa?', note='', category='', think=7,
-                 show=6.0, crowd=('🧑', '👩', '👨', '👧', '👦', '👵', '👴', '🙋', '🧒', '👱', '👩‍🦱', '🧔')):
+                 show=6.0, crowd=('🧑', '👩', '👨', '👧', '👦', '👵', '👴', '🙋', '🧒', '👱', '👩‍🦱', '🧔'), pic=None):
         self.sentence, self.options, self.correct, self.prompt, self.note = sentence, options, correct, prompt, note
-        self.category, self.think, self.show, self.crowd = category, think, show, crowd
+        self.category, self.think, self.show, self.crowd, self.pic = category, think, show, crowd, pic
+        self.note_at = 1.5 if pic else 3.4
 
     def build(self, Q, w, h):
         v, th = Q.L.v, Q.th
@@ -219,6 +226,22 @@ class SentenceRound(Round):
         sw, sh = (w - 90, int(h * 0.42)) if v else (int(w * 0.62), int(h * 0.44))
         self.scene_w, self.scene_h = sw, sh
         self.scene_y = h - sh / 2 - (28 if v else 24)
+        self.note_img = text_block(self.note, 38 if v else 34, th['ink'], sw - 80, 2, 'bold') if self.note else None
+        self.ems = {}
+        if self.pic:                                             # a plain panel and a few big emojis
+            self.room = self.paint_panel(sw, sh, th)
+            toks = self.pic.split()
+            size = int(min(sh * 0.46, (sw - 120) / len(toks) / 1.15))
+            gap = size * 0.18
+            ims = [emoji_run(t, size) for t in toks]
+            tw = sum(i.width for i in ims) + gap * (len(ims) - 1)
+            x = (sw - tw) / 2
+            self.pic_items = []
+            for i in ims:
+                self.pic_items.append((i, x + i.width / 2))
+                x += i.width + gap
+            self.people = []
+            return
         self.room = self.paint_room(sw, sh, th)
         rng = np.random.default_rng(4)
         rows = 3
@@ -240,8 +263,16 @@ class SentenceRound(Round):
         self.people.sort(key=lambda p: p[1])                       # draw back to front
         self.pop_at = {id(p): 1.0 + 2.2 * (k / len(self.people)) for k, p in enumerate(
             [self.people[i] for i in rng.permutation(len(self.people))])}
-        self.ems = {}
-        self.note_img = text_block(self.note, 38 if v else 34, th['ink'], sw - 80, 2, 'bold') if self.note else None
+
+    def paint_panel(self, sw, sh, th):
+        ss = 2
+        im = Image.new('RGBA', (sw * ss, sh * ss), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle((0, 0, sw * ss - 1, sh * ss - 1), 34 * ss, fill=rgba(th.get('room_wall', '#fff4dc')),
+                            outline=rgba(th['ink']), width=5 * ss)
+        fy = int(sh * 0.86 * ss)                                   # a floor line, like the room's
+        d.line((40 * ss, fy, sw * ss - 40 * ss, fy), fill=rgba(th['ink']), width=3 * ss)
+        return im.resize((sw, sh), Image.LANCZOS)
 
     def paint_room(self, sw, sh, th):
         ss = 2
@@ -284,8 +315,8 @@ class SentenceRound(Round):
         rv = s.rev
         k = (s.t - 0.05) / 0.4
         if k > 0: comp_c(layer, self.sent, w / 2, self.sent_y, clamp01(k * 3), lerp(0.7, 1, back_out(k)))
-        comp_c(layer, self.prompt_img, w / 2, self.prompt_y, clamp01((s.t - 0.3) / 0.3))
         leave = ease_inout(clamp01((rv - 0.7) / 0.45)) if rv > 0 else 0.0
+        comp_c(layer, self.prompt_img, w / 2, self.prompt_y, clamp01((s.t - 0.3) / 0.3) * (1 - leave))
         for i, (st, y) in enumerate(zip(self.pills, self.pill_ys)):
             k = ease_out((s.t - 0.35 - 0.12 * i) / 0.4)
             if k <= 0: continue
@@ -307,6 +338,12 @@ class SentenceRound(Round):
             room = with_alpha(self.room, u)
             comp(layer, room, cx - self.scene_w / 2, cy - self.scene_h / 2)
             x0, y0 = cx - self.scene_w / 2, cy - self.scene_h / 2
+            if self.pic:
+                for j, (im, px) in enumerate(self.pic_items):
+                    k = (rv - 0.9 - 0.3 * j) / 0.35
+                    if k <= 0: continue
+                    bob = 7 * math.sin(2 * math.pi * (0.8 * s.t + 0.3 * j))
+                    comp_c(layer, im, x0 + px, y0 + self.scene_h * 0.6 + bob, clamp01(k * 3), back_out(k))
             for p in self.people:
                 k = (rv - self.pop_at[id(p)]) / 0.3
                 if k <= 0: continue
@@ -314,13 +351,15 @@ class SentenceRound(Round):
                 jig = 3 * math.sin(2 * math.pi * (1.3 * s.t + p[0] * 0.01))
                 comp_c(layer, im, x0 + p[0], y0 + p[1] + jig, clamp01(k * 3), back_out(k))
             if self.note_img is not None:
-                k = (rv - 3.4) / 0.4
+                k = (rv - self.note_at) / 0.4
                 if k > 0:
                     bub = rrect_img(self.note_img.width + 50, self.note_img.height + 30, 26, '#ffffff', Q.th['ink'], 3)
                     comp(bub, self.note_img, 25, 15)
                     comp_c(layer, bub, cx, y0 + self.scene_h * 0.17, clamp01(k * 2.5), lerp(0.7, 1, back_out(k)))
 
     def sfx(self):
+        if self.pic:
+            return [(0.9 + 0.3 * j, 'pop') for j in range(len(self.pic.split()))]
         return [(1.0 + 0.55 * j, 'pop') for j in range(4)]
 
 
@@ -573,7 +612,7 @@ class TruthsRound(Round):
         self.icon_img = emoji_run(self.icon, 150 if v else 120)
         self.icon_y = h * 0.1
         cw = w - 70 if v else min(1060, w - 120)
-        ch = 150 if v else 128
+        ch = 132 if v else 116
         self.cards = []
         for j, (em, txt) in enumerate(self.statements):
             c = rrect_img(cw, ch, 36, th['option_fill'], th['option_edge'], 4)
@@ -592,14 +631,14 @@ class TruthsRound(Round):
             self.cards.append(c)
             if j == self.false_idx:
                 self.bad_edge = rrect_img(cw, ch, 36, None, th['bad'], 7)
-        top = h * 0.24
-        gap = (h * 0.79 - top - ch * 3) / 2
+        top = h * 0.2                                   # room between cards for the stamps on their bottom edge
+        gap = (h * 0.8 - top - ch * 3) / 2
         self.card_ys = [top + ch / 2 + j * (ch + gap) for j in range(3)]
         self.stamp_f = self.stamp(self.stamp_false, th['bad'], 50 if v else 44, -8)
         self.stamp_t = self.stamp(self.stamp_true, th['good'], 34 if v else 30, 6)
         self.cw = cw
         self.note_img = text_block(self.note, 36 if v else 34, th['soft'], w - 120, 2, 'bold') if self.note else None
-        self.note_y = h * 0.9
+        self.note_y = h * 0.92
 
     def stamp(self, txt, colour, size, rot):
         t = tight(text_layer(txt, size, colour, 'black'))
@@ -617,9 +656,11 @@ class TruthsRound(Round):
         if k > 0:
             bob = 8 * math.sin(2 * math.pi * 0.6 * s.t)
             comp_c(layer, self.icon_img, w / 2, self.icon_y + bob, clamp01(k * 3), back_out(k))
+        xs = []
         for j, (c, y) in enumerate(zip(self.cards, self.card_ys)):
             k = ease_out((s.t - 0.3 - 0.18 * j) / 0.4)
-            if k <= 0: continue
+            if k <= 0:
+                xs.append(None); continue
             x = w / 2 + (1 - k) * (100 if j % 2 else -100)
             a = k
             if rv > 0 and j != self.false_idx:
@@ -627,19 +668,23 @@ class TruthsRound(Round):
             if rv > 0 and j == self.false_idx:
                 x += 12 * math.sin(2 * math.pi * 9 * rv) * clamp01(1 - abs(rv - 0.45) / 0.25)
             comp_c(layer, c, x, y, a)
-            if rv > 0:
-                if j == self.false_idx:
-                    u = (rv - 0.5) / 0.25
-                    if u > 0:
-                        sc = lerp(1.8, 1.0, ease_out(min(1, u)))
-                        comp_c(layer, self.bad_edge, x, y, clamp01(u * 2))
-                        comp_c(layer, self.stamp_f, w / 2 + self.cw / 2 - self.stamp_f.width / 2 + 16,
-                               y + self.cards[j].height / 2 - 4, clamp01(u * 2), sc)
-                else:
-                    u = (rv - 0.15 - 0.15 * j) / 0.35
-                    if u > 0:
-                        comp_c(layer, self.stamp_t, w / 2 + self.cw / 2 - self.stamp_t.width / 2 + 10,
-                               y - self.cards[j].height / 2 + 6, clamp01(u * 2.5), back_out(u))
+            if rv > 0 and j == self.false_idx:
+                u = (rv - 0.5) / 0.25
+                if u > 0: comp_c(layer, self.bad_edge, x, y, clamp01(u * 2))
+            xs.append(x)
+        for j, (x, y) in enumerate(zip(xs, self.card_ys)):               # stamps go on top of every card
+            if x is None or rv <= 0: continue
+            yb = y + self.cards[j].height / 2 - 4
+            if j == self.false_idx:
+                u = (rv - 0.5) / 0.25
+                if u > 0:
+                    sc = lerp(1.8, 1.0, ease_out(min(1, u)))
+                    comp_c(layer, self.stamp_f, w / 2 + self.cw / 2 - self.stamp_f.width / 2 + 16, yb + 10, clamp01(u * 2), sc)
+            else:
+                u = (rv - 0.15 - 0.15 * j) / 0.35
+                if u > 0:
+                    comp_c(layer, self.stamp_t, w / 2 + self.cw / 2 - self.stamp_t.width / 2 + 10, yb,
+                           clamp01(u * 2.5), back_out(u))
         if self.note_img is not None and rv > 0:
             k = (rv - 1.3) / 0.4
             if k > 0: comp_c(layer, self.note_img, w / 2, self.note_y, clamp01(k * 2.5))

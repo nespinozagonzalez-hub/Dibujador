@@ -91,10 +91,10 @@ tarjeta pintada en el estilo elegido; `L.card` es el rectángulo y `L.v` dice si
 devuelve rondas `EmojiRound`, `NoVowelRound`, `ChoiceRound`, `EquationRound` o tarjetas `Card` (niveles). Las
 pinturas de fondo se guardan en `.cache/` y solo se calculan la primera vez.
 
-## Reels con gancho: 15-55 s (tercera tanda)
+## Reels con gancho: 15-60 s (tercera tanda)
 
-Los de adivinar (`g01`, `g01b`, `g02`) traen cinco rondas, como el primer reel de dichos; el resto, una sola
-pregunta. El **gancho es el título desde el primer fotograma** (para que nadie pase de largo),
+Los de adivinar traen varias rondas, como el primer reel de dichos: cinco en `g01`, `g01b`, `g02` y `g03`, cuatro
+en `g04` y `g10` (hay que leer más en cada una). El resto son un solo reto. `g01` ya está publicado: no se toca. El **gancho es el título desde el primer fotograma** (para que nadie pase de largo),
 luego la cuenta atrás, la respuesta y una tarjeta final que pide un comentario concreto. Cada reel es un bloque
 de datos en `ganchos.py`: se cambian los emojis, las palabras o las respuestas y se vuelve a generar (un dicho se
 convierte en película, una cantante en un futbolista, el pulpo en otro animal…).
@@ -104,14 +104,14 @@ convierte en película, una cantante en un futbolista, el pulpo en otro animal�
 | `g01` dichos en emojis | ¿Qué dicho se esconde en estos emojis? | 5 dichos, 6 s cada uno: 🦐😴🌊 «Camarón que se duerme…», 👄💀🐟 «Por la boca muere el pez», 👀🚫❤️🚫, ⏰🌅🙏, 🐒👗=🐒; cierre «¿Cuántos adivinaste? __/5» | Editorial | 55,5 s |
 | `g01b` películas en emojis | ¿Qué película se esconde…? | el mismo reel con 5 películas, 5 s cada una: Frozen, El rey león, Titanic, Toy Story, Up | PastelUI | 48 s |
 | `g02` películas sin vocales | ¿Reconoces estas películas con puras consonantes? | 5 películas (N NCH N L MS, HRRY PTTR, L BLL Y L BST…), cada una con su pista a mitad de la cuenta atrás; las vocales vuelven a su sitio | Aurora | 55,5 s |
-| `g03` ¿quién es? | ¿Con cuántos emojis adivinas a la cantante? | 🇨🇴 → 🎤 → 🐺 se destapan una a una («pista 1, 2, 3») → Shakira; «¿con qué pista la adivinaste?» | Synthwave | 18 s |
-| `g04` la palabra justa | La sala estaba abarrotada. ¿Cómo estaba? | llena / silenciosa / desordenada; al resolver, la sala se llena de gente | Cuaderno | 17 s |
+| `g03` ¿quién es? | ¿Con cuántos emojis adivinas al personaje? | 5 personajes, 3 pistas que se destapan una a una: Shakira, Lionel Messi, Frida Kahlo, Albert Einstein, Gabriela Mistral | Synthwave | 62 s |
+| `g04` la palabra justa | ¿Qué significa la palabra destacada? | 4 frases con su palabra (abarrotada, sigiloso, insípida, efímero) y 3 opciones; al resolver, la sala se llena de gente o salen emojis que la representan | Cuaderno | 54 s |
 | `g05` el mercado sin números | ¿Cuánto vale el jamón? | 🍞🍞 = 4 🪙, 🍞🍐 = 5 🪙, 🍐🍖 = 4 🪙 → 🍖 = 1 🪙, con la deducción paso a paso | Pizarra | 24 s |
 | `g06` el robot intruso | Uno de estos robots jamás prende su luz | cuadrícula 4×4: todos se encienden una vez menos C3; al final se repite la secuencia rápida para comprobarlo | Plano | 23 s |
 | `g07` ¿qué desapareció? | Mira bien esta mochila. Algo va a desaparecer | 6 objetos, se tapan, desaparece la llave y se mezclan; al final, ANTES y AHORA lado a lado | Acuarela | 21,5 s |
 | `g08` sigue el pulso | Cuando la ficha llegue a la línea, haz el gesto | demo palmas · muslos · palmas · pausa y una ronda con arriba y al lado; iconos, nombres y una tira con el compás para seguirlo sin sonido | DreamHills (amanecer) | 30,5 s |
 | `g09` el sí y el no prohibidos | Responde sin decir «sí» ni «no» | 3 preguntas, 2 segundos cada una (con su anillo de tiempo); después, respuestas que sí valen | Editorial pop | 16,5 s |
-| `g10` dos verdades y una falsa | ¿Cuál es inventada? Datos sobre los pulpos | tres corazones / sangre azul / huesos en los brazos → sello INVENTADA y la explicación | Cianotipia | 18 s |
+| `g10` dos verdades y una falsa | ¿Cuál es inventada? Animales del mar | pulpo, tortuga marina, ballena azul y tiburón: tres datos cada uno, sello INVENTADA y la explicación | Cianotipia | 57 s |
 
 ```bash
 python3 ganchos.py list                 # la serie
