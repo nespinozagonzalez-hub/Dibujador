@@ -1,0 +1,21 @@
+# Dichos para "Adivina el dicho con emojis"  (q01_dichos.py)
+# Una línea por dicho:   emojis | dicho
+# - Separa con espacios los "dibujos" que aparecen de uno en uno; puedes juntar varios (🐶🐶) o usar
+#   números y signos (= > + 1) entre ellos.
+# - Las líneas "NIVEL ... | nombre" crean una tarjeta de nivel entre grupos (para vídeos largos).
+# - Usar este archivo:   DICHOS_FILE=dichos.txt python3 q01_dichos.py            (reel vertical)
+#                        DICHOS_FILE=dichos.txt python3 q01_dichos.py --layout h  (16:9, YouTube / proyector)
+
+NIVEL 1 | Fácil
+🍞 😋 | Pan comido
+⏳ = 🪙 | El tiempo es oro
+🐑 ❤️ 🐑 | Cada oveja con su pareja
+
+NIVEL 2 | Medio
+🦐 😴 🌊 | Camarón que se duerme, se lo lleva la corriente
+🐶 🗣️ ❌ 🦷 | Perro que ladra no muerde
+👀 🚫 ❤️ 🚫 | Ojos que no ven, corazón que no siente
+
+NIVEL 3 | Difícil
+🐴 🎁 🚫 👀 🦷 | A caballo regalado no se le mira el diente
+💧 🚫 🥤 🏃 | Agua que no has de beber, déjala correr

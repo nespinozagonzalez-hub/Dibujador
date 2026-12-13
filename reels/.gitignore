@@ -1,3 +1,4 @@
 videos/*.wav
 fonts/
 __pycache__/
+.cache/

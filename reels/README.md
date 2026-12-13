@@ -62,6 +62,35 @@ Copia el script más parecido y cambia el título, la casilla de la respuesta y 
 
 `answer = (columna, fila)` empieza en 0: `(5, 6)` es la **F7**. `explain` es la frase bajo «¡Es la F7!».
 
+## Concursos por rondas y ritmo (segunda tanda)
+
+Otro motor, `quiz.py`, hace vídeos de **varias rondas**: tarjeta de entrada → cada ronda (aparece la pregunta,
+cuenta atrás, respuesta) → tarjeta final «¿Cuántos acertaste? Comenta tu puntuación». La cuenta atrás va al
+compás de una música de fondo original (sintetizada, sin derechos de terceros). Cada serie es un script corto
+con su estilo de la skill:
+
+| Script | Juego | Estilo | Duración |
+|---|---|---|---|
+| `q01_dichos.py` | Adivina el **dicho con emojis** (🦐😴🌊 → «Camarón que se duerme…») | Editorial (risografía) | 58 s · largo 16:9: 20 dichos en 3 niveles, ~4 min |
+| `q02_sin_vocales.py` | Adivina **sin vocales** (L RY LN → EL REY LEÓN); las vocales caen al resolver | Aurora (cristal esmerilado) | 58 s |
+| `q03_sinonimos.py` | **Sinónimos** con 3 opciones: rompehielos (se vota con 1, 2 o 3 dedos) | PastelUI | 58 s |
+| `q04_ecuaciones.py` | **Ecuaciones con emojis** (🍎 + 🍐 = 7 …) con la solución paso a paso: reto + vídeo explicativo | Blueprint (plano) | 52 s |
+| `m01_ritmo.py` | **Ritmo con el cuerpo**: bajan notas por 4 carriles (piernas, palmas, arriba, al lado) y se hace el movimiento al llegar a la línea; 4 niveles que suben de velocidad | DreamHills (noche) | 49 s · largo 16:9: 5 niveles, ~1 min 45 |
+
+```bash
+python3 q01_dichos.py                       # reel vertical 1080x1920 -> videos/q01_dichos_emoji.mp4 (+ portada)
+python3 q01_dichos.py --layout h --long     # versión larga 16:9 para YouTube o el proyector de clase
+DICHOS_FILE=dichos.txt python3 q01_dichos.py   # con tus propios dichos (formato en dichos.txt)
+python3 m01_ritmo.py --layout h --long      # pausa activa de ~2 min para proyectar
+python3 q02_sin_vocales.py --stills 5,9     # fotogramas sueltos para revisar
+python3 q02_sin_vocales.py --times          # el guion de tiempos de cada ronda
+```
+
+Para una serie nueva basta con una subclase de `quiz.Quiz` con `title`, `theme`, `paint(L)` (el fondo con la
+tarjeta pintada en el estilo elegido; `L.card` es el rectángulo y `L.v` dice si es vertical) y `rounds()`, que
+devuelve rondas `EmojiRound`, `NoVowelRound`, `ChoiceRound`, `EquationRound` o tarjetas `Card` (niveles). Las
+pinturas de fondo se guardan en `.cache/` y solo se calculan la primera vez.
+
 ## Más ideas para la próxima tanda
 
 - ¿Qué fracción no vale ½? (2/4, 3/6, 5/10 … y una 3/5) · pizarra
