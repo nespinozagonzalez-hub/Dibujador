@@ -89,18 +89,21 @@ def tight(im):
 
 
 def is_text(tok):
-    return all(ord(ch) < 0x2000 or ch in '−–—…' for ch in tok)
+    return all(ord(ch) < 0x2000 or ch in '−–—…→←↑↓' for ch in tok)
 
 
 def graphemes(s):
     """split a run of emojis into single emojis (keeping variation selectors, skin tones and ZWJ sequences)"""
-    out, join = [], False
+    out, join, ri = [], False, False
     for ch in s:
         o = ord(ch)
-        if out and (join or o in (0xFE0F, 0x200D, 0x20E3) or 0x1F3FB <= o <= 0x1F3FF):
+        flag = 0x1F1E6 <= o <= 0x1F1FF                       # regional indicators pair up into a flag
+        if out and (join or o in (0xFE0F, 0x200D, 0x20E3) or 0x1F3FB <= o <= 0x1F3FF or (flag and ri)):
             out[-1] += ch
+            ri = False
         else:
             out.append(ch)
+            ri = flag
         join = o == 0x200D
     return out
 
@@ -237,6 +240,7 @@ class Round:
     category = ''
     think = 6             # seconds of countdown (whole seconds: the ticks sit on the beat)
     show = 3.0            # seconds the answer stays (multiple of 0.5)
+    lead = IN             # seconds from the round's start to the start of the countdown (multiple of 0.5)
     tall = False
 
     def build(self, Q, w, h):
@@ -329,7 +333,8 @@ class EmojiRound(Round):
         self.y_a = h * (0.27 if len(rows) == 1 else 0.25)
         self.s_a = 0.8 if len(rows) == 1 else 0.62
         nw = len(self.answer.replace(',', ' ').split())
-        self.hint = text_layer(f'{nw} palabras', 40 if v else 36, th['soft'], 'bold') if self.hint_on else None
+        self.hint = text_layer(f'{nw} palabra' + ('s' if nw != 1 else ''), 40 if v else 36, th['soft'], 'bold') \
+            if self.hint_on else None
         self.hint_y = self.y_q + block / 2 + (64 if v else 56)
         lines, sa = wrap_fit(self.answer, 66 if v else 62, w - 130, 3)
         self.ans = [text_layer(l, sa, th['ink'], 'black') for l in lines]
@@ -369,11 +374,27 @@ VOWELS = set('AEIOUÁÉÍÓÚÜ')
 class NoVowelRound(Round):
     """a word or phrase with every vowel removed; at the reveal the consonants slide apart and the vowels drop in"""
 
-    def __init__(self, answer, category='PALABRA', think=6, show=3.5):
-        self.answer, self.category, self.think, self.show = answer, category, think, show
+    def __init__(self, answer, category='PALABRA', think=6, show=3.5, hint=None):
+        self.answer, self.category, self.think, self.show, self.hint = answer, category, think, show, hint
 
     def build(self, Q, w, h):
         v, th = Q.L.v, Q.th
+        self.hint_img = None
+        if self.hint:
+            lab = tight(text_layer('PISTA', 30 if v else 28, th['pill_ink'], 'black'))
+            tag = rrect_img(lab.width + 36, lab.height + 22, (lab.height + 22) / 2, th['accent'])
+            comp(tag, lab, 18, 11)
+            lines, hs = wrap_fit(self.hint, 46 if v else 42, w - 140, 2, 'bold')
+            ims = [text_layer(l, hs, th['ink'], 'bold') for l in lines]
+            hh = tag.height + 14 + int(sum(i.height * 0.86 for i in ims))
+            ww = max([tag.width] + [i.width for i in ims])
+            self.hint_img = Image.new('RGBA', (ww, hh), (0, 0, 0, 0))
+            comp(self.hint_img, tag, (ww - tag.width) / 2, 0)
+            yy = tag.height + 6
+            for i in ims:
+                comp(self.hint_img, i, (ww - i.width) / 2, yy)
+                yy += i.height * 0.86
+            self.hint_y = h * 0.8
         words = [''.join(ch for ch in wd if ch.isalpha()) for wd in self.answer.upper().split()]
         maxw = w - 100
         size = 132 if v else 124
@@ -397,7 +418,7 @@ class NoVowelRound(Round):
             size = int(size * 0.92)
         self.size = size
         line_h = size * 1.22
-        top = h * 0.44 - line_h * len(lines) / 2
+        top = h * (0.38 if self.hint else 0.44) - line_h * len(lines) / 2
         self.chars = []                       # (char, vowel?, compact x, full x, y top, glyph, advance)
         cache = {}
 
@@ -439,6 +460,14 @@ class NoVowelRound(Round):
                 bob = 4 * math.sin(2 * math.pi * (0.5 * s.t + 0.13 * ci)) * (1 - u)
                 x = lerp(cx, fx, u)
                 comp(layer, g, x - 8, y - 8 - (1 - ease_out(k)) * 26 + bob, clamp01(k * 2))
+        if self.hint_img is not None:
+            at = self.lead + self.think / 2                     # the clue drops in halfway through the countdown
+            k = (s.t - at) / 0.4
+            if k > 0:
+                comp_c(layer, self.hint_img, layer.width / 2, self.hint_y, clamp01(k * 2.5), lerp(0.7, 1, back_out(k)))
+
+    def sfx(self):
+        return [(-self.think / 2, 'pop')] if self.hint else []
 
 
 class ChoiceRound(Round):
@@ -548,7 +577,8 @@ class EquationRound(Round):
         self.y_q, self.y_a = h * 0.45, h * 0.215
         self.s_a = min(0.68, (h * 0.40) / self.block_h)
         self.qmark = tight(text_layer('?', int(size * 1.0), th['accent'], 'black'))
-        self.ans_img = tight(text_layer(str(self.answer), int(size * 1.0), th['good'], 'black'))
+        a = str(self.answer)
+        self.ans_img = tight(text_layer(a, int(size * 1.0), th['good'], 'black')) if is_text(a) else emoji_run(a, size)
         self.ans_dx = (self.ans_img.width - self.qmark.width) / 2 + 4    # answer starts where the '?' starts
         self.ring = circle_img(max(self.ans_img.width, self.ans_img.height) / 2 + 18, None, th['good'], 6)
         ss = 60 if v else 52
@@ -606,6 +636,8 @@ class Quiz:
     theme = {}
     intro_icon, outro_icon = '🧠', '🏆'
     bpm = 120
+    hook = False                       # a one-question reel: no intro card, the title is the hook from frame 0
+    outro_show = 3.5
 
     # --- a series fills these in
     def rounds(self, long=False):
@@ -629,13 +661,13 @@ class Quiz:
         qs = self.rounds(long)
         self.n_q = sum(1 for r in qs if r.kind == 'q')
         self.L = Layout(kind, tall=any(r.tall for r in qs))
-        seq = [Card(self.intro_icon, self.intro_lines(self.n_q), show=2.0)] + qs + \
-              [Card(self.outro_icon, self.outro_lines(self.n_q), show=3.5)]
+        intro = [] if self.hook else [Card(self.intro_icon, self.intro_lines(self.n_q), show=2.0)]
+        seq = intro + qs + [Card(self.outro_icon, self.outro_lines(self.n_q), show=self.outro_show)]
         self.segs, t, k = [], 0.0, 0
         for r in seq:
             if r.kind == 'q':
                 k += 1
-                seg = SimpleNamespace(r=r, t0=t, t_think=t + IN, t_rev=t + IN + r.think, k=k)
+                seg = SimpleNamespace(r=r, t0=t, t_think=t + r.lead, t_rev=t + r.lead + r.think, k=k)
                 seg.t1 = seg.t_rev + r.show + OUT
             else:
                 seg = SimpleNamespace(r=r, t0=t, t_think=None, t_rev=None, k=0, t1=t + r.show)
@@ -647,8 +679,11 @@ class Quiz:
             seg.r.build(self, L.cw, L.ch)
             seg.pill = None
             if seg.r.kind == 'q':
-                txt = f'{self.label} {seg.k}/{self.n_q}' + (f' · {seg.r.category}' if seg.r.category else '')
-                seg.pill = self.pill_img(txt)
+                if self.n_q == 1:
+                    txt = seg.r.category or self.label
+                else:
+                    txt = f'{self.label} {seg.k}/{self.n_q}' + (f' · {seg.r.category}' if seg.r.category else '')
+                seg.pill = self.pill_img(txt) if txt else None
         self.bg = self.background()
         self.titles = self.title_imgs()
         self.base = self.bg.copy()
@@ -720,7 +755,7 @@ class Quiz:
 
     def frame(self, t):
         L = self.L
-        if t < 0.9:
+        if t < 0.9 and not self.hook:            # a hook reel shows its title from the very first frame
             img = self.bg.copy()
             for i, (im, (cy, _)) in enumerate(zip(self.titles, L.title)):
                 k = (t - 0.04 - 0.16 * i) / 0.45
@@ -768,7 +803,14 @@ class Quiz:
             for j, f in enumerate((523.25, 659.25, 783.99, 1046.5)):
                 _place(buf, _tone([f, f * 2.01, f * 3.02], 1.4, 0.004, 0.5, [1, 0.3, 0.1]), seg.t_rev + 0.08 + j * 0.08, 0.26)
             for dt, kind in r.sfx():
-                _place(buf, pop(700 + 60 * (dt % 3)), seg.t_rev + dt, 0.3)
+                if kind == 'blip':
+                    _place(buf, _tone([1318.5, 2637], 0.22, 0.003, 0.09, [1, 0.25]), seg.t_rev + dt, 0.22)
+                elif kind == 'buzz':
+                    _place(buf, _tone([155.6, 311.1, 466.2], 0.45, 0.01, 0.2, [1, 0.6, 0.3]), seg.t_rev + dt, 0.3)
+                elif kind == 'whoosh':
+                    _place(buf, swoosh(rng), seg.t_rev + dt, 0.45)
+                else:
+                    _place(buf, pop(700 + 60 * (dt % 3)), seg.t_rev + dt, 0.3)
         if music:
             buf += music_bed(len(buf), self.bpm) * 0.9
         buf = buf[:int(self.total * SR)]

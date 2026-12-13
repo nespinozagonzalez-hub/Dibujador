@@ -77,15 +77,29 @@ class Layout:
 
 class Ritmo:
     name = 'm01_ritmo_cuerpo'
+    lanes = LANES
+    preset = 'night'                        # DreamHills preset: dawn, night or noon
+    title_text = ('RITMO CON', 'EL CUERPO')
+    hint_text = 'Cuando la nota toque la línea, ¡haz el movimiento!'
+    hook = False                            # True: the title is on screen from the first frame
+    note_labels = False                     # True: the falling notes carry the move's name under the emoji
+
+    def plan(self, long):
+        return LONG if long else SHORT
+
+    def layout(self, kind):
+        return Layout(kind)
 
     def __init__(self, kind='v', long=False):
-        self.L = Layout(kind)
+        self.L = self.layout(kind)
         self.long = long
+        self.code = {c[3]: i for i, c in enumerate(self.lanes)}
         self.sections = []
         self.notes = []                     # (time, lane)
+        self.rests = []                     # times of marked rests ('R' in a pattern)
         self.beats = []                     # (time, beat index in bar, bpm)
         t = INTRO
-        plan = LONG if long else SHORT
+        plan = self.plan(long)
         bpm0 = plan[0][2]
         self.count = [t + i * 60 / bpm0 for i in range(4)]       # count-in: 4, 3, 2, 1
         for i, ct in enumerate(self.count):
@@ -93,12 +107,15 @@ class Ritmo:
         t += 4 * 60 / bpm0
         for si, (title, sub, bpm, bars) in enumerate(plan):
             beat = 60 / bpm
-            sec = dict(title=title, sub=sub, bpm=bpm, t0=t, lanes=set())
+            sec = dict(title=title, sub=sub, bpm=bpm, t0=t, lanes=set(), bars=[])
             for bi, bar in enumerate(bars):
+                sec['bars'].append((t, bar))
                 for k, ch in enumerate(bar):
-                    if ch != '.':
-                        self.notes.append((t + k * beat / 2, CODE[ch]))
-                        sec['lanes'].add(CODE[ch])
+                    if ch == 'R':
+                        self.rests.append(t + k * beat / 2)
+                    elif ch != '.':
+                        self.notes.append((t + k * beat / 2, self.code[ch]))
+                        sec['lanes'].add(self.code[ch])
                 for b in range(4):
                     self.beats.append((t + b * beat, b, bpm, len(self.beats)))
                 t += 4 * beat
@@ -117,7 +134,7 @@ class Ritmo:
         sys.path.insert(0, os.path.join(E.HERE, '..', 'examples'))
         import dreamhills_long_walk as DL
         from dreamhills import DreamHills
-        S = DL.SCENES[('night', 'page' if self.L.v else 'wide')]
+        S = DL.SCENES[(self.preset, 'page' if self.L.v else 'wide')]
         W, H = S['size']
         g = DreamHills(W, H, seed=S['seed'], palette=S['palette'], keep_stages=False)
         g.finish(bloom=S.get('bloom', 0.3))
@@ -142,7 +159,7 @@ class Ritmo:
         over = over.filter(ImageFilter.GaussianBlur(6))
         bg.alpha_composite(over)
         self.col_imgs = []
-        for i, (lab, emo, col, _) in enumerate(LANES):
+        for i, (lab, emo, col, _) in enumerate(self.lanes):
             cx = L.lane_cx(i)
             colimg = Q.rrect_img(L.lane_w, L.hit - L.top + 40, 28, Q.rgba(col, 34), Q.rgba(col, 90), 2)
             bg.alpha_composite(colimg, (int(cx - L.lane_w / 2), L.top - 20))
@@ -151,7 +168,7 @@ class Ritmo:
         bg.alpha_composite(line, (L.lane_x0 - 10, L.hit - 4))
         self.targets, self.flash, self.labels, self.labels_hot, self.notes_img, self.dim = [], [], [], [], [], []
         nw, nh, es = L.note
-        for i, (lab, emo, col, _) in enumerate(LANES):
+        for i, (lab, emo, col, _) in enumerate(self.lanes):
             cx = L.lane_cx(i)
             r = L.target_r
             tgt = Q.circle_img(r, (12, 16, 48, 190), Q.rgba(col), 6)
@@ -171,15 +188,22 @@ class Ritmo:
             bg.alpha_composite(Q.with_alpha(self.labels[-1], 0.85),
                                (int(cx - self.labels[-1].width / 2), int(L.label_y - self.labels[-1].height / 2)))
             note = Q.rrect_img(nw, nh, 30, col, (255, 255, 255), 5)
-            e3 = E.emoji(emo, es)
-            note.alpha_composite(e3, (int(nw / 2 - e3.width / 2), int(nh / 2 - e3.height / 2)))
+            if self.note_labels:
+                e3 = E.emoji(emo, int(nh * 0.5))
+                lt = Q.tight(text_layer(lab, int(nh * 0.2), '#ffffff', 'black', stroke=3, stroke_fill=(16, 20, 60)))
+                if lt.width > nw - 16: lt = lt.resize((nw - 16, int(lt.height * (nw - 16) / lt.width)), Image.LANCZOS)
+                note.alpha_composite(e3, (int(nw / 2 - e3.width / 2), int(nh * 0.08)))
+                note.alpha_composite(lt, (int(nw / 2 - lt.width / 2), int(nh * 0.9 - lt.height)))
+            else:
+                e3 = E.emoji(emo, es)
+                note.alpha_composite(e3, (int(nw / 2 - e3.width / 2), int(nh / 2 - e3.height / 2)))
             self.notes_img.append(note)
             self.dim.append(Q.rrect_img(L.lane_w + 8, L.label_y + 40 - L.top + 20, 28, (6, 8, 26, 170)))
         # titles and brand
-        self.titles = [E.fit_text('RITMO CON', W - 120, L.title[0][1], fill='#ffffff', weight='black',
-                                  shadow=(0, 4), shadow_fill=(0, 0, 30, 160)),
-                       E.fit_text('EL CUERPO', W - 120, L.title[1][1], fill='#ffd84a', weight='black',
-                                  shadow=(0, 4), shadow_fill=(0, 0, 30, 160))]
+        self.titles = [E.fit_text(self.title_text[0], W - 100, L.title[0][1], fill='#ffffff', weight='black',
+                                  stroke=4, stroke_fill=(20, 24, 70), shadow=(0, 4), shadow_fill=(0, 0, 30, 160)),
+                       E.fit_text(self.title_text[1], W - 100, L.title[1][1], fill='#ffd84a', weight='black',
+                                  stroke=4, stroke_fill=(20, 24, 70), shadow=(0, 4), shadow_fill=(0, 0, 30, 160))]
         self.bg = bg.convert('RGB')
         base = bg.copy()
         for im, (cy, _) in zip(self.titles, L.title):
@@ -194,7 +218,7 @@ class Ritmo:
         for s in self.sections:
             self.big[s['title']] = E.fit_text(s['title'], L.lanes_x1 - L.lane_x0, 130 if L.v else 110, fill='#ffd84a',
                                               weight='black', stroke=8, stroke_fill=(20, 24, 70))
-        hint = 'Cuando la nota toque la línea, ¡haz el movimiento!'
+        hint = self.hint_text
         self.hint = Q.wrap_fit(hint, 46 if L.v else 40, (L.lanes_x1 - L.lane_x0) - 40, 2, 'bold')
         self.hint_imgs = [text_layer(l, self.hint[1], '#ffffff', 'bold', stroke=5, stroke_fill=(20, 24, 70))
                           for l in self.hint[0]]
@@ -222,7 +246,7 @@ class Ritmo:
 
     def frame(self, t):
         L = self.L
-        if t < 0.9:
+        if t < 0.9 and not self.hook:
             img = self.bg.copy()
             for i, (im, (cy, _)) in enumerate(zip(self.titles, L.title)):
                 k = (t - 0.04 - 0.16 * i) / 0.45

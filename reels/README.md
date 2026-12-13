@@ -91,6 +91,37 @@ tarjeta pintada en el estilo elegido; `L.card` es el rectángulo y `L.v` dice si
 devuelve rondas `EmojiRound`, `NoVowelRound`, `ChoiceRound`, `EquationRound` o tarjetas `Card` (niveles). Las
 pinturas de fondo se guardan en `.cache/` y solo se calculan la primera vez.
 
+## Reels con gancho: una pregunta, 15-30 s (tercera tanda)
+
+Una sola pregunta por reel. El **gancho es el título desde el primer fotograma** (para que nadie pase de largo),
+luego la cuenta atrás, la respuesta y una tarjeta final que pide un comentario concreto. Cada reel es un bloque
+de datos en `ganchos.py`: se cambian los emojis, las palabras o las respuestas y se vuelve a generar (un dicho se
+convierte en película, una cantante en un futbolista, el pulpo en otro animal…).
+
+| Reel | Gancho | Qué pasa en pantalla | Estilo | Duración |
+|---|---|---|---|---|
+| `g01` dicho en emojis | ¿Qué dicho se esconde en estos emojis? | 🦐😴🌊 → «Camarón que se duerme…»; cierre «¿Cómo lo dicen en tu casa?» | Editorial | 15,5 s |
+| `g01b` película en emojis | ¿Qué película se esconde…? | el mismo reel cambiando el dato: ❄️👸👸⛄ → Frozen | PastelUI | 14 s |
+| `g02` película sin vocales | ¿Reconoces esta película con puras consonantes? | N NCH N L MS; a mitad, la pista «Las exhibiciones cobran vida»; las vocales vuelven a su sitio | Aurora | 16 s |
+| `g03` ¿quién es? | ¿Con cuántos emojis adivinas a la cantante? | 🇨🇴 → 🎤 → 🐺 se destapan una a una («pista 1, 2, 3») → Shakira; «¿con qué pista la adivinaste?» | Synthwave | 18 s |
+| `g04` la palabra justa | La sala estaba abarrotada. ¿Cómo estaba? | llena / silenciosa / desordenada; al resolver, la sala se llena de gente | Cuaderno | 17 s |
+| `g05` el mercado sin números | ¿Cuánto vale el jamón? | 🍞🍞 = 4 🪙, 🍞🍐 = 5 🪙, 🍐🍖 = 4 🪙 → 🍖 = 1 🪙, con la deducción paso a paso | Pizarra | 24 s |
+| `g06` el robot intruso | Uno de estos robots jamás prende su luz | cuadrícula 4×4: todos se encienden una vez menos C3; al final se repite la secuencia rápida para comprobarlo | Plano | 23 s |
+| `g07` ¿qué desapareció? | Mira bien esta mochila. Algo va a desaparecer | 6 objetos, se tapan, desaparece la llave y se mezclan; al final, ANTES y AHORA lado a lado | Acuarela | 21,5 s |
+| `g08` sigue el pulso | Cuando la ficha llegue a la línea, haz el gesto | demo palmas · muslos · palmas · pausa y una ronda con arriba y al lado; iconos, nombres y una tira con el compás para seguirlo sin sonido | DreamHills (amanecer) | 30,5 s |
+| `g09` el sí y el no prohibidos | Responde sin decir «sí» ni «no» | 3 preguntas, 2 segundos cada una (con su anillo de tiempo); después, respuestas que sí valen | Editorial pop | 16,5 s |
+| `g10` dos verdades y una falsa | ¿Cuál es inventada? Datos sobre los pulpos | tres corazones / sangre azul / huesos en los brazos → sello INVENTADA y la explicación | Cianotipia | 18 s |
+
+```bash
+python3 ganchos.py list                 # la serie
+python3 ganchos.py g05                  # un reel -> videos/g05_mercado.mp4 (+ _portada.jpg)
+python3 ganchos.py all                  # todos (g08 va aparte: python3 g08_pulso.py)
+python3 ganchos.py g10 --stills 4,10    # fotogramas para revisar
+```
+
+Los tipos de ronda nuevos están en `hooks.py` (`ClueRound`, `SentenceRound`, `MemoryRound`, `RapidRound`,
+`TruthsRound`, `BlinkGridRound`) y se pueden usar también en vídeos de varias rondas para YouTube.
+
 ## Más ideas para la próxima tanda
 
 - ¿Qué fracción no vale ½? (2/4, 3/6, 5/10 … y una 3/5) · pizarra
