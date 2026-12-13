@@ -82,7 +82,7 @@ REELS = {
         file='g10_dos_verdades', style='cyanotype', hook=('¿CUÁL ES INVENTADA?', 'DATOS SOBRE LOS PULPOS'),
         round=lambda: H.TruthsRound('🐙', [('❤️❤️❤️', 'Tiene tres corazones'), ('💙', 'Su sangre es azul'),
                                            ('🦴', 'Tiene huesos en los brazos')], 2,
-                                    note='El pulpo no tiene ni un hueso: por eso cabe por cualquier rendija.',
+                                    note='El pulpo no tiene ni un hueso: por eso pasa por rendijas diminutas.',
                                     category='DOS VERDADES Y UNA FALSA', think=8, show=6.0),
         outro=outro('🐙', '¿Te engañó?', 'Comenta otro animal para la serie')),
 }
