@@ -125,30 +125,45 @@ Los tipos de ronda nuevos están en `hooks.py` (`ClueRound`, `SentenceRound`, `M
 
 ## Cápsulas de contenido para docentes (cuarta tanda)
 
-Reels de 44-45 s que explican una idea de didáctica con piezas de papel recortado, siguiendo los guiones de
-GamiAula: fondo celeste, azul tinta, coral y verde petróleo para marcar cambios, la pregunta arriba desde el
-primer cuadro, los rótulos quietos al menos dos segundos y la fuente al pie. La locución va como subtítulos
-(dos líneas como máximo), así sirven de apunte para grabar la voz encima; la música queda baja para la voz.
-El borde derecho y la franja de abajo quedan libres para la interfaz de Instagram.
+Reels de 45 a 51 s que explican una idea de didáctica con un escenario dibujado, según la dirección de GamiAula
+(segunda versión del documento): fondo celeste, tinta azul, coral y petróleo para marcar cambios, un plano general
+que no se mueve, una acción clara por momento y la comparación quieta al menos dos segundos. El primer cuadro ya
+tiene la pregunta en una línea y un cambio con golpe sonoro. Cada plano tiene su rótulo arriba («FILAS / Trabajo
+individual»), subrayado a mano en el momento en que cambia. El borde derecho y la franja de abajo quedan libres
+para la interfaz de Instagram.
 
-| Cápsula | Pregunta | Qué se ve | Fuente | Duración |
+**Dibujo.** Las piezas se dibujan como papel entintado a mano (técnicas de `lib/sketchbook.py`): relleno de
+plumón con vetas de lápiz, un poco corrido de su línea; contorno de tinta azul que tiembla, engorda y adelgaza y
+cierra con un pequeño cruce; achurado de lápiz para dar volumen; papel con grano. En pantalla las líneas «hierven»
+como en la animación dibujada (el escenario se redibuja con otro temblor 7,5 veces por segundo). La letra es
+Shantell Sans (licencia OFL; `bash get_fonts.sh` la baja a `fonts/`), una letra de plumón que se lee bien en el celular.
+
+**Voz.** `voz.py` lee cada línea del guion con una voz sintética en español (Piper es_MX, sin conexión) como
+pista guía, con subtítulos sincronizados y la música baja debajo. Para usar la voz de Nico, graba cada línea de
+`voz/<cápsula>/guion.txt` como `voz/<cápsula>/NN.wav`: la grabación reemplaza a la voz sintética y los tiempos
+se ajustan solos. Mezcla final a −15 LUFS con picos bajo −1 dB.
+
+| Cápsula | Portada | Qué se ve | Fuente | Duración |
 |---|---|---|---|---|
-| `c01` taxonomía de Bloom | ¿Cómo sabemos que alguien entendió? | una mano pone «Comprender las reglas» en un tablero; la tarjeta se da vuelta (explica), una jugada en la casilla roja (aplica), una regla de desempate escrita y probada con dados (crea) | Krathwohl, 2002 | 44 s |
-| `c05` cooperación y roles | Cuando el trabajo grupal lo hace una persona | uno arma la torre solo, se rebobina, aparece la meta común, tres roles desde arriba (propone, construye, comprueba), cada uno explica una decisión y los roles rotan | Johnson y Johnson, 2009 | 45 s |
-| `c06` organización del aula | La misma sala, tres formas de usarla | nueve pupitres que pasan a filas (trabajo individual), U (discusión) e islas (proyecto), y los tres planos lado a lado | Wannarka y Ruhl, 2008 | 44 s |
+| `c06` organización del aula | ¿Y si movemos nueve pupitres? | nueve pupitres saltan a tres alturas y aparece un «?»; aterrizan en filas con una hoja cada uno (trabajo individual), forman una U con dos bocadillos frente a frente (conversación) y pasan de a tríos a islas con un recorte del proyecto; la sala se encoge al lado de los otros dos planos | Wannarka y Ruhl, 2008 | 46 s |
+| `c01` taxonomía de Bloom | ¿Entendió las reglas? | primera versión del guion (se rehace con la pirámide de la versión 2) | Krathwohl, 2002 | 44 s |
+| `c05` cooperación y roles | Uno hace todo | primera versión del guion (se rehace con diseña / arma / prueba) | Johnson y Johnson, 2009 | 45 s |
 
 ```bash
-python3 c01_bloom.py                    # -> videos/c01_taxonomia_bloom.mp4 (+ _portada.jpg)
-python3 c06_sala.py --stills 8,20,40    # fotogramas para revisar
+bash get_fonts.sh && bash get_voice.sh  # una vez: letras y voz guía (en fonts/ y .voces/)
+python3 c06_sala.py                     # -> videos/c06_organizacion_aula.mp4 (+ _portada.jpg, voz/c06.../guion.txt)
+python3 c06_sala.py --stems             # además videos/stems/<cápsula>/voz.m4a, musica.m4a, efectos.m4a
+python3 c06_sala.py --stills 0,8,20,40  # fotogramas para revisar
 ```
 
-El motor está en `capsula.py` (piezas de papel, personajes, manos, tarjetas que se dan vuelta, cámara, subtítulos,
-sonidos de papel, lápiz y fichas). Cada cápsula es un archivo con sus planos y tiempos.
+El motor está en `capsula.py` (piezas dibujadas, personajes, manos, tarjetas que se dan vuelta, trazos que se
+dibujan, cámara, rótulos por plano, subtítulos, voz, música suave original y sonidos de papel, lápiz, maqueta y
+fichas). Cada cápsula es un archivo con sus planos y tiempos.
 
-Pendientes de la serie: Marzano y Kendall, piensa-conversa-comparte, rompecabezas (Jigsaw), estaciones de
-aprendizaje, pregunta bisagra, DUA y andamiaje (guiones de GamiAula), más técnicas cooperativas simples
-(Pujolàs), neuromitos, estudiar mejor (recuperar y espaciar), tiempo de espera (Rowe) y gamificar no es poner
-puntos.
+Pendientes de la serie: Bloom y roles con el guion nuevo, Marzano y Kendall, piensa-conversa-comparte,
+rompecabezas (Jigsaw), estaciones de aprendizaje, pregunta bisagra, DUA y andamiaje (guiones de GamiAula), más
+técnicas cooperativas simples (Pujolàs), neuromitos, estudiar mejor (recuperar y espaciar), tiempo de espera
+(Rowe) y gamificar no es poner puntos.
 
 ## Más ideas para la próxima tanda
 

@@ -17,10 +17,11 @@ An episode is a function that receives a Scene and places sprites, keyframes, su
 """
 import math
 import os
+import subprocess
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import engine as E
 from engine import back_out, clamp01, ease_inout, ease_out, text_layer
@@ -42,9 +43,36 @@ SHIRT = [C['coral'], C['teal'], C['yellow'], '#7d8fd8', '#8fcb84', '#f39cba', '#
 EASE = {'lin': lambda u: u, 'inout': ease_inout, 'out': ease_out, 'back': lambda u: back_out(u, 1.6),
         'in': lambda u: u * u}
 
+RISE = 26                              # px a piece rises per unit of `lift`
 SAFE_X = (70, 950)                     # keep stage content inside: the right edge holds the Reels buttons
 SUB_Y = 1418                           # subtitles centre
 CREDIT_Y = 1530                        # source credit centre (above the caption strip)
+
+
+# ================================================================ hand-drawn look
+# The pieces are drawn the way an illustrator inks cut paper: a flat marker / colour-pencil fill that sits a hair
+# off its outline, then a navy ink contour that wobbles, swells and thins, and starts and ends with a small
+# overlap. Paper grain and pencil streaks run through everything (ideas from lib/sketchbook.py). On screen the
+# lines also "boil": Scene.frame redraws them with a slightly different wobble eight times a second.
+SKETCH = True                          # False -> the old clean vector pieces
+LINE_W = 3.4                           # ink line width, final pixels
+FONT_FILE = os.path.join(HERE, 'fonts', 'ShantellSans.ttf')
+_WGT = {'black': 800, 'bold': 720, 'semi': 600, 'regular': 470}
+_font_cache = {}
+_seed = [1]
+
+
+def font(size, weight='black'):
+    """Shantell Sans (OFL), a marker handwriting face that stays readable; weight black / bold / semi / regular"""
+    key = (int(size), weight)
+    if key not in _font_cache:
+        if not os.path.exists(FONT_FILE):
+            _font_cache[key] = E.font(size, weight if weight in ('black', 'bold', 'semi') else 'semi')
+        else:
+            f = ImageFont.truetype(FONT_FILE, int(size))
+            f.set_variation_by_axes([_WGT.get(weight, 700), 100 if weight in ('black', 'bold') else 70, 0, 0])
+            _font_cache[key] = f
+    return _font_cache[key]
 
 
 def rgba(c, a=255):
@@ -52,12 +80,138 @@ def rgba(c, a=255):
     return tuple(c[:3]) + ((c[3],) if len(c) > 3 else (a,))
 
 
+def shade_of(c, k=0.8):
+    r, g, b, a = rgba(c)
+    return (int(r * k), int(g * k), int(b * k), a)
+
+
+def _next_seed():
+    _seed[0] += 1
+    return _seed[0] * 7919
+
+
+def _resample(P, step, closed=False):
+    P = np.asarray(P, np.float64)
+    if closed: P = np.vstack([P, P[:1]])
+    seg = np.linalg.norm(np.diff(P, axis=0), axis=1)
+    d = np.r_[0, np.cumsum(seg)]
+    if d[-1] < 1e-6: return P[:1]
+    n = max(3, int(d[-1] / step) + 1)
+    s = np.linspace(0, d[-1], n)
+    Q = np.stack([np.interp(s, d, P[:, 0]), np.interp(s, d, P[:, 1])], 1)
+    return Q[:-1] if closed else Q
+
+
+def _normals(P, closed=False):
+    if closed:
+        T = np.roll(P, -1, 0) - np.roll(P, 1, 0)
+    else:
+        T = np.gradient(P, axis=0)
+    T = T / (np.linalg.norm(T, axis=1, keepdims=True) + 1e-9)
+    return np.stack([-T[:, 1], T[:, 0]], 1)
+
+
+def _noise1(n, sigma, r):
+    """smooth 1-D noise of unit std with a correlation length of about sigma samples"""
+    sigma = float(np.clip(sigma, 0.5, 400))
+    m = int(3 * sigma) + 1
+    k = np.exp(-0.5 * (np.arange(-m, m + 1) / sigma) ** 2)
+    k /= np.sqrt((k * k).sum())
+    return np.convolve(r.standard_normal(n + 2 * m), k, mode='valid')[:n]
+
+
+def _loop_noise(n, length, r, kmin=2, kmax=7):
+    """smooth periodic noise along a closed outline (no jump at the seam), unit-ish std"""
+    s = np.arange(n) / max(n, 1)
+    out = np.zeros(n)
+    hi = max(kmin + 1, min(kmax, int(length / 60) + 3))
+    for k in range(kmin, hi + 1):
+        out += r.normal(0, 1) / k ** 0.6 * np.sin(2 * np.pi * (k * s + r.random()))
+    return out / (out.std() + 1e-9)
+
+
+def wobble(P, amp, r, closed=False, step=1.5):
+    """resample a path and push it sideways by a slow hand wobble plus a little tremor"""
+    Q = _resample(P, step, closed)
+    if len(Q) < 3 or amp <= 0: return Q
+    N = _normals(Q, closed)
+    L = len(Q) * step
+    if closed:
+        off = amp * _loop_noise(len(Q), L, r) + 0.18 * amp * _loop_noise(len(Q), L, r, 9, 18)
+    else:
+        off = amp * _noise1(len(Q), 30 / step, r) + 0.18 * amp * _noise1(len(Q), 2.5, r)
+    return Q + N * off[:, None]
+
+
+def _quads(d, P, w, fill):
+    """fill the ribbon of half-width w/2 along P with quads (no gaps, no even-odd holes)"""
+    N = _normals(P)
+    L, R = P + N * (w[:, None] / 2), P - N * (w[:, None] / 2)
+    for i in range(len(P) - 1):
+        d.polygon([tuple(L[i]), tuple(L[i + 1]), tuple(R[i + 1]), tuple(R[i])], fill=fill)
+
+
+def ink_stroke(d, P, width, colour, ss, r, taper=(0.35, 0.25), wvar=0.16, amp=0.9, closed=False):
+    """an ink line along P (final px) drawn into ImageDraw d (supersampled by ss): wobble, swell, tapered ends.
+    A closed outline is drawn as one loop that starts and ends with a short overlap"""
+    if closed:
+        Q = wobble(P, amp, r, closed=True)
+        n = len(Q)
+        if n < 6: return
+        k0 = int(r.integers(n))
+        over = int(r.uniform(5, 12) / 1.5)
+        idx = (np.arange(n + over) + k0) % n
+        Q = Q[idx]
+    else:
+        Q = wobble(P, amp, r)
+        if len(Q) < 2: return
+    n = len(Q)
+    s = np.arange(n) * 1.5
+    Ltot = s[-1] if n > 1 else 1
+    tin = np.clip(s / max(10.0, 0.08 * Ltot), 0, 1)
+    tout = np.clip((Ltot - s) / max(12.0, 0.1 * Ltot), 0, 1)
+    w = width * (taper[0] + (1 - taper[0]) * tin) * (taper[1] + (1 - taper[1]) * tout)
+    w = w * (1 + wvar * _noise1(n, 18, r))
+    _quads(d, Q * ss, np.maximum(w, 0.4) * ss, colour if isinstance(colour, int) else rgba(colour))
+
+
+def _rrect_pts(box, rad, step=2.0):
+    x0, y0, x1, y1 = box
+    rad = max(0.0, min(rad, (x1 - x0) / 2, (y1 - y0) / 2))
+    pts = []
+    for cx, cy, a0 in ((x1 - rad, y0 + rad, -90), (x1 - rad, y1 - rad, 0), (x0 + rad, y1 - rad, 90),
+                       (x0 + rad, y0 + rad, 180)):
+        n = max(2, int(math.pi * rad / 2 / step) + 1)
+        for a in np.linspace(a0, a0 + 90, n):
+            pts.append((cx + rad * math.cos(math.radians(a)), cy + rad * math.sin(math.radians(a))))
+    return pts
+
+
+def _arc_pts(box, a0, a1, step=2.0):
+    x0, y0, x1, y1 = box
+    cx, cy, rx, ry = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
+    n = max(3, int(math.radians(abs(a1 - a0)) * max(rx, ry) / step) + 1)
+    return [(cx + rx * math.cos(math.radians(a)), cy + ry * math.sin(math.radians(a))) for a in np.linspace(a0, a1, n)]
+
+
 # ================================================================ paper
 _grain_rng = np.random.default_rng(5)
 
 
-def paper(im, grain=0.045, rim=0.13):
-    """give a flat RGBA shape a paper look: fibre grain and a slightly darker cut edge"""
+def _streak_tile(n=1024, seed=3):
+    """colour-pencil streaks: fine lines along -28 degrees whose pressure drifts slowly"""
+    r = np.random.default_rng(seed)
+    a = r.normal(0, 1, (n // 40 + 2, n // 2 + 2)).astype(np.float32)
+    im = Image.fromarray(a).resize((n * 2, n * 2), Image.BICUBIC).rotate(-28, Image.BICUBIC)
+    t = np.asarray(im, np.float32)[n // 2: n // 2 + n, n // 2: n // 2 + n]
+    return t / (t.std() + 1e-6)
+
+
+_STREAK = _streak_tile()
+
+
+def paper(im, grain=0.05, rim=0.0, streak=0.05):
+    """give a flat RGBA shape a drawn-on-paper look: pencil streaks, fibre grain, optionally a darker cut edge"""
     a = np.asarray(im, np.float32).copy()
     h, w = a.shape[:2]
     if h < 2 or w < 2: return im
@@ -65,6 +219,15 @@ def paper(im, grain=0.045, rim=0.13):
     n = np.asarray(Image.fromarray(small).resize((w, h), Image.BILINEAR), np.float32)
     fine = _grain_rng.normal(0, 1, (h, w)).astype(np.float32)
     g = 1 + grain * (0.7 * n + 0.5 * fine)
+    if streak:
+        rgb = a[..., :3]
+        sat = (rgb.max(-1) - rgb.min(-1)) / 255.0
+        streak = streak * (0.3 + 0.7 * np.clip(sat * 2.2, 0, 1))      # pencil shows on colour, not on white
+        T = _STREAK
+        oy, ox = _grain_rng.integers(0, max(1, T.shape[0] - h)) if h < T.shape[0] else 0, \
+            _grain_rng.integers(0, max(1, T.shape[1] - w)) if w < T.shape[1] else 0
+        tile = np.tile(T, (h // T.shape[0] + 1, w // T.shape[1] + 1))[oy:oy + h, ox:ox + w]
+        g = g * (1 + streak * tile)
     a[..., :3] *= g[..., None]
     if rim:
         al = Image.fromarray(a[..., 3].astype(np.uint8))
@@ -75,46 +238,127 @@ def paper(im, grain=0.045, rim=0.13):
 
 
 class Pad:
-    """a supersampled drawing pad; coordinates are in final pixels"""
+    """a supersampled drawing pad; coordinates are in final pixels. With SKETCH every filled shape gets a marker
+    fill set a hair off its line and a wobbly ink outline (ink=False skips the outline, e.g. for eyes)"""
 
-    def __init__(self, w, h, ss=3):
+    def __init__(self, w, h, ss=3, ink=None, lw=None, seed=None, sketch=None):
         self.w, self.h, self.ss = int(w), int(h), ss
         self.im = Image.new('RGBA', (self.w * ss, self.h * ss), (0, 0, 0, 0))
         self.d = ImageDraw.Draw(self.im)
+        self.r = np.random.default_rng(_next_seed() if seed is None else seed)
+        self.ink = C['ink'] if ink is None else ink
+        self.lw = LINE_W if lw is None else lw
+        self.sketch = SKETCH if sketch is None else sketch
+        self.mis = self.r.normal(0, 0.9, 2)
 
     def _b(self, box):
         return [v * self.ss for v in box]
 
-    def rrect(self, box, r, fill, outline=None, width=0):
-        self.d.rounded_rectangle(self._b(box), r * self.ss, fill=rgba(fill) if fill else None,
-                                 outline=rgba(outline) if outline else None, width=int(width * self.ss))
+    def _sc(self, pts):
+        return [(x * self.ss, y * self.ss) for x, y in pts]
 
-    def rect(self, box, fill):
-        self.d.rectangle(self._b(box), fill=rgba(fill))
+    def _inset(self, pts):
+        """squeeze a shape that touches the pad's edge so its wobbly line stays inside the pad"""
+        P = np.asarray(pts, np.float64).copy()
+        m = self.lw / 2 + 2.0
+        for ax, lim in ((0, self.w), (1, self.h)):
+            lo, hi = P[:, ax].min(), P[:, ax].max()
+            a, b = max(lo, m), min(hi, lim - m)
+            if (a != lo or b != hi) and hi - lo > 1e-6 and b > a:
+                P[:, ax] = a + (P[:, ax] - lo) * (b - a) / (hi - lo)
+        return P
 
-    def ellipse(self, box, fill, outline=None, width=0):
-        self.d.ellipse(self._b(box), fill=rgba(fill) if fill else None, outline=rgba(outline) if outline else None,
-                       width=int(width * self.ss))
+    def shape(self, pts, fill, outline=None, width=0, ink=True, wob=0.7):
+        """a closed shape from outline points: marker fill (+ hand wobble) then the ink contour"""
+        if not self.sketch:
+            self.d.polygon(self._sc(pts), fill=rgba(fill) if fill else None,
+                           outline=rgba(outline) if outline else None, width=int(width * self.ss) if outline else 0)
+            return
+        P = self._inset(pts)
+        pts = [tuple(q) for q in P]
+        span = max(P[:, 0].max() - P[:, 0].min(), P[:, 1].max() - P[:, 1].min())
+        if fill:
+            Q = wobble(pts, wob, self.r, closed=True) + self.mis * min(1.0, span / 60)
+            self.d.polygon([tuple(q) for q in Q * self.ss], fill=rgba(fill))
+        col = outline or (self.ink if (ink and fill and rgba(fill)[3] > 200 and span > 16) else None)
+        if col:
+            lw = width or self.lw * (0.75 if span < 60 else 1.0)
+            ink_stroke(self.d, pts, lw, col, self.ss, self.r, closed=True, amp=0.8)
 
-    def circle(self, x, y, r, fill, outline=None, width=0):
-        self.ellipse((x - r, y - r, x + r, y + r), fill, outline, width)
+    def rrect(self, box, r, fill, outline=None, width=0, ink=True):
+        if not self.sketch:
+            self.d.rounded_rectangle(self._b(box), r * self.ss, fill=rgba(fill) if fill else None,
+                                     outline=rgba(outline) if outline else None, width=int(width * self.ss))
+            return
+        self.shape(_rrect_pts(box, r), fill, outline, width, ink)
 
-    def poly(self, pts, fill, outline=None, width=0):
-        self.d.polygon([(x * self.ss, y * self.ss) for x, y in pts], fill=rgba(fill) if fill else None,
-                       outline=rgba(outline) if outline else None, width=int(width * self.ss) if outline else 0)
+    def rect(self, box, fill, ink=True):
+        self.rrect(box, 2, fill, ink=ink)
 
-    def line(self, pts, fill, width, joint='curve'):
-        self.d.line([(x * self.ss, y * self.ss) for x, y in pts], fill=rgba(fill), width=int(width * self.ss), joint=joint)
-        r = width * self.ss / 2
-        for x, y in (pts[0], pts[-1]):
-            self.d.ellipse((x * self.ss - r, y * self.ss - r, x * self.ss + r, y * self.ss + r), fill=rgba(fill))
+    def ellipse(self, box, fill, outline=None, width=0, ink=True):
+        if not self.sketch:
+            self.d.ellipse(self._b(box), fill=rgba(fill) if fill else None, outline=rgba(outline) if outline else None,
+                           width=int(width * self.ss))
+            return
+        if not fill and outline:                                   # a ring: just a drawn line
+            ink_stroke(self.d, _arc_pts(box, 0, 360)[:-1], width, outline, self.ss, self.r, closed=True, amp=0.6)
+            return
+        self.shape(_arc_pts(box, 0, 360)[:-1], fill, outline, width, ink)
+
+    def circle(self, x, y, r, fill, outline=None, width=0, ink=True):
+        self.ellipse((x - r, y - r, x + r, y + r), fill, outline, width, ink)
+
+    def chord(self, box, a0, a1, fill, ink=True):
+        self.shape(_arc_pts(box, a0, a1), fill, ink=ink)
+
+    def poly(self, pts, fill, outline=None, width=0, ink=True):
+        self.shape(list(pts), fill, outline, width, ink, wob=0.5)
+
+    def line(self, pts, fill, width, joint='curve', amp=0.7):
+        if not self.sketch:
+            self.d.line(self._sc(pts), fill=rgba(fill), width=int(width * self.ss), joint=joint)
+            r = width * self.ss / 2
+            for x, y in (pts[0], pts[-1]):
+                self.d.ellipse((x * self.ss - r, y * self.ss - r, x * self.ss + r, y * self.ss + r), fill=rgba(fill))
+            return
+        ink_stroke(self.d, pts, width, fill, self.ss, self.r, taper=(0.55, 0.45), wvar=0.12, amp=amp)
 
     def arc(self, box, a0, a1, fill, width):
-        self.d.arc(self._b(box), a0, a1, fill=rgba(fill), width=int(width * self.ss))
+        if not self.sketch:
+            self.d.arc(self._b(box), a0, a1, fill=rgba(fill), width=int(width * self.ss))
+            return
+        self.line(_arc_pts(box, a0, a1), fill, width, amp=0.5)
 
-    def done(self, grain=0.045, rim=0.13):
+    def hatch(self, pts, colour=None, spacing=8.0, angle=-58, frac=0.45, alpha=0.8, width=1.7):
+        """pencil hatching inside a shape, strongest at its bottom (a hint of volume)"""
+        ss = self.ss
+        pts = [tuple(q) for q in self._inset(pts)]
+        m = Image.new('L', self.im.size, 0)
+        ImageDraw.Draw(m).polygon(self._sc(pts), fill=255)
+        lay = Image.new('L', self.im.size, 0)
+        dl = ImageDraw.Draw(lay)
+        xs, ys = [x for x, _ in pts], [y for _, y in pts]
+        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+        a = math.radians(angle)
+        dx, dy = math.cos(a), math.sin(a)
+        diag = math.hypot(x1 - x0, y1 - y0) / 2 + 10
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        k = int(diag / spacing) + 2
+        for i in range(-k, k + 1):
+            o = i * spacing + self.r.normal(0, 1.2)
+            px, py = cx - dy * o, cy + dx * o
+            ink_stroke(dl, [(px - dx * diag, py - dy * diag), (px + dx * diag, py + dy * diag)], width, 255,
+                       ss, self.r, taper=(0.6, 0.6), amp=0.5)
+        yy = (np.arange(self.im.size[1]) / ss - (y1 - frac * (y1 - y0))) / max(1.0, frac * (y1 - y0))
+        g = np.clip(yy, 0, 1)[:, None]
+        al = np.asarray(lay, np.float32) * np.asarray(m, np.float32) / 255 * g * alpha
+        col = Image.new('RGBA', self.im.size, rgba(colour or C['ink']))
+        col.putalpha(Image.fromarray(np.clip(al, 0, 255).astype(np.uint8)))
+        self.im.alpha_composite(col)
+
+    def done(self, grain=0.05, rim=0.0, streak=0.05):
         im = self.im.resize((self.w, self.h), Image.LANCZOS)
-        return paper(im, grain, rim) if grain or rim else im
+        return paper(im, grain, rim, streak) if (grain or rim or streak) else im
 
 
 def comp(base, im, x, y):
@@ -127,14 +371,28 @@ def tight(im):
 
 
 def text(s, size, colour=None, weight='black'):
-    return tight(text_layer(s, size, colour or C['ink'], weight))
+    f = font(size, weight)
+    l, t, r, b = f.getbbox(s)
+    im = Image.new('RGBA', (r - l + 12, b - t + 12), (0, 0, 0, 0))
+    ImageDraw.Draw(im).text((6 - l, 6 - t), s, font=f, fill=rgba(colour or C['ink']))
+    return tight(im)
+
+
+def _line_img(s, size, colour, weight):
+    """one line of text on a fixed ascent / descent box (lines stack on a common baseline)"""
+    f = font(size, weight)
+    asc, desc = f.getmetrics()
+    l, _, r, _ = f.getbbox(s)
+    im = Image.new('RGBA', (max(1, r - l + 8), asc + desc), (0, 0, 0, 0))
+    ImageDraw.Draw(im).text((4 - l, 0), s, font=f, fill=rgba(colour or C['ink']))
+    return im
 
 
 def text_lines(s, size, colour, max_w, weight='black', max_lines=3, align='c', lead=1.12, balance=True):
     """wrap s into lines that fit max_w (shrinking if needed) and stack them; returns an RGBA image.
     With balance, two-line text is split where both lines come out closest in width"""
     while True:
-        f = E.font(size, weight)
+        f = font(size, weight)
         words, lines, cur = s.split(), [], ''
         for wd in words:
             tryl = (cur + ' ' + wd).strip()
@@ -153,15 +411,46 @@ def text_lines(s, size, colour, max_w, weight='black', max_lines=3, align='c', l
             if max(wa, wb) <= max_w and (best is None or max(wa, wb) < best[0]):
                 best = (max(wa, wb), [a, b])
         if best: lines = best[1]
-    ims = [text(l, size, colour, weight) for l in lines]
+    ims = [_line_img(l, size, colour, weight) for l in lines]
     lh = int(size * lead)
-    hh = lh * (len(ims) - 1) + max(i.height for i in ims)
+    hh = lh * (len(ims) - 1) + ims[-1].height
     ww = max(i.width for i in ims)
-    out = Image.new('RGBA', (ww, hh + 4), (0, 0, 0, 0))
+    out = Image.new('RGBA', (ww, hh), (0, 0, 0, 0))
     for k, im in enumerate(ims):
         x = {'c': (ww - im.width) / 2, 'l': 0, 'r': ww - im.width}[align]
-        comp(out, im, x, k * lh + (size - im.height) * 0.0)
-    return out
+        comp(out, im, x, k * lh)
+    return tight(out)
+
+
+def ink_line(pts, colour=None, width=6.0, seed=None, head=0):
+    """a hand-drawn stroke that can be drawn on: returns (fn(p) -> image of the first p of the line, x0, y0).
+    pts are world pixels; with head > 0 an arrow head appears at the end once p = 1"""
+    r = np.random.default_rng(_next_seed() if seed is None else seed)
+    P = wobble(pts, 1.0, r)
+    pad = width + head + 8
+    x0, y0 = P[:, 0].min() - pad, P[:, 1].min() - pad
+    w, h = int(P[:, 0].max() - x0 + pad), int(P[:, 1].max() - y0 + pad)
+    Q = P - [x0, y0]
+    col = colour or C['ink']
+
+    def fn(p):
+        p = clamp01(p)
+        pd = Pad(w, h, sketch=True, seed=11)
+        n = max(2, int(len(Q) * p))
+        if p > 0.01:
+            m = len(Q[:n])
+            s = np.arange(m) * 1.5
+            tin = np.clip(s / 10.0, 0, 1)
+            tout = np.clip((s[-1] - s) / 14.0, 0, 1) if p >= 0.999 else np.ones(m)
+            wv = width * (0.4 + 0.6 * tin) * (0.3 + 0.7 * tout)
+            _quads(pd.d, Q[:n] * pd.ss, wv * pd.ss, rgba(col))
+        if head and p >= 0.999:
+            (ax, ay), (bx, by) = Q[-6], Q[-1]
+            ang = math.atan2(by - ay, bx - ax)
+            for da in (2.5, -2.5):
+                pd.line([(bx + math.cos(ang + da) * head, by + math.sin(ang + da) * head), (bx, by)], col, width * 0.9)
+        return pd.done(grain=0.0, streak=0.0)
+    return fn, x0 + w / 2, y0 + h / 2
 
 
 # ================================================================ paper pieces
@@ -201,7 +490,17 @@ def bubble(w, h, label='', fill=None, ink=None, size=36, tail='bl', weight='blac
              'bc': [(th + w / 2 - 26, th + h - 4), (th + w / 2 + 26, th + h - 4), (th + w / 2, th + h + th - 2)],
              'l': [(th + 4, th + h / 2 - 22), (th + 4, th + h / 2 + 22), (4, th + h / 2 + 30)],
              'r': [(th + w - 4, th + h / 2 - 22), (th + w - 4, th + h / 2 + 22), (th + w + th - 4, th + h / 2 + 30)]}
-    p.poly(tails[tail], fill or C['white'])
+    tl = tails[tail]
+    p.poly(tl, fill or C['white'])
+    if p.sketch:                                     # hide the seam between body and tail with a fill patch
+        (ax, ay), (bx, by), (cx, cy) = tl
+        mx, my = (ax + bx) / 2, (ay + by) / 2
+        ux, uy = mx - cx, my - cy
+        k = math.hypot(ux, uy) or 1
+        ux, uy = ux / k * 12, uy / k * 12
+        p.poly([(ax + 0.14 * (bx - ax) + ux, ay + 0.14 * (by - ay) + uy),
+                (ax + 0.86 * (bx - ax) + ux, ay + 0.86 * (by - ay) + uy),
+                (mx + 0.4 * (cx - mx), my + 0.4 * (cy - my))], fill or C['white'], ink=False)
     im = p.done()
     if label:
         t = text_lines(label, size, ink or C['ink'], w - 36, weight, max_lines=2)
@@ -224,11 +523,11 @@ def avatar_front(k=0, size=1.0, look=(0, 0), mouth='smile', arms=False):
         p.rrect((cx - 78 * s, hy - 70 * s, cx + 78 * s, hy + 92 * s), 60 * s, hair)
     p.circle(cx, hy, 70 * s, skin)
     if style == 0:
-        p.d.chord(p._b((cx - 74 * s, hy - 76 * s, cx + 74 * s, hy + 40 * s)), 180, 360, fill=rgba(hair))
+        p.chord((cx - 74 * s, hy - 76 * s, cx + 74 * s, hy + 40 * s), 180, 360, hair)
     elif style == 1:
-        p.d.chord(p._b((cx - 74 * s, hy - 78 * s, cx + 74 * s, hy + 30 * s)), 170, 370, fill=rgba(hair))
+        p.chord((cx - 74 * s, hy - 78 * s, cx + 74 * s, hy + 30 * s), 170, 370, hair)
     elif style == 2:
-        p.d.chord(p._b((cx - 72 * s, hy - 74 * s, cx + 72 * s, hy + 26 * s)), 180, 360, fill=rgba(hair))
+        p.chord((cx - 72 * s, hy - 74 * s, cx + 72 * s, hy + 26 * s), 180, 360, hair)
         p.circle(cx, hy - 82 * s, 30 * s, hair)                                          # bun
     else:
         for j in range(7):                                                               # curls
@@ -236,12 +535,12 @@ def avatar_front(k=0, size=1.0, look=(0, 0), mouth='smile', arms=False):
             p.circle(cx + 60 * s * math.cos(a), hy + 52 * s * math.sin(a) - 8 * s, 26 * s, hair)
     ex, ey = look[0] * 6 * s, look[1] * 6 * s
     for sx in (-1, 1):
-        p.circle(cx + sx * 25 * s + ex, hy + 8 * s + ey, 7.5 * s, C['ink'])
-        p.circle(cx + sx * 42 * s, hy + 34 * s, 11 * s, (255, 140, 120, 90))
+        p.circle(cx + sx * 25 * s + ex, hy + 8 * s + ey, 7.5 * s, C['ink'], ink=False)
+        p.circle(cx + sx * 42 * s, hy + 34 * s, 11 * s, (255, 140, 120, 90), ink=False)
     if mouth == 'smile':
         p.arc((cx - 20 * s, hy + 18 * s, cx + 20 * s, hy + 46 * s), 20, 160, C['ink'], 4.5 * s)
     elif mouth == 'o':
-        p.circle(cx, hy + 40 * s, 8 * s, C['ink'])
+        p.circle(cx, hy + 40 * s, 8 * s, C['ink'], ink=False)
     else:
         p.line([(cx - 14 * s, hy + 40 * s), (cx + 14 * s, hy + 40 * s)], C['ink'], 4.5 * s)
     return p.done()
@@ -255,7 +554,10 @@ def avatar_top(k=0, size=1.0):
     p = Pad(w, h)
     p.ellipse((5 * s, 38 * s, w - 5 * s, h - 6 * s), shirt)
     p.circle(w / 2, 50 * s, 34 * s, SKIN[k % len(SKIN)])
-    p.d.chord(p._b((w / 2 - 36 * s, 14 * s, w / 2 + 36 * s, 92 * s)), 0, 360 if k % 3 == 0 else 330, fill=rgba(hair))
+    if k % 3 == 0:
+        p.circle(w / 2, 53 * s, 36 * s, hair)
+    else:
+        p.chord((w / 2 - 36 * s, 14 * s, w / 2 + 36 * s, 92 * s), 0, 330, hair)
     return p.done()
 
 
@@ -269,7 +571,7 @@ def hand(size=1.0, k=0, sleeve=None):
     p.rrect((34 * s, 76 * s, 136 * s, 196 * s), 46 * s, skin)
     for j, (x, top) in enumerate(((44, 14), (70, 4), (96, 8), (120, 26))):
         p.rrect(((x - 11) * s, top * s, (x + 11) * s, 110 * s), 11 * s, skin)
-    p.d.rounded_rectangle(p._b((0 * s, 110 * s, 64 * s, 140 * s)), 15 * s * 3, fill=rgba(skin))
+    p.rrect((0 * s, 110 * s, 64 * s, 140 * s), 15 * s, skin)
     return p.done()
 
 
@@ -307,7 +609,7 @@ def arrow_img(pts, colour, width=10, head=26, dashed=False):
     tip = (x1 + math.cos(ang) * head * 0.5, y1 + math.sin(ang) * head * 0.5)
     l = (x1 + math.cos(ang + 2.5) * head, y1 + math.sin(ang + 2.5) * head)
     r = (x1 + math.cos(ang - 2.5) * head, y1 + math.sin(ang - 2.5) * head)
-    p.poly([tip, l, r], colour)
+    p.poly([tip, l, r], colour, ink=False)
     return p.done(grain=0.02)
 
 
@@ -489,7 +791,107 @@ def sfx(kind):
         return _norm(out, 0.5)
     if kind == 'pop':
         return _norm(E._tone([620, 1240], 0.14, 0.002, 0.05), 0.5)
+    if kind == 'whoosh':                                     # air rushing past, rising (0.32 s)
+        d = 0.32
+        x = _srng.normal(0, 1, n(d))
+        lo = _bp(x, 300, 1500); hi = _bp(x, 1500, 7000)
+        u = t(d) / d
+        env = np.sin(np.pi * np.clip(u, 0, 1) ** 0.7) ** 2
+        return _norm((lo * (1 - u) + hi * u) * env, 0.6)
+    if kind == 'thump':                                      # a cardboard model landing hard: body + slap
+        d = 0.38
+        f = 92 * np.exp(-t(d) / 0.09) + 48
+        body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t(d) / 0.11)
+        slap = _bp(_srng.normal(0, 1, n(d)), 700, 4500) * E._env(n(d), 0.0008, 0.018)
+        return _norm(body + 0.55 * slap, 0.95)
+    if kind == 'scribble':                                   # a quick pencil underline (0.4 s)
+        d = 0.4
+        x = _bp(_srng.normal(0, 1, n(d)), 2800, 9000)
+        mod = (0.5 + 0.5 * np.sin(2 * np.pi * 16 * t(d))) ** 2
+        env = np.minimum(1, t(d) / 0.03) * np.minimum(1, (d - t(d)) / 0.1)
+        return _norm(x * mod * env, 0.4)
+    if kind == 'stamp':                                      # a rubber stamp on paper
+        s = E._tone([180, 360], 0.18, 0.001, 0.05, [1, 0.3]) + _bp(_srng.normal(0, 1, n(0.18)), 400, 3000) * E._env(n(0.18), 0.0005, 0.03)
+        return _norm(s, 0.85)
     raise KeyError(kind)
+
+
+# ================================================================ music and level
+TARGET_LUFS = -15.0                    # Reels / TikTok land around -14; keep a dB of room for the encoder
+
+
+def calm_bed(n, bpm=84, seed=4):
+    """a quiet, original bed for a voice-over: a soft pad, a felt-piano arpeggio with rests and a round bass,
+    Fmaj7 - Am7 - Dm7 - G6, mid frequencies kept clear for the voice"""
+    r = np.random.default_rng(seed)
+    out = np.zeros(n)
+    beat = 60 / bpm
+    bar = 4 * beat
+    mid = lambda f: 440 * 2 ** ((f - 69) / 12)
+    chords = [(53, 57, 60, 64), (57, 60, 64, 67), (50, 53, 57, 60), (55, 59, 62, 64)]
+    bass = [41, 45, 38, 43]
+    patt = [0, 2, 1, 3, None, 2, 1, None]
+    k = 0
+    while k * bar < n / SR:
+        ch = chords[k % 4]
+        i0 = int(k * bar * SR)
+        L = int(bar * SR)
+        t = np.arange(L) / SR
+        pad = sum(np.sin(2 * np.pi * mid(m) * (1 + d) * t + r.random() * 6) for m in ch for d in (-0.0015, 0.0015))
+        penv = np.minimum(1, t / 0.6) * np.minimum(1, (bar - t) / 0.5)
+        seg = 0.018 * pad * penv
+        for j, note in enumerate(patt):
+            if note is None: continue
+            tj = j * beat / 2
+            f = mid(ch[note] + 12)
+            m = int(1.1 * SR)
+            tt = np.arange(m) / SR
+            pl = (np.sin(2 * np.pi * f * tt) + 0.25 * np.sin(4 * np.pi * f * tt)) * np.exp(-tt / 0.42) * np.minimum(1, tt / 0.006)
+            a = int(tj * SR)
+            b = min(L, a + m)
+            seg[a:b] += 0.05 * (0.85 + 0.3 * r.random()) * pl[:b - a]
+        for j in (0, 2):
+            f = mid(bass[k % 4])
+            m = int(1.2 * beat * SR)
+            tt = np.arange(m) / SR
+            bs = np.sin(2 * np.pi * f * tt) * np.exp(-tt / 0.5) * np.minimum(1, tt / 0.01)
+            a = int(j * beat * SR)
+            b = min(L, a + m)
+            seg[a:b] += 0.07 * bs[:b - a]
+        b = min(n, i0 + L)
+        out[i0:b] += seg[:b - i0]
+        k += 1
+    return out
+
+
+def lufs(x):
+    """integrated loudness (EBU R128, as ffmpeg measures it) of a mono float signal at SR"""
+    import re
+    tmp = os.path.join(OUT, '_lufs.wav')
+    os.makedirs(OUT, exist_ok=True)
+    Q.write_wav(tmp, np.clip(x, -1, 1))
+    res = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', tmp, '-af', 'ebur128', '-f', 'null', '-'],
+                         capture_output=True, text=True).stderr
+    os.remove(tmp)
+    m = re.findall(r'I:\s+(-?[\d.]+) LUFS', res)
+    return float(m[-1]) if m else -23.0
+
+
+def soft_limit(x, ceiling=0.84, win=0.008):
+    """a look-ahead peak limiter: the gain each peak needs is spread over ~8 ms around it (min, then average),
+    so the waveform is turned down smoothly instead of being bent (bending adds overs between samples)"""
+    from numpy.lib.stride_tricks import sliding_window_view
+    w = max(3, int(win * SR)) | 1
+    n = len(x)                                      # true peak: look at the waveform between samples (4x)
+    X = np.fft.rfft(x)
+    Y = np.zeros(2 * n + 1, complex)
+    Y[:len(X)] = X
+    up = np.abs(np.fft.irfft(Y, 4 * n) * 4).reshape(n, 4).max(axis=1)
+    need = np.minimum(1.0, ceiling / np.maximum(np.maximum(np.abs(x), up), 1e-9))
+    pad = np.pad(need, (w // 2, w // 2), constant_values=1.0)
+    g = sliding_window_view(pad, w).min(axis=1)
+    g = np.convolve(np.pad(g, (w // 2, w // 2), mode='edge'), np.ones(w) / w, mode='valid')
+    return np.clip(x * g, -ceiling, ceiling)
 
 
 _sfx_cache = {}
@@ -502,6 +904,9 @@ class Scene:
         self.T = duration
         self.cover_text, self.cover_t = cover, cover_t
         self.sprites, self.subs, self.sounds, self.duck = [], [], [], []
+        self.screens, self.vo, self._vidx = [], [], 0
+        self.boil = 1.0                                   # px of line boil (0 = still lines)
+        self._boil_maps = None
         self.cam = Camera()
         self.credit_t = duration - 9
         self.bg = self.paint_bg()
@@ -556,6 +961,26 @@ class Scene:
             if cur: out.append(cur)
         return out
 
+    def voice(self, t, txt, gap=0.3, speed=1.0, sub=True):
+        """speak txt from t on (a recorded line from reels/voz/<name>/NN.wav, or the guide voice), one subtitle
+        per chunk, timed to the audio; the music ducks under it. Returns the time the line ends"""
+        import voz
+        for p in self.chunks(txt):
+            x = voz.line(p, self.name, self._vidx + 1, speed)
+            self._vidx += 1
+            d = len(x) / SR
+            self.vo.append((t, x, self._vidx, p))
+            if sub: self.subs.append((t - 0.06, t + d + 0.2, p))
+            self.duck.append((t - 0.15, t + d + 0.1, 0.38))
+            t += d + gap
+        return t - gap
+
+    def screen(self, t, title, sub=None, colour=None, size=64):
+        """the on-screen title of a shot (top of the frame): it replaces the previous one at t, and a coral
+        underline is drawn under it"""
+        self.screens.append((t, self.paint_screen(title, sub, colour, size)))
+        self.screens.sort(key=lambda e: e[0])
+
     def sound(self, t, kind, gain=1.0):
         self.sounds.append((t, kind, gain))
 
@@ -564,25 +989,42 @@ class Scene:
 
     # ---------------------------------------------------------------- fixed layers
     def paint_bg(self):
+        """light-blue drawing paper: a soft wash that pools a little, fibres and tooth"""
         a = np.zeros((H, W, 3), np.float32)
         top, bot = np.array(E.hexrgb(C['bg']), np.float32), np.array(E.hexrgb(C['bg_dark']), np.float32)
         yy = np.linspace(0, 1, H)[:, None, None]
         a[:] = top * (1 - yy) + bot * yy
         rng = np.random.default_rng(7)
+        wash = rng.normal(0, 1, (H // 160 + 2, W // 160 + 2)).astype(np.float32)
+        wash = np.asarray(Image.fromarray(wash).resize((W, H), Image.BICUBIC), np.float32)
         small = rng.normal(0, 1, (H // 3, W // 3)).astype(np.float32)
         n = np.asarray(Image.fromarray(small).resize((W, H), Image.BILINEAR), np.float32)
-        a *= (1 + 0.018 * n + 0.012 * rng.normal(0, 1, (H, W)).astype(np.float32))[..., None]
+        fib = np.asarray(Image.fromarray(rng.normal(0, 1, (H // 2, W // 24)).astype(np.float32))
+                         .resize((W, H), Image.BICUBIC).rotate(14, Image.BICUBIC), np.float32)
+        a *= (1 + 0.022 * wash + 0.02 * n + 0.012 * fib + 0.014 * rng.normal(0, 1, (H, W)).astype(np.float32))[..., None]
         return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGB').convert('RGBA')
 
     def paint_header(self):
-        im = Image.new('RGBA', (W, 420), (0, 0, 0, 0))
-        kicker = text(f'{BRAND.upper()} · CÁPSULA {self.number:02d}', 26, C['soft'], 'bold')
-        comp(im, kicker, (W - kicker.width) / 2, 120)
+        im = Image.new('RGBA', (W, 230), (0, 0, 0, 0))
+        kicker = text(f'{BRAND.upper()} · CÁPSULA {self.number:02d}', 28, C['soft'], 'bold')
+        comp(im, kicker, (W - kicker.width) / 2, 112)
         pl = pill(self.concept.upper(), C['teal'], C['white'], 28, (24, 11))
-        comp(im, pl, (W - pl.width) / 2, 162)
-        q = text_lines(self.header, 62, C['ink'], 900, 'black', max_lines=2, lead=1.1)
-        comp(im, q, (W - q.width) / 2, 236)
+        comp(im, pl, (W - pl.width) / 2, 158)
         return im
+
+    def paint_screen(self, title, sub=None, colour=None, size=64):
+        one = len(title) <= 34                                   # a short question stays on one line
+        q = text_lines(title, size, colour or C['ink'], 920, 'black', max_lines=1 if one else 2, lead=1.08)
+        st = text_lines(sub, 42, C['soft'], 900, 'bold', max_lines=1) if sub else None
+        hh = q.height + 30 + (st.height + 14 if st else 0)
+        im = Image.new('RGBA', (W, hh + 10), (0, 0, 0, 0))
+        comp(im, q, (W - q.width) / 2, 0)
+        if st: comp(im, st, (W - st.width) / 2, q.height + 30)
+        last_w = q.width if q.height < size * 1.6 else q.width * 0.7
+        x0, x1 = (W - last_w) / 2 - 8, (W + last_w) / 2 + 8
+        yb = q.height + 12
+        fn, cx, cy = ink_line([(x0, yb + 3), ((x0 + x1) / 2, yb - 2), (x1, yb + 2)], C['coral'], 8.0)
+        return dict(img=im, ul=fn, ul_xy=(cx, cy), ul_cache={})
 
     def paint_credit(self):
         t = text(self.credit, 30, C['ink'], 'bold')
@@ -616,6 +1058,7 @@ class Scene:
         for t0, t1, hgt in sp.arcs:
             if t0 < t < t1: y -= hgt * math.sin(math.pi * (t - t0) / (t1 - t0))
         lift = sp.val('lift', t)
+        y -= RISE * lift * sp.val('s', t)                # raised pieces come up off the table, their shadow stays
         if sp.cam:
             cx, cy, z = cam
             x, y, s = (x - cx) * z + 540, (y - cy) * z + 960, s * z
@@ -633,8 +1076,8 @@ class Scene:
             sw, shh = max(1, int(sh.width * sc * max(sx, 0.02))), max(1, int(sh.height * sc))
             shi = sh.resize((sw, shh), Image.BILINEAR)
             if abs(r) > 0.05: shi = shi.rotate(-r, Image.BILINEAR, expand=True)
-            off = (5 + 22 * lift) * max(s, 0.3), (7 + 30 * lift) * max(s, 0.3)
-            sa = a * (1 - 0.45 * lift)
+            off = (5 + 10 * lift) * max(s, 0.3), (7 + (12 + RISE) * lift) * max(s, 0.3)
+            sa = a * max(0.25, 1 - 0.45 * lift)
             if sa < 0.999:
                 shi = shi.copy(); shi.putalpha(shi.getchannel('A').point(lambda v: int(v * sa)))
             comp(frame, shi, x - shi.width / 2 + off[0], y - shi.height / 2 + off[1])
@@ -642,13 +1085,63 @@ class Scene:
             src = src.copy(); src.putalpha(src.getchannel('A').point(lambda v: int(v * a)))
         comp(frame, src, x - src.width / 2, y - src.height / 2)
 
+    def boil_maps(self):
+        """three small, smooth displacement fields: the stage is redrawn through one of them every 4 frames, so
+        the ink lines tremble like a hand-drawn animation (line boil)"""
+        if self._boil_maps is None:
+            maps = []
+            yy, xx = np.mgrid[0:H, 0:W]
+            for k in range(3):
+                r = np.random.default_rng(40 + k)
+                f = []
+                for _ in range(2):
+                    sm = r.normal(0, 1, (H // 36 + 2, W // 36 + 2)).astype(np.float32)
+                    a = np.asarray(Image.fromarray(sm).resize((W, H), Image.BICUBIC), np.float32)
+                    f.append(a / (a.std() + 1e-6) * self.boil)
+                iy = np.clip(np.round(yy + f[1]), 0, H - 1).astype(np.int32)
+                ix = np.clip(np.round(xx + f[0]), 0, W - 1).astype(np.int32)
+                maps.append((iy * W + ix).ravel())
+            self._boil_maps = maps
+        return self._boil_maps
+
+    def draw_screens(self, fr, t):
+        if not self.screens:
+            if not hasattr(self, '_legacy'):
+                self._legacy = self.paint_screen(self.header, None, None, 62)
+            cur, t0, prev = self._legacy, -1.0, None
+        else:
+            idx = max([i for i, (ts, _) in enumerate(self.screens) if ts <= t], default=None)
+            if idx is None: return
+            t0, cur = self.screens[idx]
+            prev = self.screens[idx - 1][1] if idx > 0 else None
+        Y = 246
+        u = 1.0 if t0 <= 0 else ease_out(clamp01((t - t0) / 0.3))     # the first title is there from frame 0
+        if prev is not None and u < 1:
+            comp(fr, with_alpha(prev['img'], 1 - u), 0, Y - 26 * u)
+        comp(fr, with_alpha(cur['img'], u), 0, Y + 22 * (1 - u))
+        p = clamp01((t - t0 - 0.22) / 0.4)
+        if p > 0:
+            q = round(p * 16)
+            if q not in cur['ul_cache']: cur['ul_cache'][q] = cur['ul'](q / 16)
+            im = cur['ul_cache'][q]
+            cx, cy = cur['ul_xy']
+            comp(fr, with_alpha(im, u), cx - im.width / 2, Y + cy - im.height / 2 + 22 * (1 - u))
+
     def frame(self, t, cover=False):
-        fr = self.bg.copy()
+        boil = self.boil and SKETCH
+        fr = Image.new('RGBA', (W, H), (0, 0, 0, 0)) if boil else self.bg.copy()
         cam = self.cam.get(t)
         for sp in sorted((s for s in self.sprites if s.visible(t)), key=lambda s: s.z):
             self.draw_sprite(fr, sp, t, cam)
+        if boil:                                     # only the drawn pieces tremble; the paper stays still
+            m = self.boil_maps()[int(t * FPS) // 4 % 3]
+            a = np.asarray(fr).reshape(-1, 4)[m].reshape(H, W, 4)
+            st = Image.fromarray(a, 'RGBA')
+            fr = self.bg.copy()
+            fr.alpha_composite(st)
         comp(fr, self.head, 0, 0)
         if not cover:
+            self.draw_screens(fr, t)
             for t0, t1, txt in self.subs:
                 if t0 <= t < t1:
                     im = self.sub_img(txt)
@@ -664,6 +1157,7 @@ class Scene:
 
     def cover(self):
         fr = self.frame(self.cover_t if self.cover_t is not None else self.T * 0.5, cover=True).convert('RGBA')
+        fr.alpha_composite(self.bg.crop((0, 0, W, 240)), (0, 0))
         veil = Image.new('RGBA', fr.size, rgba(C['bg'], 120))
         fr.alpha_composite(veil)
         comp(fr, self.head, 0, 0)
@@ -678,27 +1172,58 @@ class Scene:
         return fr.convert('RGB')
 
     # ---------------------------------------------------------------- sound
-    def soundtrack(self, path):
-        n = int(self.T * SR) + SR
-        mus = Q.music_bed(n, bpm=92) * 0.55
-        env = np.ones(n)
+    def tracks(self):
+        """the three stems as float arrays at SR: voice, music, effects (before the final level)"""
+        n = int(self.T * SR)
         tt = np.arange(n) / SR
+        voice = np.zeros(n)
+        for t, x, _, _ in self.vo:
+            E._place(voice, x, t, 1.0)
+        mus = calm_bed(n + SR)[:n]
+        env = np.ones(n)
         for t0, t1, lev in self.duck:
-            k = np.clip(np.minimum((tt - t0) / 0.6, (t1 - tt) / 0.6), 0, 1)
+            k = np.clip(np.minimum((tt - t0) / 0.35, (t1 - tt) / 0.5), 0, 1)
             env = np.minimum(env, 1 - (1 - lev) * k)
-        fade = np.clip((self.T - tt) / 2.5, 0, 1)
+        fade = np.clip((self.T - tt) / 2.5, 0, 1) * np.clip(tt / 0.15, 0, 1)
         mus = mus * env * fade
-        buf = mus.copy()
+        fx = np.zeros(n)
         for t, kind, g in self.sounds:
             if kind not in _sfx_cache: _sfx_cache[kind] = sfx(kind)
-            E._place(buf, _sfx_cache[kind], t, 0.5 * g)
-        buf = buf[:int(self.T * SR)]
-        pk = np.max(np.abs(buf))
-        if pk > 0.89: buf *= 0.89 / pk
-        Q.write_wav(path, buf)
+            E._place(fx, _sfx_cache[kind], t, 0.42 * g)
+        if self.vo:                                          # effects sit lower while the voice speaks
+            vduck = np.ones(n)
+            for t0, t1, _ in self.duck:
+                k = np.clip(np.minimum((tt - t0) / 0.1, (t1 - tt) / 0.2), 0, 1)
+                vduck = np.minimum(vduck, 1 - 0.35 * k)
+            fx = fx * vduck
+        return voice, mus, fx
+
+    def soundtrack(self, path, stems_dir=None):
+        voice, mus, fx = self.tracks()
+        mix = voice + mus + fx
+        g = 10 ** ((TARGET_LUFS - lufs(mix)) / 20)
+        out = soft_limit(mix * g)
+        g *= 10 ** ((TARGET_LUFS - lufs(out)) / 20)          # the limiter takes a little level: measure again
+        out = soft_limit(mix * g)
+        Q.write_wav(path, out)
+        if stems_dir:
+            os.makedirs(stems_dir, exist_ok=True)
+            for nm, x in (('voz', voice), ('musica', mus), ('efectos', fx)):
+                wav = os.path.join(stems_dir, nm + '.wav')
+                Q.write_wav(wav, np.clip(x * g, -1, 1))
+                subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-c:a', 'aac', '-b:a', '192k',
+                                os.path.join(stems_dir, nm + '.m4a')], check=True)
+                os.remove(wav)
+
+    def script_txt(self):
+        """the voice script, one numbered line per recording (reels/voz/<name>/NN.wav replaces line NN)"""
+        lines = [f'Locución de {self.name} ({self.T:.0f} s). Graba cada línea como reels/voz/{self.name}/NN.wav', '']
+        for t, x, k, p in self.vo:
+            lines.append(f'{k:02d}  [{t:5.1f} s, {len(x) / SR:4.1f} s]  {p}')
+        return '\n'.join(lines) + '\n'
 
     # ---------------------------------------------------------------- output
-    def render(self, out=None, stills=None):
+    def render(self, out=None, stills=None, stems=False):
         os.makedirs(OUT, exist_ok=True)
         out = out or os.path.join(OUT, self.name + '.mp4')
         if stills:
@@ -710,7 +1235,11 @@ class Scene:
             print(p)
             return
         wav = os.path.splitext(out)[0] + '.wav'
-        self.soundtrack(wav)
+        self.soundtrack(wav, os.path.join(OUT, 'stems', self.name) if stems else None)
+        if self.vo:
+            d = os.path.join(HERE, 'voz', self.name)
+            os.makedirs(d, exist_ok=True)
+            with open(os.path.join(d, 'guion.txt'), 'w') as f: f.write(self.script_txt())
         wr = E.Writer(out, wav, crf=21, size=(W, H))
         import time
         t0 = time.time()
@@ -736,5 +1265,9 @@ def main(build):
         sc.render(stills=[float(x) for x in a[a.index('--stills') + 1].split(',')])
     elif '--cover' in a:
         sc.cover().save(os.path.join(OUT, sc.name + '_portada.jpg'), quality=90)
+    elif '--audio' in a:
+        p = os.path.join(OUT, sc.name + '_audio.wav')
+        sc.soundtrack(p)
+        print(p)
     else:
-        sc.render(a[a.index('--out') + 1] if '--out' in a else None)
+        sc.render(a[a.index('--out') + 1] if '--out' in a else None, stems='--stems' in a)

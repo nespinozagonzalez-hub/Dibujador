@@ -1,0 +1,11 @@
+Locución de c06_organizacion_aula (46 s). Graba cada línea como reels/voz/c06_organizacion_aula/NN.wav
+
+01  [  0.5 s,  4.1 s]  ¿Puedes cambiar lo que pasa en una sala moviendo solo nueve pupitres?
+02  [  5.5 s,  2.6 s]  Si cada persona va a resolver por su cuenta,
+03  [  8.4 s,  2.3 s]  las filas pueden ordenar ese momento.
+04  [ 14.6 s,  2.5 s]  Para una discusión, probemos una U.
+05  [ 17.4 s,  2.3 s]  Así el grupo puede mirarse al hablar.
+06  [ 24.8 s,  2.1 s]  Si van a producir algo juntos,
+07  [ 27.2 s,  3.9 s]  juntemos las mesas en islas y dejemos espacio para circular.
+08  [ 36.0 s,  3.6 s]  Antes de mover un pupitre, decide qué quieres que haga el curso.
+09  [ 39.9 s,  2.4 s]  ¿Cuál elegirías para tu próxima clase?
