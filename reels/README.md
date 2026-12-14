@@ -91,6 +91,26 @@ tarjeta pintada en el estilo elegido; `L.card` es el rectángulo y `L.v` dice si
 devuelve rondas `EmojiRound`, `NoVowelRound`, `ChoiceRound`, `EquationRound` o tarjetas `Card` (niveles). Las
 pinturas de fondo se guardan en `.cache/` y solo se calculan la primera vez.
 
+## Para YouTube: juegos largos de clase en 16:9
+
+`y01_dichos_clase.py` es **Adivina el dicho con emojis** en versión juego de clase (1920x1080, 9 min 37 s).
+Tiene el mismo estilo que los reels de dichos y suma estas piezas:
+
+- una tarjeta de **cómo jugar** y **36 dichos en 4 niveles** que valen 1, 2, 3 y 5 puntos (máximo 90);
+- bajo los emojis, un **guion por letra** (cuántas palabras y de qué largo); a mitad de la cuenta atrás se
+  escribe la **primera palabra** como pista;
+- al resolver aparece el dicho, **qué significa** y un sticker «+N puntos»;
+- una tarjeta «Anoten sus puntos» al final de cada nivel y la música sube de tono en cada nivel.
+
+Los dichos, sus emojis y su significado están en `LEVELS`, al principio del script. `--times` imprime los capítulos
+para la descripción de YouTube y `--thumb` la miniatura de 1280x720 (también se genera al renderizar).
+
+```bash
+python3 y01_dichos_clase.py                 # -> videos/y01_dichos_clase_16x9.mp4 (+ _portada y _miniatura)
+python3 y01_dichos_clase.py --times         # duración y capítulos
+python3 m01_ritmo.py --layout h --long --thumb   # miniatura de la pausa activa de ritmo
+```
+
 ## Reels con gancho: 15-60 s (tercera tanda)
 
 Los de adivinar traen varias rondas, como el primer reel de dichos: cinco en `g01`, `g01b`, `g02` y `g03`, cuatro

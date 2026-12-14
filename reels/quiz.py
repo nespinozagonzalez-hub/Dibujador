@@ -784,6 +784,10 @@ class Quiz:
         return img
 
     # --- sound
+    def music(self, n):
+        """the music bed under the whole video (n samples)"""
+        return music_bed(n, self.bpm)
+
     def soundtrack(self, path, music=True):
         rng = np.random.default_rng(5)
         n = int(self.total * SR) + SR
@@ -812,7 +816,7 @@ class Quiz:
                 else:
                     _place(buf, pop(700 + 60 * (dt % 3)), seg.t_rev + dt, 0.3)
         if music:
-            buf += music_bed(len(buf), self.bpm) * 0.9
+            buf += self.music(len(buf)) * 0.9
         buf = buf[:int(self.total * SR)]
         fade = int(0.8 * SR)
         buf[-fade:] *= np.linspace(1, 0, fade)
@@ -857,15 +861,17 @@ def pluck(f, dur=0.6, decay=0.22):
     return _tone([f, f * 2, f * 3, f * 4], dur, 0.003, decay, [1, 0.35, 0.12, 0.05])
 
 
-def music_bed(n, bpm=120):
-    """a light, original loop: plucked arpeggios over a soft bass, C - G - Am - F, with a shaker on the offbeats"""
+def music_bed(n, bpm=120, shift=0):
+    """a light, original loop: plucked arpeggios over a soft bass, C - G - Am - F, with a shaker on the offbeats
+    (shift: semitones up, for a new key in each part of a long video)"""
     rng = np.random.default_rng(11)
     out = np.zeros(n)
     beat = 60 / bpm
     bar = 4 * beat
-    chords = [(261.63, 329.63, 392.00, 523.25), (246.94, 293.66, 392.00, 493.88),
-              (220.00, 261.63, 329.63, 440.00), (220.00, 261.63, 349.23, 440.00)]
-    bass = [65.41, 49.00, 55.00, 43.65]
+    k_ = 2 ** (shift / 12)
+    chords = [tuple(f * k_ for f in c) for c in ((261.63, 329.63, 392.00, 523.25), (246.94, 293.66, 392.00, 493.88),
+                                                 (220.00, 261.63, 329.63, 440.00), (220.00, 261.63, 349.23, 440.00))]
+    bass = [f * k_ for f in (65.41, 49.00, 55.00, 43.65)]
     patt = [0, 1, 2, 3, 2, 1, 2, 1]
     shaker = np.convolve(rng.normal(0, 1, int(0.05 * SR)), [1, -1], 'same') * np.exp(-np.arange(int(0.05 * SR)) / (0.012 * SR))
     k = 0

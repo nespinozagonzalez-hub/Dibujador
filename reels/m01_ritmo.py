@@ -7,6 +7,7 @@ Background: DreamHills at night (examples/dreamhills_long_walk.py, the 'night' p
     python3 m01_ritmo.py                      reel, ~50 s, 1080x1920
     python3 m01_ritmo.py --layout h --long    YouTube / projector, ~2.5 min, 1920x1080
     python3 m01_ritmo.py --stills 3,8.5       check frames
+    python3 m01_ritmo.py --layout h --long --thumb    the YouTube thumbnail (1280x720)
 """
 import math
 import os
@@ -444,10 +445,47 @@ def make_snap_clap(rng):
     return c / (np.max(np.abs(c)) + 1e-9) * 0.9
 
 
+def thumbnail(r, path):
+    """the YouTube thumbnail, 1280x720: the night hills, the big title, the four moves and a minutes sticker"""
+    W, H = 1280, 720
+    im = r.background().resize((W, H), Image.LANCZOS).convert('RGBA')
+    veil = Image.new('RGBA', (W, H), (10, 16, 48, 0))
+    a = np.clip((1 - np.linspace(0, 1, H)) * 150, 0, 150).astype(np.uint8)
+    veil.putalpha(Image.fromarray(np.repeat(a[:, None], W, 1), 'L'))
+    im.alpha_composite(veil)
+    t1 = E.fit_text('PAUSA ACTIVA', 900, 150, fill='#ffd84d', weight='black', stroke=10, stroke_fill='#1a1f4a')
+    t2 = E.fit_text('¡SIGUE EL RITMO CON EL CUERPO!', W - 160, 58, fill='#ffffff', weight='black', stroke=6,
+                    stroke_fill='#1a1f4a')
+    E.paste_centered(im, t1, 575, 150)
+    E.paste_centered(im, t2, W / 2, 268)
+    n = len(LANES)
+    for i, (label, emo, col, _) in enumerate(LANES):
+        cx = W / 2 + (i - (n - 1) / 2) * 250
+        disc = Q.circle_img(96, col)
+        ring = Q.circle_img(104, '#ffffff')
+        E.paste_centered(im, ring, cx, 470)
+        E.paste_centered(im, disc, cx, 470)
+        E.paste_centered(im, E.emoji(emo, 110), cx, 470)
+        lab = E.fit_text(label, 230, 40, fill='#ffffff', weight='black', stroke=5, stroke_fill='#1a1f4a')
+        E.paste_centered(im, lab, cx, 612)
+    st = Q.circle_img(84, '#ff5c8a')
+    m = Q.tight(text_layer(f'{int(round(r.total / 60))}', 84, '#ffffff', 'black'))
+    u = Q.tight(text_layer('MIN', 30, '#ffffff', 'black'))
+    Q.comp(st, m, 84 - m.width / 2, 84 - m.height / 2 - 16)
+    Q.comp(st, u, 84 - u.width / 2, 84 + 34)
+    st = st.rotate(12, Image.BICUBIC, expand=True)
+    E.paste_centered(im, st, W - 125, 128)
+    im.convert('RGB').save(path, quality=92)
+    print(path)
+
+
 def main():
     a = sys.argv[1:]
     opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d
     r = Ritmo(opt('--layout', 'v'), long='--long' in a)
+    if '--thumb' in a:            # python3 m01_ritmo.py --layout h --long --thumb
+        thumbnail(r, os.path.join(E.HERE, 'videos', r.name + '_largo_16x9_miniatura.jpg'))
+        return
     stills = [float(x) for x in opt('--stills').split(',')] if '--stills' in a else None
     r.render(opt('--out'), stills)
 
