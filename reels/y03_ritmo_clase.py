@@ -51,6 +51,9 @@ class RitmoClase(M.Ritmo):
     name = 'y03_ritmo_clase'
     preset = 'noon'
     crf = 25        # keeps the 10 minutes under 100 MB (GitHub's limit for one file)
+    # ten minutes of loud claps: ffmpeg's AAC temporal noise shaping and noise substitution blow their peaks up
+    # past 0 dB (+5 dBTP measured), so both go off and the limiter leaves more room
+    aac = ('-aac_tns', '0', '-aac_pns', '0')
     title_text = ('PAUSA ACTIVA', 'RITMO CON EL CUERPO · 10 MINUTOS')
 
     def __init__(self, kind='h'):
@@ -86,7 +89,7 @@ class RitmoClase(M.Ritmo):
 
     def soundtrack(self, path):
         super().soundtrack(path)
-        C.loudness(path)
+        C.loudness(path, ceiling=0.6)
 
     def chapters(self):
         names = {'PIERNAS': 'Práctica: los 4 movimientos', 'DESCANSO': 'Descanso: respira',

@@ -81,6 +81,7 @@ class Ritmo:
     lanes = LANES
     preset = 'night'                        # DreamHills preset: dawn, night or noon
     crf = 22                                # x264 quality; the hills scroll all the time, so long videos weigh a lot
+    aac = ()                                # extra AAC encoder options
     title_text = ('RITMO CON', 'EL CUERPO')
     hint_text = 'Cuando la nota toque la línea, ¡haz el movimiento!'
     hook = False                            # True: the title is on screen from the first frame
@@ -386,7 +387,7 @@ class Ritmo:
             return
         wav = base + '.wav'
         self.soundtrack(wav)
-        w = E.Writer(base + '.mp4', wav, crf=self.crf, size=(self.L.W, self.L.H))
+        w = E.Writer(base + '.mp4', wav, crf=self.crf, size=(self.L.W, self.L.H), aac=self.aac)
         cover_t = self.sections[1]['t0'] + 0.6
         for i in range(int(round(self.total * FPS))):
             t = i / FPS

@@ -560,14 +560,14 @@ def soundtrack(T, total, reveal, path, rng=None):
 
 # ================================================================ writer
 class Writer:
-    def __init__(self, path, audio=None, crf=22, size=None):
+    def __init__(self, path, audio=None, crf=22, size=None, aac=()):
         w, h = size or (W, H)
         cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w}x{h}',
                '-r', str(FPS), '-i', '-']
         if audio: cmd += ['-i', audio]
         cmd += ['-c:v', 'libx264', '-preset', 'medium', '-crf', str(crf), '-pix_fmt', 'yuv420p',
                 '-profile:v', 'high', '-movflags', '+faststart']
-        if audio: cmd += ['-c:a', 'aac', '-b:a', '128k', '-shortest']
+        if audio: cmd += ['-c:a', 'aac', '-b:a', '128k', *aac, '-shortest']
         cmd += [path]
         self.p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
 

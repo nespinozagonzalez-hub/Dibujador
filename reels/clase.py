@@ -38,8 +38,9 @@ def sticker(pts, th, r=58):
     return st
 
 
-def loudness(path, target=LOUD):
-    """bring a mono wav to `target` LUFS with a true-peak limiter (in 20 s pieces: the limiter works on whole FFTs)"""
+def loudness(path, target=LOUD, ceiling=0.78):
+    """bring a mono wav to `target` LUFS with a true-peak limiter (in 20 s pieces: the limiter works on whole FFTs).
+    `ceiling` leaves room for the AAC encoder, which adds ~1 dB on music and more on loud claps"""
     import capsula as K
     with wave.open(path) as f:
         x = np.frombuffer(f.readframes(f.getnframes()), '<i2').astype(np.float64) / 32767
@@ -49,7 +50,7 @@ def loudness(path, target=LOUD):
         for a in range(0, len(y), n):
             b = min(len(y), a + n)
             lo, hi = max(0, a - pad), min(len(y), b + pad)
-            out[a:b] = K.soft_limit(y[lo:hi], ceiling=0.78)[a - lo:a - lo + b - a]   # AAC adds ~1 dB
+            out[a:b] = K.soft_limit(y[lo:hi], ceiling=ceiling)[a - lo:a - lo + b - a]
         return out
     g = 10 ** ((target - K.lufs(x)) / 20)
     y = limit(x * g)
