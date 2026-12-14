@@ -13,16 +13,13 @@ Same look as the dichos reels (Editorial: risograph print, see q01_dichos.py), p
     python3 y01_dichos_clase.py --thumb             # the YouTube thumbnail, 1280x720
 Change a saying, its emojis or its meaning in LEVELS below and render again.
 """
-import math
-import os
-import sys
 
-import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageFilter
 
 import engine as E
 import quiz as Q
 from quiz import back_out, clamp01, comp, comp_c, ease_out, rrect_img, circle_img, text_layer, tight
+import clase as C
 import q01_dichos as D
 
 # (emojis, saying, what it means)
@@ -73,17 +70,12 @@ LEVELS = [
     ]),
 ]
 SHOW = 5.5                     # seconds the answer and its meaning stay
-LOUD = -15.0                   # LUFS of the final mix
 N_ITEMS = sum(len(lv['items']) for lv in LEVELS)
 MAX_POINTS = sum(lv['pts'] * len(lv['items']) for lv in LEVELS)
 RULES = [('👥', 'Formen equipos (o jueguen solos)'),
          ('🤫', 'Miren los emojis y piensen en silencio'),
          ('💡', 'A mitad de tiempo aparece la primera palabra'),
          ('✅', 'Con la respuesta, sumen sus puntos')]
-
-
-def pts_word(n):
-    return f'{n} punto' + ('s' if n != 1 else '')
 
 
 # ================================================================ rounds
@@ -174,14 +166,7 @@ class ClassRound(Q.EmojiRound):
         for im in mims:
             self.mean.append((im, y + im.height * 0.41))
             y += im.height * 0.82
-        # --- the points sticker
-        r = 58
-        st = circle_img(r, th['accent'])
-        t = tight(text_layer(f'+{self.pts}', 56, '#ffffff', 'black'))
-        comp(st, t, r - t.width / 2, r - t.height / 2 - 6)
-        u = tight(text_layer('PUNTO' if self.pts == 1 else 'PUNTOS', 16, '#ffffff', 'black'))
-        comp(st, u, r - u.width / 2, r + 26)
-        self.sticker = st
+        self.sticker = C.sticker(self.pts, th)
 
     def draw(self, layer, Q_, s):
         super().draw(layer, Q_, s)
@@ -211,114 +196,17 @@ class ClassRound(Q.EmojiRound):
         return [(self.hint_at - self.lead - self.think, 'blip'), (0.55, 'pop')]
 
 
-class RulesCard(Q.Card):
-    """how to play: a title, four rows (an emoji and a line), and what each level is worth"""
-
-    def __init__(self, show=10.0):
-        super().__init__(None, [], show)
-
-    def build(self, Q_, w, h):
-        th = Q_.th
-        self.title = text_layer('CÓMO JUGAR', 72, th['accent'], 'black')
-        self.rows = [(E.emoji(ic, 70), text_layer(tx, 46, th['ink'], 'bold')) for ic, tx in RULES]
-        self.icon_w = max(ic.width for ic, _ in self.rows)
-        bw = max(self.icon_w + 30 + tx.width for ic, tx in self.rows)
-        self.row_x = (w - bw) / 2
-        self.row_y = [196 + 94 * i for i in range(len(self.rows))]
-        foot = '  ·  '.join(f'{"Final" if lv["name"] == "RONDA FINAL" else lv["name"].title()} = {pts_word(lv["pts"])}'
-                            for lv in LEVELS)
-        self.foot = E.fit_text(foot, w - 120, 34, fill=th['soft'], weight='bold')
-
-    def draw(self, layer, Q_, s):
-        w = layer.width
-        k = (s.t - 0.05) / 0.45
-        if k > 0: comp_c(layer, self.title, w / 2, 84, clamp01(k * 3), back_out(min(k, 1.0)))
-        for i, ((ic, tx), y) in enumerate(zip(self.rows, self.row_y)):
-            u = ease_out((s.t - 0.6 - 0.9 * i) / 0.4)
-            if u <= 0: continue
-            x = self.row_x - (1 - u) * 60
-            comp(layer, ic, x + (self.icon_w - ic.width) / 2, y - ic.height / 2, u)
-            comp(layer, tx, x + self.icon_w + 30, y - tx.height / 2, u)
-        u = ease_out((s.t - 4.6) / 0.5)
-        if u > 0: comp_c(layer, self.foot, w / 2, 590 + (1 - u) * 20, u)
-
-
 # ================================================================ the video
-class DichosClase(D.Dichos):
+class DichosClase(C.ClassGame, D.Dichos):
     name = 'y01_dichos_clase'
     title = ('ADIVINA EL DICHO CON EMOJIS', f'JUEGO PARA LA CLASE · {N_ITEMS} DICHOS · {len(LEVELS)} NIVELES')
     source = None
     intro_icon, outro_icon = '🧠', '🏆'
-    outro_show = 7.0
+    LEVELS, RULES, NOUN, ONE = LEVELS, RULES, 'dichos', 'dicho'
 
-    def rounds(self, long=False):
-        out = [RulesCard(10.0)]
-        k = 0
-        for n, lv in enumerate(LEVELS):
-            out.append(Q.Card(lv['icon'], [(lv['name'], 'huge', 'accent'),
-                                           (f'{lv["sub"]} · cada dicho vale {pts_word(lv["pts"])}', 'mid', 'ink')],
-                              show=3.0))
-            for e, a, m in lv['items']:
-                k += 1
-                out.append(ClassRound(e, a, m, lv['pts'], lv['name'] if n < 3 else 'FINAL', lv['think']))
-            if n < len(LEVELS) - 1:
-                out.append(Q.Card('📝', [(f'¡Fin del {lv["name"].lower()}!', 'big', 'ink'),
-                                         ('Anoten sus puntos', 'mid', 'accent'),
-                                         ('Pausa el video si necesitan más tiempo', 'small', 'soft')], show=4.0))
-        return out
-
-    def intro_lines(self, n):
-        return [(f'{n} dichos · {len(LEVELS)} niveles', 'big', 'ink'), ('¿Qué equipo gana?', 'mid', 'accent')]
-
-    def outro_lines(self, n):
-        return [('¿Qué equipo ganó?', 'big', 'ink'), (f'Puntaje máximo: {MAX_POINTS} · comenta el tuyo', 'mid', 'accent'),
-                (f'Más juegos para la clase en {Q.BRAND}', 'small', 'soft')]
-
-    def music(self, n):
-        """the bed moves up a step at each level (C, D, E, F), crossfading at the level cards"""
-        starts = [g.t0 for g in self.segs if g.r.kind == 'card' and g.r.lines and g.r.lines[0][1] == 'huge']
-        bounds = [0.0] + starts[1:] + [n / E.SR]
-        out = np.zeros(n)
-        xf = int(1.0 * E.SR)
-        for i, shift in enumerate((0, 2, 4, 5)[:len(bounds) - 1]):
-            a, b = int(bounds[i] * E.SR), min(n, int(bounds[i + 1] * E.SR) + xf)
-            seg = Q.music_bed(b - a, self.bpm, shift)
-            if b < n: seg[-xf:] *= np.linspace(1, 0, xf)
-            out[a:b] += seg
-        return out
-
-    def soundtrack(self, path, music=True):
-        """the quiz mix brought up to about -15 LUFS with a true-peak limiter (YouTube turns loud videos down to
-        its level but never turns quiet ones up; the classroom projector also likes it loud)"""
-        import wave
-        import capsula as K
-        super().soundtrack(path, music)
-        with wave.open(path) as f:
-            x = np.frombuffer(f.readframes(f.getnframes()), '<i2').astype(np.float64) / 32767
-
-        def limit(y, n=20 * E.SR, pad=int(0.05 * E.SR)):     # in 20 s pieces (the limiter works on whole FFTs)
-            out = np.empty_like(y)
-            for a in range(0, len(y), n):
-                b = min(len(y), a + n)
-                lo, hi = max(0, a - pad), min(len(y), b + pad)
-                out[a:b] = K.soft_limit(y[lo:hi], ceiling=0.78)[a - lo:a - lo + b - a]   # AAC adds ~1 dB
-            return out
-        g = 10 ** ((LOUD - K.lufs(x)) / 20)
-        y = limit(x * g)
-        g *= 10 ** ((LOUD - K.lufs(y)) / 20)                    # the limiter takes a little level: measure again
-        Q.write_wav(path, limit(x * g))
-
-    def chapters(self):
-        """(seconds, name) for the YouTube description"""
-        ch = [(0.0, 'Cómo jugar')]
-        for g in self.segs:
-            r = g.r
-            if r.kind == 'card' and r.lines and r.lines[0][1] == 'huge':
-                lv = next(lv for lv in LEVELS if lv['name'] == r.lines[0][0])
-                nm = 'Ronda final' if lv['name'] == 'RONDA FINAL' else f'{lv["name"].title()}'
-                ch.append((g.t0, f'{nm} · {lv["sub"].lower()} ({pts_word(lv["pts"])} por dicho)'))
-        ch.append((self.segs[-1].t0, 'Resultados: ¿qué equipo ganó?'))
-        return ch
+    def make_round(self, lv, item, tag):
+        e, a, m = item
+        return ClassRound(e, a, m, lv['pts'], tag, lv['think'])
 
     def thumbnail(self, path):
         """1280x720: the print background, three big emojis on the card, the question and the count"""
@@ -358,22 +246,5 @@ class DichosClase(D.Dichos):
         print(path)
 
 
-def main():
-    a = sys.argv[1:]
-    q = DichosClase('h')
-    if '--times' in a:
-        print(f'total {q.total:.1f}s = {int(q.total // 60)}:{int(q.total % 60):02d}')
-        for t, nm in q.chapters():
-            print(f'{int(t // 60)}:{int(t % 60):02d} {nm}')
-        return
-    if '--thumb' in a:
-        q.thumbnail(os.path.join(E.HERE, 'videos', q.name + '_16x9_miniatura.jpg'))
-        return
-    stills = [float(x) for x in a[a.index('--stills') + 1].split(',')] if '--stills' in a else None
-    q.render(None, stills)
-    if not stills:
-        q.thumbnail(os.path.join(E.HERE, 'videos', q.name + '_16x9_miniatura.jpg'))
-
-
 if __name__ == '__main__':
-    main()
+    C.game_main(DichosClase)

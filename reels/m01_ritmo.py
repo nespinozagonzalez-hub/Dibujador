@@ -80,6 +80,7 @@ class Ritmo:
     name = 'm01_ritmo_cuerpo'
     lanes = LANES
     preset = 'night'                        # DreamHills preset: dawn, night or noon
+    crf = 22                                # x264 quality; the hills scroll all the time, so long videos weigh a lot
     title_text = ('RITMO CON', 'EL CUERPO')
     hint_text = 'Cuando la nota toque la línea, ¡haz el movimiento!'
     hook = False                            # True: the title is on screen from the first frame
@@ -334,6 +335,13 @@ class Ritmo:
             t = s['t0']
             while t < s['t1'] - 1e-6:
                 c, r = chords[bar_i % 4], roots[bar_i % 4]
+                if s.get('calm'):            # a rest: long soft chords and a bell, no drums
+                    for f in c:
+                        _place(mus, _tone([f, f * 2], 4 * beat, 0.4, 4 * beat * 0.8, [1, 0.2]), t, 0.09)
+                    _place(mus, _tone([c[0] * 2, c[0] * 4], 2.0, 0.004, 0.7, [1, 0.3]), t, 0.06)
+                    t += 4 * beat
+                    bar_i += 1
+                    continue
                 for b in range(4):
                     tb = t + b * beat
                     _place(mus, kick, tb, 0.55)
@@ -378,7 +386,7 @@ class Ritmo:
             return
         wav = base + '.wav'
         self.soundtrack(wav)
-        w = E.Writer(base + '.mp4', wav, size=(self.L.W, self.L.H))
+        w = E.Writer(base + '.mp4', wav, crf=self.crf, size=(self.L.W, self.L.H))
         cover_t = self.sections[1]['t0'] + 0.6
         for i in range(int(round(self.total * FPS))):
             t = i / FPS
@@ -445,7 +453,7 @@ def make_snap_clap(rng):
     return c / (np.max(np.abs(c)) + 1e-9) * 0.9
 
 
-def thumbnail(r, path):
+def thumbnail(r, path, sub='¡SIGUE EL RITMO CON EL CUERPO!'):
     """the YouTube thumbnail, 1280x720: the night hills, the big title, the four moves and a minutes sticker"""
     W, H = 1280, 720
     im = r.background().resize((W, H), Image.LANCZOS).convert('RGBA')
@@ -454,7 +462,7 @@ def thumbnail(r, path):
     veil.putalpha(Image.fromarray(np.repeat(a[:, None], W, 1), 'L'))
     im.alpha_composite(veil)
     t1 = E.fit_text('PAUSA ACTIVA', 900, 150, fill='#ffd84d', weight='black', stroke=10, stroke_fill='#1a1f4a')
-    t2 = E.fit_text('¡SIGUE EL RITMO CON EL CUERPO!', W - 160, 58, fill='#ffffff', weight='black', stroke=6,
+    t2 = E.fit_text(sub, W - 160, 58, fill='#ffffff', weight='black', stroke=6,
                     stroke_fill='#1a1f4a')
     E.paste_centered(im, t1, 575, 150)
     E.paste_centered(im, t2, W / 2, 268)

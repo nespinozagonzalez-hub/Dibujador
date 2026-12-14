@@ -93,22 +93,26 @@ pinturas de fondo se guardan en `.cache/` y solo se calculan la primera vez.
 
 ## Para YouTube: juegos largos de clase en 16:9
 
-`y01_dichos_clase.py` es **Adivina el dicho con emojis** en versión juego de clase (1920x1080, 9 min 37 s).
-Tiene el mismo estilo que los reels de dichos y suma estas piezas:
+Tres videos de unos 10 minutos (1920x1080) para proyectar en la sala y subir a YouTube. Los textos para publicarlos
+(título, descripción con capítulos, etiquetas, comentario fijado) están en el artefacto «Videos para YouTube».
 
-- una tarjeta de **cómo jugar** y **36 dichos en 4 niveles** que valen 1, 2, 3 y 5 puntos (máximo 90);
-- bajo los emojis, un **guion por letra** (cuántas palabras y de qué largo); a mitad de la cuenta atrás se
-  escribe la **primera palabra** como pista;
-- al resolver aparece el dicho, **qué significa** y un sticker «+N puntos»;
-- una tarjeta «Anoten sus puntos» al final de cada nivel y la música sube de tono en cada nivel.
+| Script | Juego | Duración | Qué tiene |
+|---|---|---|---|
+| `y01_dichos_clase.py` | Adivina el dicho con emojis | 9:37 | 36 dichos en 4 niveles (1, 2, 3 y 5 puntos, máximo 90); un guion por letra bajo los emojis, la primera palabra como pista a mitad de tiempo y, al resolver, el dicho con **qué significa** |
+| `y02_peliculas_clase.py` | Adivina la película sin vocales | 10:01 | 36 películas en 4 niveles (máximo 90); solo las consonantes, una pista a mitad de tiempo y, al resolver, las vocales vuelven a su sitio y salen los emojis de la película; los títulos se alargan nivel a nivel |
+| `y03_ritmo_clase.py` | Pausa activa: ritmo con el cuerpo | 9:46 | práctica de cada movimiento (solo su carril encendido), 8 niveles de 88 a 116 bpm, un descanso guiado cada dos niveles (música suave y un círculo que respira: crece al inhalar, se achica al exhalar), reto final a 124 bpm y vuelta a la calma |
 
-Los dichos, sus emojis y su significado están en `LEVELS`, al principio del script. `--times` imprime los capítulos
-para la descripción de YouTube y `--thumb` la miniatura de 1280x720 (también se genera al renderizar).
+Los dos juegos de adivinar comparten `clase.py`: la tarjeta «Cómo jugar», las tarjetas de nivel, el sticker
+«+N puntos», la tarjeta «Anoten sus puntos» al terminar cada nivel, la música que sube de tono en cada nivel, el
+volumen para YouTube (−15 LUFS, picos bajo −1 dB) y los capítulos. Para un juego nuevo basta una lista `LEVELS` y
+una clase que mezcle `ClassGame` con el estilo de un reel (ver y01 o y02). El ritmo usa el motor de `m01_ritmo.py`:
+cada compás son 8 corcheas (`M` piernas, `P` palmas, `A` arriba, `L` al lado, `.` nada) y la clase se arma en `PLAN`.
 
 ```bash
-python3 y01_dichos_clase.py                 # -> videos/y01_dichos_clase_16x9.mp4 (+ _portada y _miniatura)
-python3 y01_dichos_clase.py --times         # duración y capítulos
-python3 m01_ritmo.py --layout h --long --thumb   # miniatura de la pausa activa de ritmo
+python3 y02_peliculas_clase.py              # -> videos/y02_peliculas_clase_16x9.mp4 (+ _portada y _miniatura)
+python3 y02_peliculas_clase.py --times      # duración y capítulos para la descripción
+python3 y02_peliculas_clase.py --thumb      # solo la miniatura de 1280x720
+python3 y03_ritmo_clase.py --stills 5,150   # revisar algunos fotogramas sin renderizar todo
 ```
 
 ## Reels con gancho: 15-60 s (tercera tanda)
