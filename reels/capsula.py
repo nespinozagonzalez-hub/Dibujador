@@ -151,9 +151,10 @@ def _quads(d, P, w, fill):
         d.polygon([tuple(L[i]), tuple(L[i + 1]), tuple(R[i + 1]), tuple(R[i])], fill=fill)
 
 
-def ink_stroke(d, P, width, colour, ss, r, taper=(0.35, 0.25), wvar=0.16, amp=0.9, closed=False):
+def ink_stroke(d, P, width, colour, ss, r, taper=(0.35, 0.25), wvar=0.16, amp=0.9, closed=False, rec=None):
     """an ink line along P (final px) drawn into ImageDraw d (supersampled by ss): wobble, swell, tapered ends.
-    A closed outline is drawn as one loop that starts and ends with a short overlap"""
+    A closed outline is drawn as one loop that starts and ends with a short overlap. rec: the Pad whose reveal map
+    learns when the pen passes each pixel of this line"""
     if closed:
         Q = wobble(P, amp, r, closed=True)
         n = len(Q)
@@ -173,6 +174,7 @@ def ink_stroke(d, P, width, colour, ss, r, taper=(0.35, 0.25), wvar=0.16, amp=0.
     w = width * (taper[0] + (1 - taper[0]) * tin) * (taper[1] + (1 - taper[1]) * tout)
     w = w * (1 + wvar * _noise1(n, 18, r))
     _quads(d, Q * ss, np.maximum(w, 0.4) * ss, colour if isinstance(colour, int) else rgba(colour))
+    if rec is not None: rec.record(Q, np.maximum(w, 0.4))
 
 
 def _rrect_pts(box, rad, step=2.0):
@@ -250,6 +252,33 @@ class Pad:
         self.lw = LINE_W if lw is None else lw
         self.sketch = SKETCH if sketch is None else sketch
         self.mis = self.r.normal(0, 0.9, 2)
+        self.rv = np.full((self.h, self.w), 1e9, np.float32)    # pen travel when it reaches each ink pixel (1e9: never)
+        self.clock = 0.0                                        # pen travel so far, final px
+
+    def record(self, Q, w):
+        """note on the reveal map that the pen walks along Q (final px) now: the earliest pass wins"""
+        if len(Q) < 2: return
+        s = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(Q, axis=0).T))])
+        pad = float(w.max()) / 2 + 2.5
+        x0, y0 = max(0, int(Q[:, 0].min() - pad)), max(0, int(Q[:, 1].min() - pad))
+        x1, y1 = min(self.w, int(Q[:, 0].max() + pad) + 1), min(self.h, int(Q[:, 1].max() + pad) + 1)
+        if x1 <= x0 or y1 <= y0: return
+        tmp = Image.new('F', (x1 - x0, y1 - y0), 1e9)
+        dt = ImageDraw.Draw(tmp)
+        R = Q - [x0, y0]
+        N = _normals(R)
+        L, Rr = R + N * (w[:, None] / 2 + 1.2), R - N * (w[:, None] / 2 + 1.2)
+        for i in range(len(R) - 2, -1, -1):                      # backwards: where the line overlaps, first pass wins
+            dt.polygon([tuple(L[i]), tuple(L[i + 1]), tuple(Rr[i + 1]), tuple(Rr[i])], fill=float(self.clock + s[i]))
+        sub = self.rv[y0:y1, x0:x1]
+        np.minimum(sub, np.asarray(tmp, np.float32), out=sub)
+        self.clock += s[-1] + 30.0                               # lift the pen, move to the next line
+
+    def cover(self, pts):
+        """a colour shape painted over earlier lines hides them: they are no longer drawn"""
+        m = Image.new('L', (self.w, self.h), 0)
+        ImageDraw.Draw(m).polygon([tuple(q) for q in pts], fill=255)
+        self.rv[np.asarray(m) > 127] = 1e9
 
     def _b(self, box):
         return [v * self.ss for v in box]
@@ -280,10 +309,11 @@ class Pad:
         if fill:
             Q = wobble(pts, wob, self.r, closed=True) + self.mis * min(1.0, span / 60)
             self.d.polygon([tuple(q) for q in Q * self.ss], fill=rgba(fill))
+            if rgba(fill)[3] > 200: self.cover(Q)
         col = outline or (self.ink if (ink and fill and rgba(fill)[3] > 200 and span > 16) else None)
         if col:
             lw = width or self.lw * (0.75 if span < 60 else 1.0)
-            ink_stroke(self.d, pts, lw, col, self.ss, self.r, closed=True, amp=0.8)
+            ink_stroke(self.d, pts, lw, col, self.ss, self.r, closed=True, amp=0.8, rec=self)
 
     def rrect(self, box, r, fill, outline=None, width=0, ink=True):
         if not self.sketch:
@@ -301,7 +331,7 @@ class Pad:
                            width=int(width * self.ss))
             return
         if not fill and outline:                                   # a ring: just a drawn line
-            ink_stroke(self.d, _arc_pts(box, 0, 360)[:-1], width, outline, self.ss, self.r, closed=True, amp=0.6)
+            ink_stroke(self.d, _arc_pts(box, 0, 360)[:-1], width, outline, self.ss, self.r, closed=True, amp=0.6, rec=self)
             return
         self.shape(_arc_pts(box, 0, 360)[:-1], fill, outline, width, ink)
 
@@ -321,7 +351,7 @@ class Pad:
             for x, y in (pts[0], pts[-1]):
                 self.d.ellipse((x * self.ss - r, y * self.ss - r, x * self.ss + r, y * self.ss + r), fill=rgba(fill))
             return
-        ink_stroke(self.d, pts, width, fill, self.ss, self.r, taper=(0.55, 0.45), wvar=0.12, amp=amp)
+        ink_stroke(self.d, pts, width, fill, self.ss, self.r, taper=(0.55, 0.45), wvar=0.12, amp=amp, rec=self)
 
     def arc(self, box, a0, a1, fill, width):
         if not self.sketch:
@@ -358,11 +388,130 @@ class Pad:
 
     def done(self, grain=0.05, rim=0.0, streak=0.05):
         im = self.im.resize((self.w, self.h), Image.LANCZOS)
-        return paper(im, grain, rim, streak) if (grain or rim or streak) else im
+        im = paper(im, grain, rim, streak) if (grain or rim or streak) else im
+        if self.clock > 0:
+            im.rev = np.where(self.rv < 1e8, self.rv / self.clock, 9.0).astype(np.float32)
+            im.clock = self.clock
+        return im
 
 
-def comp(base, im, x, y):
+def blit(base, im, x, y):
+    """paste for the frame being rendered (no reveal maps)"""
     base.alpha_composite(im, (int(round(x)), int(round(y))))
+
+
+def _rev_abs(im):
+    """an image's reveal map in pen-travel px (9 -> never), or None"""
+    rv = getattr(im, 'rev', None)
+    if rv is None: return None
+    return np.where(rv < 8, rv * im.clock, 9.0e9).astype(np.float64)
+
+
+def comp(base, im, x, y, first=False):
+    """paste im over base; their reveal maps follow (base drawn first, then im on top; first=True draws im first)"""
+    X, Y = int(round(x)), int(round(y))
+    base.alpha_composite(im, (X, Y))
+    rb, ri = getattr(base, 'rev', None), getattr(im, 'rev', None)
+    if rb is None and ri is None: return
+    cb = base.clock if rb is not None else 0.0
+    ci = im.clock if ri is not None else 0.0
+    R = _rev_abs(base) if rb is not None else np.full((base.height, base.width), 9.0e9)
+    shift_b, shift_i = (ci, 0.0) if first else (0.0, cb)
+    R = np.where(R < 9.0e8, R + shift_b, R)
+    x0, y0, x1, y1 = max(X, 0), max(Y, 0), min(X + im.width, base.width), min(Y + im.height, base.height)
+    if x1 > x0 and y1 > y0:
+        a = np.asarray(im.getchannel('A'))[y0 - Y:y1 - Y, x0 - X:x1 - X] > 100
+        ri_abs = _rev_abs(im)
+        sub = (ri_abs[y0 - Y:y1 - Y, x0 - X:x1 - X] + shift_i) if ri_abs is not None else np.full(a.shape, 9.0e9)
+        R[y0:y1, x0:x1] = np.where(a, sub, R[y0:y1, x0:x1])
+    tot = cb + ci
+    if tot <= 0: return
+    base.rev = np.where(R < 9.0e8, R / tot, 9.0).astype(np.float32)
+    base.clock = tot
+
+
+def clone(im):
+    """a copy that keeps the reveal map"""
+    c = im.copy()
+    if getattr(im, 'rev', None) is not None:
+        c.rev, c.clock = im.rev.copy(), im.clock
+    return c
+
+
+def resized(im, size):
+    """resize an image and its reveal map"""
+    out = im.resize(size, Image.LANCZOS)
+    if getattr(im, 'rev', None) is not None:
+        out.rev = np.asarray(Image.fromarray(im.rev, 'F').resize(size, Image.NEAREST), np.float32)
+        out.clock = im.clock * size[0] / im.width
+    return out
+
+
+def rotated(im, deg):
+    """rotate an image (counter-clockwise degrees, expanded) and its reveal map"""
+    out = im.rotate(deg, Image.BICUBIC, expand=True)
+    if getattr(im, 'rev', None) is not None:
+        out.rev = np.asarray(Image.fromarray(im.rev, 'F').rotate(deg, Image.NEAREST, expand=True, fillcolor=9.0),
+                             np.float32)
+        out.clock = im.clock
+    return out
+
+
+def write_order(im):
+    """handwriting: give a text image a reveal map that walks the skeleton of its letters like a pen
+    (Zhang-Suen thinning, de-slanted left-most end first; from the drawing skill, lib/storybook.py)"""
+    sys.path.insert(0, os.path.join(HERE, '..', 'lib'))
+    from storybook import Storybook
+    a = np.asarray(im.getchannel('A'), np.float32) / 255
+    T = Storybook._write_order(Storybook, a > 0.5, a > 0.03)
+    im.rev = np.where(a > 0.03, T, 9.0).astype(np.float32)
+    im.clock = float((a > 0.5).sum()) / 4 + 1
+    return im
+
+
+def drawon(img, split=0.6, sweep=-30.0, seed=5):
+    """«se dibuja solo»: fn(p) -> img drawn up to p (0..1). The ink lines appear where and when the pen passed
+    (img.rev, see Pad.record), then the colour comes in with back-and-forth marker strokes that leave a slightly
+    darker wet front. Without a reveal map only the marker strokes play."""
+    a = np.asarray(img)
+    alpha = a[..., 3].astype(np.float32)
+    rgb = a[..., :3].astype(np.float32)
+    rev = getattr(img, 'rev', None)
+    h, w = alpha.shape
+    ink = (rev < 8) & (alpha > 0) if rev is not None else np.zeros((h, w), bool)
+    if not ink.any(): split = 0.0
+    fill = (alpha > 0) & ~ink
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    th = math.radians(sweep)
+    u = xx * math.cos(th) + yy * math.sin(th)
+    v = -xx * math.sin(th) + yy * math.cos(th)
+    reg = fill if fill.any() else (alpha > 0)
+    if reg.any():
+        vmin, vmax = v[reg].min(), v[reg].max()
+        umin, umax = u[reg].min(), u[reg].max()
+    else:
+        vmin, vmax, umin, umax = 0.0, 1.0, 0.0, 1.0
+    bw = max(12.0, (vmax - vmin) / 6.0)
+    band = np.floor((v - vmin) / bw)
+    nb = max(1.0, float(np.floor((vmax - vmin) / bw)) + 1)
+    fu = np.clip((u - umin) / max(umax - umin, 1e-3), 0, 1)
+    fu = np.where(band % 2 == 0, fu, 1 - fu)
+    rng = np.random.default_rng(seed)
+    jit = np.asarray(Image.fromarray(rng.random((h // 24 + 2, w // 24 + 2)).astype(np.float32))
+                     .resize((w, h), Image.BICUBIC), np.float32)
+    frev = np.clip((band + fu * 0.8 + 0.15 * jit) / nb, 0, 1)
+    rv = np.where(ink, rev, 0) if rev is not None else np.zeros((h, w), np.float32)
+
+    def fn(p):
+        pi = clamp01(p / split) if split > 0 else 1.0
+        pf = clamp01((p - split * 0.75) / (1 - split * 0.75)) if split > 0 else clamp01(p)
+        mi = np.clip((pi * 1.02 - rv) / 0.02, 0, 1)
+        mf = np.clip((pf * 1.03 - frev) / 0.03, 0, 1)
+        m = np.where(ink, mi, mf)
+        front = np.where(ink, 0, mf * (1 - mf) * 4)[..., None]
+        out = np.dstack([rgb * (1 - 0.22 * front), alpha * m])
+        return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA')
+    return fn
 
 
 def tight(im):
@@ -422,9 +571,9 @@ def text_lines(s, size, colour, max_w, weight='black', max_lines=3, align='c', l
     return tight(out)
 
 
-def ink_line(pts, colour=None, width=6.0, seed=None, head=0):
+def ink_line(pts, colour=None, width=6.0, seed=None, head=0, dash=None):
     """a hand-drawn stroke that can be drawn on: returns (fn(p) -> image of the first p of the line, x0, y0).
-    pts are world pixels; with head > 0 an arrow head appears at the end once p = 1"""
+    pts are world pixels; with head > 0 an arrow head appears at the end once p = 1; dash=(on, off) px"""
     r = np.random.default_rng(_next_seed() if seed is None else seed)
     P = wobble(pts, 1.0, r)
     pad = width + head + 8
@@ -443,7 +592,17 @@ def ink_line(pts, colour=None, width=6.0, seed=None, head=0):
             tin = np.clip(s / 10.0, 0, 1)
             tout = np.clip((s[-1] - s) / 14.0, 0, 1) if p >= 0.999 else np.ones(m)
             wv = width * (0.4 + 0.6 * tin) * (0.3 + 0.7 * tout)
-            _quads(pd.d, Q[:n] * pd.ss, wv * pd.ss, rgba(col))
+            if dash:
+                on = (s % (dash[0] + dash[1])) < dash[0]
+                k = 0
+                while k < m:
+                    if not on[k]: k += 1; continue
+                    j = k
+                    while j < m and on[j]: j += 1
+                    if j - k >= 2: _quads(pd.d, Q[k:j] * pd.ss, wv[k:j] * pd.ss, rgba(col))
+                    k = j
+            else:
+                _quads(pd.d, Q[:n] * pd.ss, wv * pd.ss, rgba(col))
         if head and p >= 0.999:
             (ax, ay), (bx, by) = Q[-6], Q[-1]
             ang = math.atan2(by - ay, bx - ax)
@@ -561,6 +720,122 @@ def avatar_top(k=0, size=1.0):
     return p.done()
 
 
+NICO = dict(skin='#f1c6a3', hair='#2b2a33', shirt='#4f86c6', pants='#33415c', shoe='#2b2a33', frame='#1d1d24',
+            mouth='#7a2f3a', tongue='#f08a8a')
+NICO_POSES = ('rest', 'open', 'point', 'down')     # arms: by his sides, open (presenting), up, down to the side
+
+
+def _capsule(p0, p1, r):
+    """outline points of a rounded bar from p0 to p1 (an arm, a finger)"""
+    (x0, y0), (x1, y1) = p0, p1
+    ang = math.atan2(y1 - y0, x1 - x0)
+    pts = [(x1 + r * math.cos(ang + math.radians(k)), y1 + r * math.sin(ang + math.radians(k))) for k in np.linspace(-90, 90, 14)]
+    pts += [(x0 + r * math.cos(ang + math.radians(k)), y0 + r * math.sin(ang + math.radians(k))) for k in np.linspace(90, 270, 14)]
+    return pts
+
+
+def _nico_body(pose, s, lw, seed):
+    N = NICO
+    w, h = int(560 * s), int(880 * s)
+    p = Pad(w, h, lw=lw, seed=seed)
+    cx = w / 2
+    for sx in (-1, 1):                                                              # legs and shoes
+        p.rrect((cx + sx * 14 * s - (58 * s if sx < 0 else 0), 700 * s, cx + sx * 14 * s + (58 * s if sx > 0 else 0), 840 * s), 24 * s, N['pants'])
+    for sx in (-1, 1):
+        p.ellipse((cx + sx * 52 * s - 46 * s, 818 * s, cx + sx * 52 * s + 46 * s, 866 * s), N['shoe'])
+    p.rrect((cx - 28 * s, 396 * s, cx + 28 * s, 480 * s), 12 * s, N['skin'])          # neck
+    p.rrect((cx - 120 * s, 452 * s, cx + 120 * s, 730 * s), 74 * s, N['shirt'])       # shirt
+    p.poly([(cx - 36 * s, 456 * s), (cx + 36 * s, 456 * s), (cx, 512 * s)], N['skin'])  # open collar
+    arms = {'rest': ((-140, 690), (140, 690)), 'open': ((-218, 575), (218, 575)),
+            'point': ((-140, 690), (196, 318)), 'down': ((-140, 690), (226, 700))}[pose]
+    for sx, (hx, hy) in zip((-1, 1), arms):
+        sh, hd = (cx + sx * 96 * s, 500 * s), (cx + hx * s, hy * s)
+        p.shape(_capsule(sh, hd, 30 * s), N['shirt'])
+        p.circle(hd[0], hd[1], 31 * s, N['skin'])
+        if (pose == 'point' and sx > 0) or (pose == 'down' and sx > 0):          # the pointing finger
+            ang = math.atan2(hd[1] - sh[1], hd[0] - sh[0])
+            tip = (hd[0] + math.cos(ang) * 50 * s, hd[1] + math.sin(ang) * 50 * s)
+            p.shape(_capsule(hd, tip, 11 * s), N['skin'])
+    return p.done(grain=0.04)
+
+
+def _nico_head(mouth, blink, s, lw, seed):
+    N = NICO
+    w, h = int(560 * s), int(480 * s)
+    p = Pad(w, h, lw=lw, seed=seed)
+    cx = w / 2
+    for sx in (-1, 1): p.circle(cx + sx * 148 * s, 270 * s, 30 * s, N['skin'])        # ears
+    p.ellipse((cx - 166 * s, 66 * s, cx + 166 * s, 300 * s), N['hair'])                # hair behind
+    p.circle(cx, 252 * s, 150 * s, N['skin'])                                         # face
+    p.chord((cx - 156 * s, 92 * s, cx + 156 * s, 300 * s), 180, 360, N['hair'])       # fringe
+    for j in range(9):                                                                # dark curls
+        a = math.pi * (1.0 + j / 8)
+        p.circle(cx + 150 * s * math.cos(a), 190 * s + 118 * s * math.sin(a), (40 - 4 * (j % 2)) * s, N['hair'])
+    for sx in (-1, 1):                                                                # brows
+        p.line([(cx + sx * 96 * s, 212 * s), (cx + sx * 34 * s, 204 * s)], N['hair'], 10 * s)
+    p.r = np.random.default_rng(seed + 1)
+    for sx in (-1, 1):                                                                # eyes
+        ex = cx + sx * 62 * s
+        if blink:
+            p.arc((ex - 20 * s, 252 * s, ex + 20 * s, 284 * s), 20, 160, C['ink'], 6.5 * s)
+        else:
+            p.circle(ex, 270 * s, 12.5 * s, C['ink'], ink=False)
+            p.circle(ex + 4 * s, 265 * s, 4 * s, C['white'], ink=False)
+    p.r = np.random.default_rng(seed + 2)
+    for sx in (-1, 1):                                                                # black glasses
+        ex = cx + sx * 62 * s
+        p.ellipse((ex - 50 * s, 224 * s, ex + 50 * s, 310 * s), None, N['frame'], 8 * s)
+        p.line([(cx + sx * 112 * s, 258 * s), (cx + sx * 150 * s, 250 * s)], N['frame'], 7 * s)
+    p.line([(cx - 13 * s, 262 * s), (cx + 13 * s, 260 * s)], N['frame'], 7 * s)
+    p.line([(cx + 2 * s, 296 * s), (cx - 9 * s, 320 * s), (cx + 7 * s, 324 * s)], shade_of(N['skin'], 0.62), 5 * s)
+    for sx in (-1, 1): p.circle(cx + sx * 104 * s, 330 * s, 22 * s, (255, 140, 120, 90), ink=False)
+    p.r = np.random.default_rng(seed + 3)
+    if mouth == 'smile':
+        p.arc((cx - 40 * s, 318 * s, cx + 40 * s, 370 * s), 20, 160, C['ink'], 7 * s)
+    elif mouth == 'o':
+        p.ellipse((cx - 18 * s, 336 * s, cx + 18 * s, 376 * s), N['mouth'])
+    else:
+        p.chord((cx - 44 * s, 304 * s, cx + 44 * s, 392 * s), 0, 180, N['mouth'])
+        p.ellipse((cx - 22 * s, 356 * s, cx + 22 * s, 386 * s), N['tongue'], ink=False)
+    return p.done(grain=0.04)
+
+
+def nico(s=1.0, poses=NICO_POSES, seed=900):
+    """Profe Nico, a paper puppet seen from the front: dark curls, black glasses, blue shirt. Returns the faces
+    of a Sprite, indexed pose * 6 + mouth * 2 + blink (mouth: 0 smile, 1 o, 2 open). The head is drawn first."""
+    lw = max(LINE_W, 6.2 * s)
+    heads = {(m, b): _nico_head(m, b, s, lw, seed + 10) for m in ('smile', 'o', 'open') for b in (0, 1)}
+    faces = []
+    for k, pose in enumerate(poses):
+        body = _nico_body(pose, s, lw, seed + 20 + k)
+        for m in ('smile', 'o', 'open'):
+            for b in (0, 1):
+                f = clone(body)
+                comp(f, heads[(m, b)], 0, 0, first=True)
+                faces.append(f)
+    return faces
+
+
+def hand_label(word, task=None, colour=None, size=96, task_size=46):
+    """a word written by hand (it writes itself, letter by letter), and an optional smaller line under it"""
+    a = write_order(text(word, size, colour or C['coral'], 'black'))
+    b = write_order(text(task, task_size, C['ink'], 'bold')) if task else None
+    w = max(a.width, b.width if b else 0) + 24
+    h = a.height + (b.height + 10 if b else 0) + 12
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    comp(im, a, (w - a.width) / 2, 4)
+    if b: comp(im, b, (w - b.width) / 2, a.height + 14)
+    return im
+
+
+def cross_mark(size=80, colour=None):
+    p = Pad(size, size)
+    p.circle(size / 2, size / 2, size / 2 - 2, colour or C['red'])
+    p.line([(size * 0.32, size * 0.32), (size * 0.68, size * 0.68)], C['white'], size * 0.11)
+    p.line([(size * 0.68, size * 0.32), (size * 0.32, size * 0.68)], C['white'], size * 0.11)
+    return p.done()
+
+
 def hand(size=1.0, k=0, sleeve=None):
     """a paper hand seen from above, fingers up, with a sleeve below"""
     s = size
@@ -628,7 +903,9 @@ class Sprite:
                  steps=60):
         self.faces = img if isinstance(img, list) else [img]
         self.fn, self.steps, self._fcache = fn, steps, {}
-        self.base = dict(x=x, y=y, s=s, r=r, a=a, flip=0.0, lift=0.0, p=0.0, face=0.0, sx=1.0)
+        self.base = dict(x=x, y=y, s=s, r=r, a=a, flip=0.0, lift=0.0, p=0.0, face=0.0, sx=1.0, pose=0.0)
+        self.drawing, self._dfn = None, {}       # (t0, dur, split): the piece draws itself on the paper
+        self.face_fn = None                      # t -> face index (a talking, blinking character)
         self.tracks, self.arcs = {}, []
         self.z, self.cam, self.shadow, self.t_in, self.t_out = z, cam, shadow, t_in, t_out
         self._shadow = {}
@@ -677,14 +954,40 @@ class Sprite:
     def visible(self, t):
         return (self.t_in is None or t >= self.t_in) and (self.t_out is None or t < self.t_out)
 
+    def draw(self, t, dur=0.8, split=0.6):
+        """the piece draws itself from t: ink lines first (split of the time), then the marker colour"""
+        if self.t_in is None or self.t_in > t: self.t_in = t
+        self.drawing = (t, dur, split)
+        return self
+
+    def drawn(self, t):
+        if self.drawing is None: return 1.0
+        t0, dur, _ = self.drawing
+        return clamp01((t - t0) / dur)
+
     def image(self, t):
         if self.fn is not None:
             q = round(clamp01(self.val('p', t)) * self.steps)
             if q not in self._fcache: self._fcache[q] = self.fn(q / self.steps)
             return self._fcache[q], q
-        flip = self.val('flip', t)
-        idx = int(self.val('face', t) + 0.5) + (1 if (flip % 2) >= 0.5 else 0)
-        return self.faces[min(idx, len(self.faces) - 1)], idx
+        if self.face_fn is not None:
+            idx = self.face_fn(t)
+        else:
+            flip = self.val('flip', t)
+            idx = int(self.val('face', t) + 0.5) + (1 if (flip % 2) >= 0.5 else 0)
+        idx = min(idx, len(self.faces) - 1)
+        img = self.faces[idx]
+        if self.drawing is not None:
+            t0, dur, split = self.drawing
+            if t < t0 + dur:
+                steps = max(8, int(round(dur * FPS)))
+                q = round(clamp01((t - t0) / dur) * steps)
+                key = ('d', idx, q)
+                if key not in self._fcache:
+                    if idx not in self._dfn: self._dfn[idx] = drawon(img, split)
+                    self._fcache[key] = self._dfn[idx](q / steps)
+                return self._fcache[key], key
+        return img, idx
 
     def shadow_of(self, im, key):
         if key not in self._shadow:
@@ -813,6 +1116,33 @@ def sfx(kind):
     if kind == 'stamp':                                      # a rubber stamp on paper
         s = E._tone([180, 360], 0.18, 0.001, 0.05, [1, 0.3]) + _bp(_srng.normal(0, 1, n(0.18)), 400, 3000) * E._env(n(0.18), 0.0005, 0.03)
         return _norm(s, 0.85)
+    if kind == 'boing':                                      # a speech bubble bumping into a head
+        d = 0.5
+        f = 300 + 150 * np.sin(2 * np.pi * 8 * t(d)) * np.exp(-t(d) / 0.16)
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        s = (np.sin(ph) + 0.3 * np.sin(2 * ph)) * np.exp(-t(d) / 0.2) * np.minimum(1, t(d) / 0.004)
+        return _norm(s, 0.55)
+    if kind == 'womp':                                       # a comic «not so much»: two sad notes
+        out = np.zeros(n(0.95))
+        for t0, f0, f1, d in ((0.0, 233.1, 233.1, 0.26), (0.3, 220.0, 196.0, 0.62)):
+            tt = t(d)
+            f = f0 + (f1 - f0) * np.clip(tt / d, 0, 1) ** 2 + 3 * np.sin(2 * np.pi * 6 * tt) * (tt > 0.2)
+            ph = 2 * np.pi * np.cumsum(f) / SR
+            s = sum(a * np.sin(k * ph) for k, a in enumerate((1, 0.6, 0.4, 0.25, 0.15), 1))
+            s *= np.minimum(1, tt / 0.03) * np.minimum(1, (d - tt) / 0.12)
+            out[n(t0):n(t0) + len(s)] += s
+        return _norm(out, 0.5)
+    if kind == 'ding':                                       # a small bell: right
+        return _norm(E._tone([1318.5, 2637.0, 3951.0], 0.7, 0.002, 0.28, [1, 0.3, 0.1]), 0.45)
+    if kind == 'motif':                                      # the GamiAula motif on a glockenspiel (F major)
+        out = np.zeros(n(1.9))
+        for t0, f in ((0.0, 698.46), (0.17, 880.0), (0.34, 1046.5), (0.51, 880.0), (0.76, 1396.9)):
+            tt = t(1.1)
+            s = sum(a * np.sin(2 * np.pi * f * k * tt) * np.exp(-tt / dc) for k, a, dc in
+                    ((1, 1, 0.55), (2.76, 0.3, 0.18), (5.4, 0.1, 0.07)))
+            s *= np.minimum(1, tt / 0.002)
+            out[n(t0):n(t0) + len(s)] += s
+        return _norm(out, 0.5)
     raise KeyError(kind)
 
 
@@ -981,6 +1311,47 @@ class Scene:
         self.screens.append((t, self.paint_screen(title, sub, colour, size)))
         self.screens.sort(key=lambda e: e[0])
 
+    def _talk(self):
+        """loudness of the voice-over per video frame (0 silent .. ~1 normal speech), for the talking mouth"""
+        if getattr(self, '_env', None) is None:
+            n = int(self.T * FPS) + 2
+            env = np.zeros(n)
+            hop = SR // FPS
+            for t, x, _, _ in self.vo:
+                m = len(x) // hop
+                if m == 0: continue
+                r = np.sqrt((np.asarray(x[:m * hop]).reshape(m, hop) ** 2).mean(1))
+                k0 = int(round(t * FPS))
+                k1 = min(n, k0 + m)
+                if k1 > k0: env[k0:k1] = np.maximum(env[k0:k1], r[:k1 - k0])
+            on = env > 1e-4
+            ref = np.percentile(env[on], 85) if on.any() else 1.0
+            self._env = env / max(ref, 1e-6)
+        return self._env
+
+    def mouth(self, t):
+        """0 smile (closed), 1 small o, 2 open: follows the voice-over"""
+        env = self._talk()
+        k = int(t * FPS)
+        if k >= len(env): return 0
+        v = env[k]
+        if v > 0.5: return 2 if (k // 3) % 3 != 2 else 1
+        return 1 if v > 0.16 else 0
+
+    def blink(self, t):
+        if not hasattr(self, '_blinks'):
+            r = np.random.default_rng(31)
+            self._blinks, x = [], 1.3
+            while x < self.T:
+                self._blinks.append(x)
+                x += r.uniform(2.3, 4.4)
+        return int(any(b <= t < b + 0.13 for b in self._blinks))
+
+    def talker(self, sp):
+        """make a nico() sprite talk with the voice-over and blink; its pose comes from the 'pose' track"""
+        sp.face_fn = lambda t: int(sp.val('pose', t) + 0.5) * 6 + self.mouth(t) * 2 + self.blink(t)
+        return sp
+
     def sound(self, t, kind, gain=1.0):
         self.sounds.append((t, kind, gain))
 
@@ -1072,18 +1443,21 @@ class Scene:
         src = im if (w, h) == im.size else im.resize((w, h), Image.BICUBIC)
         if abs(r) > 0.05: src = src.rotate(-r, Image.BICUBIC, expand=True)
         if sp.shadow:
-            sh, pad = sp.shadow_of(im, key)
+            if isinstance(key, tuple):                   # drawing itself: the shadow of the whole piece fades in
+                sh, pad = sp.shadow_of(sp.faces[key[1]], key[1])
+            else:
+                sh, pad = sp.shadow_of(im, key)
             sw, shh = max(1, int(sh.width * sc * max(sx, 0.02))), max(1, int(sh.height * sc))
             shi = sh.resize((sw, shh), Image.BILINEAR)
             if abs(r) > 0.05: shi = shi.rotate(-r, Image.BILINEAR, expand=True)
             off = (5 + 10 * lift) * max(s, 0.3), (7 + (12 + RISE) * lift) * max(s, 0.3)
-            sa = a * max(0.25, 1 - 0.45 * lift)
+            sa = a * max(0.25, 1 - 0.45 * lift) * sp.drawn(t) ** 3
             if sa < 0.999:
                 shi = shi.copy(); shi.putalpha(shi.getchannel('A').point(lambda v: int(v * sa)))
-            comp(frame, shi, x - shi.width / 2 + off[0], y - shi.height / 2 + off[1])
+            blit(frame, shi, x - shi.width / 2 + off[0], y - shi.height / 2 + off[1])
         if a < 0.999:
             src = src.copy(); src.putalpha(src.getchannel('A').point(lambda v: int(v * a)))
-        comp(frame, src, x - src.width / 2, y - src.height / 2)
+        blit(frame, src, x - src.width / 2, y - src.height / 2)
 
     def boil_maps(self):
         """three small, smooth displacement fields: the stage is redrawn through one of them every 4 frames, so
@@ -1117,15 +1491,15 @@ class Scene:
         Y = 246
         u = 1.0 if t0 <= 0 else ease_out(clamp01((t - t0) / 0.3))     # the first title is there from frame 0
         if prev is not None and u < 1:
-            comp(fr, with_alpha(prev['img'], 1 - u), 0, Y - 26 * u)
-        comp(fr, with_alpha(cur['img'], u), 0, Y + 22 * (1 - u))
+            blit(fr, with_alpha(prev['img'], 1 - u), 0, Y - 26 * u)
+        blit(fr, with_alpha(cur['img'], u), 0, Y + 22 * (1 - u))
         p = clamp01((t - t0 - 0.22) / 0.4)
         if p > 0:
             q = round(p * 16)
             if q not in cur['ul_cache']: cur['ul_cache'][q] = cur['ul'](q / 16)
             im = cur['ul_cache'][q]
             cx, cy = cur['ul_xy']
-            comp(fr, with_alpha(im, u), cx - im.width / 2, Y + cy - im.height / 2 + 22 * (1 - u))
+            blit(fr, with_alpha(im, u), cx - im.width / 2, Y + cy - im.height / 2 + 22 * (1 - u))
 
     def frame(self, t, cover=False):
         boil = self.boil and SKETCH
@@ -1139,7 +1513,7 @@ class Scene:
             st = Image.fromarray(a, 'RGBA')
             fr = self.bg.copy()
             fr.alpha_composite(st)
-        comp(fr, self.head, 0, 0)
+        blit(fr, self.head, 0, 0)
         if not cover:
             self.draw_screens(fr, t)
             for t0, t1, txt in self.subs:
@@ -1148,11 +1522,11 @@ class Scene:
                     u = min(clamp01((t - t0) / 0.12), clamp01((t1 - t) / 0.12))
                     if u < 0.999:
                         im = im.copy(); im.putalpha(im.getchannel('A').point(lambda v: int(v * u)))
-                    comp(fr, im, (W - im.width) / 2, SUB_Y - im.height / 2)
+                    blit(fr, im, (W - im.width) / 2, SUB_Y - im.height / 2)
             if t >= self.credit_t:
                 u = ease_out((t - self.credit_t) / 0.4)
                 im = self.credit_img
-                comp(fr, with_alpha(im, u), (W - im.width) / 2, CREDIT_Y - im.height / 2 + (1 - u) * 20)
+                blit(fr, with_alpha(im, u), (W - im.width) / 2, CREDIT_Y - im.height / 2 + (1 - u) * 20)
         return fr.convert('RGB')
 
     def cover(self):
@@ -1160,15 +1534,15 @@ class Scene:
         fr.alpha_composite(self.bg.crop((0, 0, W, 240)), (0, 0))
         veil = Image.new('RGBA', fr.size, rgba(C['bg'], 120))
         fr.alpha_composite(veil)
-        comp(fr, self.head, 0, 0)
+        blit(fr, self.head, 0, 0)
         if self.cover_text:
             c = card(820, 330, self.cover_text, C['paper'], C['ink'], 92, 36)
             sh = Image.new('RGBA', (c.width + 40, c.height + 40), (0, 0, 0, 0))
             a = Image.new('L', sh.size, 0); a.paste(c.getchannel('A'), (20, 20))
             a = a.filter(ImageFilter.GaussianBlur(10)).point(lambda v: int(v * 0.35))
             sh.putalpha(a)
-            comp(fr, sh, (W - c.width) / 2 - 10, 900 - c.height / 2 + 4)
-            comp(fr, c, (W - c.width) / 2, 880 - c.height / 2)
+            blit(fr, sh, (W - c.width) / 2 - 10, 900 - c.height / 2 + 4)
+            blit(fr, c, (W - c.width) / 2, 880 - c.height / 2)
         return fr.convert('RGB')
 
     # ---------------------------------------------------------------- sound
