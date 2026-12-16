@@ -1,0 +1,321 @@
+"""Banda sonora: música de fondo (drone), ambientes y efectos, más la locución.
+
+Todo se sintetiza en código para que la previa tenga sonido desde ya.
+Si se agrega música o efectos reales, basta dejarlos en sfx/<nombre>.wav
+(mono o estéreo, cualquier frecuencia): se usan en lugar del sintetizado.
+La locución se lee desde voz/<ID>.wav y baja la música automáticamente.
+"""
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+from scipy.io import wavfile
+from scipy.signal import butter, lfilter, resample_poly
+
+SR = 48000
+RAIZ = Path(__file__).resolve().parent
+rng = np.random.default_rng(7)
+
+
+# ---------------------------------------------------------------- utilidades
+
+def _bp(x, lo, hi, orden=2):
+    b, a = butter(orden, [lo / (SR / 2), hi / (SR / 2)], btype="band")
+    return lfilter(b, a, x)
+
+
+def _lp(x, f, orden=2):
+    b, a = butter(orden, f / (SR / 2), btype="low")
+    return lfilter(b, a, x)
+
+
+def _hp(x, f, orden=2):
+    b, a = butter(orden, f / (SR / 2), btype="high")
+    return lfilter(b, a, x)
+
+
+def _env(n, ataque, caida):
+    t = np.arange(n) / SR
+    return np.minimum(1, t / max(ataque, 1e-4)) * np.exp(-t / max(caida, 1e-4))
+
+
+def _t(seg):
+    return np.arange(int(seg * SR)) / SR
+
+
+def leer_wav(p: Path):
+    sr, x = wavfile.read(str(p))
+    if x.dtype.kind in "iu":
+        x = x.astype(np.float32) / float(np.iinfo(x.dtype).max)
+    else:
+        x = x.astype(np.float32)
+    if x.ndim == 2:
+        x = x.mean(axis=1)
+    if sr != SR:
+        g = np.gcd(sr, SR)
+        x = resample_poly(x, SR // g, sr // g)
+    return x.astype(np.float32)
+
+
+# ---------------------------------------------------------------- efectos
+
+def zumbido(seg=8.0):
+    t = _t(seg)
+    x = 0.5 * np.sin(2 * np.pi * 120 * t) + 0.25 * np.sin(2 * np.pi * 240 * t) + 0.12 * np.sin(2 * np.pi * 360 * t)
+    x += 0.15 * _bp(rng.standard_normal(len(t)), 2000, 6000)
+    x *= 0.8 + 0.2 * np.sin(2 * np.pi * 0.3 * t)
+    return 0.05 * x
+
+
+def tubo():
+    n = int(0.25 * SR)
+    clic = _hp(rng.standard_normal(n), 1500) * _env(n, 0.001, 0.02)
+    t = np.arange(n) / SR
+    zum = np.sin(2 * np.pi * 120 * t) * _env(n, 0.005, 0.12)
+    return 0.35 * clic + 0.15 * zum
+
+
+def papel():
+    n = int(0.55 * SR)
+    x = _bp(rng.standard_normal(n), 1200, 7000) * _env(n, 0.02, 0.15)
+    x *= 0.6 + 0.4 * np.abs(np.sin(np.linspace(0, 9, n)))
+    return 0.35 * x
+
+
+def lapiz():
+    n = int(1.2 * SR)
+    x = _bp(rng.standard_normal(n), 3000, 9000)
+    mod = 0.5 + 0.5 * np.sin(2 * np.pi * 7 * np.arange(n) / SR) ** 2
+    return 0.18 * x * mod * _env(n, 0.05, 0.6)
+
+
+def goma():
+    n = int(0.9 * SR)
+    x = _bp(rng.standard_normal(n), 400, 2500)
+    mod = np.abs(np.sin(2 * np.pi * 5.5 * np.arange(n) / SR))
+    return 0.4 * x * mod * _env(n, 0.03, 0.5)
+
+
+def tiza():
+    n = int(3.2 * SR)
+    x = _bp(rng.standard_normal(n), 300, 1800)
+    mod = 0.35 + 0.65 * np.abs(np.sin(2 * np.pi * 2.2 * np.arange(n) / SR))
+    return 0.28 * x * mod * np.minimum(1, np.arange(n) / (0.1 * SR)) * np.minimum(1, (n - np.arange(n)) / (0.4 * SR))
+
+
+def golpe():
+    n = int(2.2 * SR)
+    t = np.arange(n) / SR
+    f = 55 * np.exp(-t * 1.5) + 30
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * _env(n, 0.002, 0.7)
+    x += 0.3 * _lp(rng.standard_normal(n), 400) * _env(n, 0.001, 0.08)
+    return 0.7 * x
+
+
+def golpe_suave():
+    return 0.45 * golpe()[: int(1.4 * SR)] * _env(int(1.4 * SR), 0.001, 0.5)
+
+
+def mazo():
+    n = int(1.5 * SR)
+    t = np.arange(n) / SR
+    x = _bp(rng.standard_normal(n), 300, 2500) * _env(n, 0.0005, 0.04)
+    x += 0.6 * np.sin(2 * np.pi * 180 * t) * _env(n, 0.001, 0.12)
+    x += 0.6 * golpe()[:n] * 0.5
+    eco = np.zeros(n)
+    d = int(0.09 * SR)
+    eco[d:] = x[:-d] * 0.3
+    return 0.8 * (x + eco)
+
+
+def tic():
+    n = int(0.08 * SR)
+    return 0.25 * _hp(rng.standard_normal(n), 2500) * _env(n, 0.0005, 0.01)
+
+
+def maquina(chars=44, dur=2.6):
+    out = np.zeros(int((dur + 0.6) * SR))
+    for i in range(chars):
+        pos = int((i / chars) * dur * SR + rng.uniform(-0.01, 0.01) * SR)
+        n = int(0.06 * SR)
+        k = _bp(rng.standard_normal(n), 800, 5000) * _env(n, 0.0005, 0.012)
+        k += 0.4 * np.sin(2 * np.pi * rng.uniform(180, 260) * np.arange(n) / SR) * _env(n, 0.0005, 0.02)
+        pos = max(0, pos)
+        out[pos:pos + n] += 0.5 * k
+    return out
+
+
+def subida(seg=2.6):
+    n = int(seg * SR)
+    t = np.arange(n) / SR
+    x = _bp(rng.standard_normal(n), 300, 5000) * (t / seg) ** 2.2
+    tono = np.sin(2 * np.pi * (80 + 140 * (t / seg) ** 2) * t) * (t / seg) ** 2
+    return 0.25 * x + 0.12 * tono
+
+
+def barrido():
+    n = int(1.2 * SR)
+    t = np.arange(n) / SR
+    x = rng.standard_normal(n)
+    fc = 400 + 3000 * np.sin(np.pi * t / 1.2)
+    y = np.zeros(n)
+    for i in range(0, n, 2400):  # filtro que barre por tramos
+        y[i:i + 2400] = _bp(x[i:i + 2400], max(200, fc[i] * 0.6), min(20000, fc[i] * 1.6))
+    return 0.3 * y * np.sin(np.pi * t / 1.2)
+
+
+def grillos(seg=18):
+    n = int(seg * SR)
+    t = np.arange(n) / SR
+    out = np.zeros(n)
+    for f0, ritmo, fase in [(4300, 2.7, 0), (4700, 3.1, 1.3), (3900, 2.3, 2.1)]:
+        canto = np.sin(2 * np.pi * f0 * t) * (np.sin(2 * np.pi * 30 * t) > 0)
+        puerta = (np.sin(2 * np.pi * ritmo * t + fase) > 0.6).astype(float)
+        out += canto * _lp(puerta, 60)
+    return 0.025 * out
+
+
+def pajaros(seg=18):
+    n = int(seg * SR)
+    out = np.zeros(n)
+    for _ in range(int(seg * 0.9)):
+        p = int(rng.uniform(0, seg - 0.5) * SR)
+        m = int(rng.uniform(0.08, 0.2) * SR)
+        tt = np.arange(m) / SR
+        f = rng.uniform(2500, 4500) + 900 * np.sin(2 * np.pi * rng.uniform(8, 20) * tt)
+        out[p:p + m] += np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * tt / tt[-1])
+    return 0.03 * _lp(out, 9000)
+
+
+def latido():
+    n = int(1.4 * SR)
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    for d in (0.0, 0.28):
+        k = int(d * SR)
+        m = n - k
+        x[k:] += np.sin(2 * np.pi * 48 * t[:m]) * _env(m, 0.005, 0.12)
+    return 0.6 * x
+
+
+def pasos(seg=6):
+    n = int(seg * SR)
+    out = np.zeros(n)
+    k = 0
+    tt = 0.3
+    while tt < seg - 0.4:
+        p = int(tt * SR)
+        m = int(0.25 * SR)
+        g = 0.9 * (1 - tt / seg) ** 1.5
+        out[p:p + m] += g * (_lp(rng.standard_normal(m), 900) * _env(m, 0.002, 0.05)
+                             + 0.5 * np.sin(2 * np.pi * 70 * np.arange(m) / SR) * _env(m, 0.002, 0.06))
+        tt += 0.58
+        k += 1
+    return 0.5 * out
+
+
+def crt(seg=8):
+    t = _t(seg)
+    return 0.012 * np.sin(2 * np.pi * 15734 * t) + 0.03 * _bp(rng.standard_normal(len(t)), 60, 200)
+
+
+SINTES = dict(zumbido=zumbido, tubo=tubo, papel=papel, lapiz=lapiz, goma=goma, tiza=tiza, golpe=golpe,
+              golpe_suave=golpe_suave, mazo=mazo, tic=tic, maquina=maquina, subida=subida, barrido=barrido,
+              grillos=grillos, pajaros=pajaros, latido=latido, pasos=pasos, crt=crt)
+AMBIENTES = {"zumbido", "grillos", "pajaros", "crt"}  # se recortan a la duración del bloque
+
+
+@lru_cache(maxsize=None)
+def efecto(nombre: str):
+    real = RAIZ / "sfx" / f"{nombre}.wav"
+    if real.exists():
+        return leer_wav(real)
+    return np.asarray(SINTES[nombre](), dtype=np.float32)
+
+
+# ---------------------------------------------------------------- música
+
+ACORDES = {
+    "oscuro": [55.0, 82.41, 110.0, 130.81],
+    "tension": [55.0, 58.27, 82.41, 116.54],
+    "esperanza": [65.41, 98.0, 130.81, 164.81],
+}
+
+
+def pad(animo: str, seg: float, fase=0.0):
+    t = _t(seg) + fase
+    x = np.zeros(len(t))
+    for i, f in enumerate(ACORDES[animo]):
+        for det in (-0.6, 0.6):
+            x += np.sin(2 * np.pi * (f + det) * t + i) / (1 + i * 0.6)
+    x = _lp(x, 900)
+    x += 0.15 * _lp(rng.standard_normal(len(t)), 250)
+    x *= 0.75 + 0.25 * np.sin(2 * np.pi * 0.07 * t)
+    return 0.03 * x
+
+
+# ---------------------------------------------------------------- mezcla
+
+def mezclar(plan_bloques, con_musica=True):
+    """Devuelve (señal mono float32, hay_voz) para la lista de bloques del plan."""
+    total = plan_bloques[-1]["inicio"] + plan_bloques[-1]["dur"] - plan_bloques[0]["inicio"]
+    base = plan_bloques[0]["inicio"]
+    n = int(total * SR) + SR
+    mus = np.zeros(n)
+    fx = np.zeros(n)
+    voz = np.zeros(n)
+    duck = np.ones(n)
+    hay_voz = False
+    xf = int(1.5 * SR)
+    for p in plan_bloques:
+        b = p["b"]
+        a = int((p["inicio"] - base) * SR)
+        m = int(p["dur"] * SR)
+        # música: un pad por bloque, con fundido cruzado de 1,5 s
+        if con_musica and b["id"] not in ("B01", "B02"):
+            s = pad(b.get("animo", "oscuro"), (m + 2 * xf) / SR, fase=p["inicio"])
+            env = np.ones(len(s))
+            env[:xf] = np.linspace(0, 1, xf)
+            env[-xf:] = np.linspace(1, 0, xf)
+            ini = max(0, a - xf)
+            s = s[(xf - (a - ini)):]
+            env = env[(xf - (a - ini)):]
+            fin = min(n, ini + len(s))
+            mus[ini:fin] += (s * env)[: fin - ini]
+        # efectos
+        for nombre, cuando, gan in b.get("sfx", []):
+            off = cuando * p["dur"] if b.get("sfx_f") and 0 <= cuando <= 1 and nombre not in AMBIENTES else cuando
+            if off < 0:
+                off = p["dur"] + off
+            e = efecto(nombre)
+            if nombre in AMBIENTES:
+                e = np.resize(e, m)
+                rampa = min(len(e) // 4, int(0.6 * SR))
+                e = e.copy()
+                e[:rampa] *= np.linspace(0, 1, rampa)
+                e[-rampa:] *= np.linspace(1, 0, rampa)
+            k = a + int(off * SR)
+            fin = min(n, k + len(e))
+            if fin > k >= 0:
+                fx[k:fin] += gan * e[: fin - k]
+        # locución
+        if p["voz_real"]:
+            hay_voz = True
+            v = leer_wav(RAIZ / "voz" / f"{b['id']}.wav")
+            k = a + int(p["pre"] * SR)
+            fin = min(n, k + len(v))
+            voz[k:fin] += v[: fin - k]
+            d0, d1 = max(0, k - int(0.3 * SR)), min(n, fin + int(0.4 * SR))
+            duck[d0:d1] = 0.45
+    if hay_voz:
+        duck = _lp(duck, 3)
+    mezcla = mus * duck + fx + voz
+    mezcla = mezcla[: int(total * SR)]
+    pico = np.abs(mezcla).max() or 1
+    if pico > 0.95:
+        mezcla *= 0.95 / pico
+    return mezcla.astype(np.float32), hay_voz
+
+
+def guardar(x, ruta):
+    wavfile.write(str(ruta), SR, (np.clip(x, -1, 1) * 32767).astype(np.int16))
