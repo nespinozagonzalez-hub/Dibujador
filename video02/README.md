@@ -1,6 +1,6 @@
 # GamiAula · YouTube 02 — "La maestra que dividió a su clase por el color de ojos"
 
-Estado: brief de arte enviado a diseño (`docs/GamiAula_YT02_Brief_Arte.pdf`, fuente en el .html).
+Estado: brief de arte v2 (estructura en flashback desde 1984, 31 piezas) enviado a diseño (`docs/GamiAula_YT02_Brief_Arte.pdf`, fuente en el .html).
 Cuando llegue el arte se arma igual que `video01/`: guion por bloques, PDF de locución,
 dirección de edición, video horizontal y shorts.
 
