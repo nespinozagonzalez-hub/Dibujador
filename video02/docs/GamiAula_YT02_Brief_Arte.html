@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>GamiAula YT02 · Brief de arte</title>
+<style>
+@font-face { font-family: Barlow; src: url('../fonts/BarlowCondensed-Bold.ttf'); font-weight: 700; }
+@font-face { font-family: Barlow; src: url('../fonts/BarlowCondensed-SemiBold.ttf'); font-weight: 600; }
+@font-face { font-family: DMSans; src: url('../fonts/DMSans.ttf'); font-weight: 100 1000; }
+@font-face { font-family: DMMono; src: url('../fonts/DMMono-Regular.ttf'); font-weight: 400; }
+@font-face { font-family: DMMono; src: url('../fonts/DMMono-Medium.ttf'); font-weight: 500; }
+@page { size: A4 landscape; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: DMSans, sans-serif; color: #E8DFC8; background: #0F1116;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pag { width: 297mm; height: 210mm; padding: 13mm 15mm 11mm; position: relative; page-break-after: always; overflow: hidden; }
+.pie { position: absolute; left: 15mm; right: 15mm; bottom: 8mm; border-top: 1px solid #2a2d35; padding-top: 6px;
+  display: flex; justify-content: space-between; font-family: DMMono; font-size: 9px; letter-spacing: 1.5px; color: #8d8676; }
+.kick { font-family: DMMono; font-size: 10.5px; letter-spacing: 2px; color: #D9B66A; text-transform: uppercase; }
+h1 { font-family: Barlow; font-weight: 700; font-size: 74px; line-height: .93; margin: 0; }
+h2 { font-family: Barlow; font-weight: 700; font-size: 40px; margin: 3px 0 10px; line-height: 1; }
+h3 { font-family: Barlow; font-weight: 600; font-size: 21px; margin: 12px 0 5px; color: #E8DFC8; }
+hr.l { border: 0; border-top: 1px solid #2a2d35; margin: 0 0 12px; }
+p, li { font-size: 12.2px; line-height: 1.5; color: #cfc7b3; }
+ul { margin: 4px 0 0 17px; padding: 0; }
+li { margin-bottom: 2px; }
+b { color: #E8DFC8; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.caja { border: 1px solid #2a2d35; border-radius: 6px; padding: 10px 13px; background: #14171d; }
+.alerta { border-left: 3px solid #D9B66A; background: #191813; padding: 9px 13px; border-radius: 0 6px 6px 0; }
+.alerta.roja { border-left-color: #a33a34; background: #1b1414; }
+.sw { height: 62px; border-radius: 4px; border: 1px solid #ffffff18; }
+.hex { font-family: DMMono; font-size: 12px; margin-top: 5px; }
+.uso { font-size: 10.5px; color: #9d9583; }
+table { width: 100%; border-collapse: collapse; }
+th { font-family: DMMono; font-weight: 500; font-size: 8.8px; letter-spacing: 1.2px; text-transform: uppercase; color: #D9B66A;
+  text-align: left; padding: 5px 7px; border-bottom: 1px solid #3a3d45; }
+td { font-size: 10.6px; line-height: 1.38; padding: 5px 7px; border-bottom: 1px solid #23262d; vertical-align: top; color: #d8d0bc; }
+td.n { font-family: DMMono; color: #D9B66A; white-space: nowrap; }
+td.t { font-family: DMMono; font-size: 9.2px; color: #9d9583; white-space: nowrap; }
+.esc { font-family: DMMono; font-size: 8.8px; letter-spacing: 1.2px; color: #8d8676; text-transform: uppercase; }
+.ref img { width: 100%; border-radius: 5px; display: block; border: 1px solid #2a2d35; }
+.ref .c { font-family: DMMono; font-size: 9px; color: #8d8676; margin-top: 4px; letter-spacing: 1px; }
+.portada { display: grid; grid-template-columns: 1.05fr 1fr; gap: 0; padding: 0; }
+.portada .izq { padding: 15mm 13mm 12mm 15mm; display: flex; flex-direction: column; justify-content: space-between;
+  border-right: 1px solid #6b5a3a; }
+.portada .der { background: #0b0c10; display: flex; align-items: center; justify-content: center; position: relative; }
+.ojos { display: flex; gap: 34px; }
+.ojo { width: 170px; height: 104px; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #e8dfc8 0 58%, #c9bfa6 60%, #2a2118 74%);
+  position: relative; box-shadow: 0 0 60px #0008 inset, 0 10px 40px #000a; }
+.ojo::after { content: ""; position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; transform: translate(-50%, -50%);
+  border-radius: 50%; background: radial-gradient(circle, #0b0c10 0 30%, var(--iris) 32% 88%, #0b0c10 90%); }
+.ojo.az { --iris: #4F7BA6; } .ojo.ca { --iris: #6E4A2C; }
+.num { font-family: Barlow; font-weight: 700; font-size: 44px; color: #D9B66A; line-height: 1; }
+.capitulo { display: grid; grid-template-columns: 34px 1fr; gap: 6px; margin-bottom: 7px; }
+.capitulo .k { font-family: DMMono; font-size: 11px; color: #D9B66A; padding-top: 2px; }
+.capitulo .x { font-size: 11.8px; line-height: 1.45; color: #cfc7b3; }
+.check li { list-style: none; margin-left: -17px; }
+.check li::before { content: "☐  "; color: #D9B66A; }
+</style>
+</head>
+<body>
+
+<!-- 1 · PORTADA -->
+<div class="pag portada">
+  <div class="izq">
+    <div>
+      <div class="kick">GamiAula &nbsp;/&nbsp; YouTube &nbsp; 02</div>
+      <div style="font-family:DMSans;font-weight:700;font-size:20px;margin-top:22px">Brief de arte para diseño</div>
+    </div>
+    <div>
+      <h1>La maestra que dividió a su clase por el color de ojos</h1>
+      <hr class="l" style="margin-top:22px">
+      <div class="kick">26 piezas &nbsp; / &nbsp; 16:9 y 9:16 &nbsp; / &nbsp; 6 a 7 min</div>
+    </div>
+    <p style="font-size:13.5px;margin:0">Mismo mundo de plastilina y maqueta que el Video 1. Esta vez en 1968:
+    un pueblo pequeño de Iowa, un aula de tercero básico y dos colores de ojos.</p>
+  </div>
+  <div class="der">
+    <div style="text-align:center">
+      <div class="ojos"><div class="ojo az"></div><div class="ojo ca"></div></div>
+      <div class="kick" style="margin-top:30px;color:#8d8676">azules &nbsp;·&nbsp; cafés</div>
+    </div>
+  </div>
+</div>
+
+<!-- 2 · LA HISTORIA -->
+<div class="pag">
+  <div class="kick">La historia</div>
+  <h2>Qué contamos y por qué importa</h2>
+  <hr class="l">
+  <div class="g2">
+    <div>
+      <p><b>Riceville, Iowa. 5 de abril de 1968.</b> Un día después del asesinato de Martin Luther King Jr., una maestra de tercero básico,
+      Jane Elliott, decide que hablar de racismo no alcanza: sus alumnos, todos blancos, tienen que <i>sentirlo</i>.
+      Divide a la clase por el color de ojos.</p>
+      <p>El primer día, los de ojos azules son «mejores»: más recreo, más privilegios. Los de ojos cafés llevan un collar
+      y no pueden usar el bebedero. En horas, niños que eran amigos se insultan y se pelean. Al día siguiente, la maestra
+      invierte los roles.</p>
+      <p>El ejercicio la hizo famosa en todo el país y le costó caro en su pueblo: su familia fue insultada, el negocio de
+      su madre quedó boicoteado hasta cerrar y sus hijos sufrieron acoso. Décadas después, los niños de esa clase, ya adultos,
+      volvieron a encontrarse frente a la cámara.</p>
+      <div class="alerta roja" style="margin-top:12px"><p style="margin:0"><b>El dilema del video:</b> ¿se puede hacer daño a un niño
+      para enseñarle a no hacer daño? ¿Fue una lección inolvidable o un experimento que nadie debió autorizar?</p></div>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Capítulos (para ubicar cada pieza)</h3>
+      <div class="capitulo"><div class="k">00</div><div class="x"><b>Apertura.</b> Dos ojos en primer plano. Una noticia en la televisión, de noche.</div></div>
+      <div class="capitulo"><div class="k">I</div><div class="x"><b>El pueblo.</b> Riceville al amanecer: pequeño, tranquilo, todo blanco.</div></div>
+      <div class="capitulo"><div class="k">II</div><div class="x"><b>La decisión.</b> El aula. La maestra frente al pizarrón. «Hoy vamos a dividirnos».</div></div>
+      <div class="capitulo"><div class="k">III</div><div class="x"><b>Día uno.</b> Collares, bebedero, recreo extra. La pelea en el patio.</div></div>
+      <div class="capitulo"><div class="k">IV</div><div class="x"><b>Día dos.</b> Los collares cambian de cuello. Los que ganaban, ahora pierden.</div></div>
+      <div class="capitulo"><div class="k">V</div><div class="x"><b>El precio.</b> Cartas, llamadas, un negocio cerrado, la fama en televisión.</div></div>
+      <div class="capitulo"><div class="k">VI</div><div class="x"><b>Años después.</b> Los alumnos, adultos, miran la película de su propia infancia.</div></div>
+      <div class="capitulo"><div class="k">VII</div><div class="x"><b>La pregunta.</b> Una balanza: ¿lección o daño? ¿Enseñarías así?</div></div>
+      <div class="alerta" style="margin-top:12px"><p style="margin:0"><b>Personas reales:</b> Jane Elliott existe y sigue viva.
+      <b>No dibujar su rostro.</b> La maestra aparece siempre de espaldas, en contraluz, de perfil en sombra o solo sus manos.
+      Los niños y adultos son <b>personajes ficticios</b>: no basarse en fotos de los alumnos reales.</p></div>
+    </div>
+  </div>
+  <div class="pie"><span>GAMIAULA / YOUTUBE 02 · BRIEF DE ARTE</span><span>02</span></div>
+</div>
+
+<!-- 3 · ESTILO -->
+<div class="pag">
+  <div class="kick">Dirección de arte</div>
+  <h2>Mismo mundo, otra época</h2>
+  <hr class="l">
+  <div class="g3 ref" style="margin-bottom:12px">
+    <div><img src="ref/09_pasillo.jpg"><div class="c">REFERENCIA VIDEO 1 · LUZ Y TEXTURA</div></div>
+    <div><img src="ref/06_marta_hablando.jpg"><div class="c">REFERENCIA VIDEO 1 · PERSONAJE</div></div>
+    <div><img src="ref/17_nino_banca.jpg"><div class="c">REFERENCIA VIDEO 1 · EXTERIOR DE DÍA</div></div>
+  </div>
+  <div class="g3">
+    <div class="caja"><h3 style="margin-top:0">Se mantiene</h3><ul>
+      <li>Plastilina modelada a mano, huellas visibles, grano fino.</li>
+      <li>Escenarios como maquetas a escala, con profundidad.</li>
+      <li>Sombras duras, una fuente de luz clara por plano.</li>
+      <li>Personajes de rasgos sencillos, sin caricatura grotesca.</li>
+    </ul></div>
+    <div class="caja"><h3 style="margin-top:0">Cambia: 1968</h3><ul>
+      <li>Objetos de época: pupitres de madera con tapa, pizarrón de tiza, reloj de pared escolar, televisor de tubo, teléfono de disco.</li>
+      <li>Ropa de fines de los 60: chalecos, vestidos con cuello, pantalones con basta, zapatos de cordón.</li>
+      <li>Luz algo más cálida y «de película antigua» que en el Video 1.</li>
+    </ul></div>
+    <div class="caja"><h3 style="margin-top:0">El motivo visual</h3><ul>
+      <li><b>Los ojos</b> son el centro: en los primeros planos el iris azul o café debe leerse con claridad.</li>
+      <li><b>Los collares</b> de tela café son el objeto clave: siempre el mismo diseño.</li>
+      <li>El azul y el café aparecen en los acentos (iris, collares, detalles), nunca como bloques de color de fondo.</li>
+    </ul></div>
+  </div>
+  <div class="pie"><span>GAMIAULA / YOUTUBE 02 · BRIEF DE ARTE</span><span>03</span></div>
+</div>
+
+<!-- 4 · PALETA Y PERSONAJES -->
+<div class="pag">
+  <div class="kick">Paleta y personajes</div>
+  <h2>Colores y reparto</h2>
+  <hr class="l">
+  <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-bottom:14px">
+    <div><div class="sw" style="background:#0F1116"></div><div class="hex">#0F1116</div><div class="uso">Fondo general</div></div>
+    <div><div class="sw" style="background:#6B5A3A"></div><div class="hex">#6B5A3A</div><div class="uso">Madera / aula</div></div>
+    <div><div class="sw" style="background:#5E7A62"></div><div class="hex">#5E7A62</div><div class="uso">Pizarrón / institucional</div></div>
+    <div><div class="sw" style="background:#7A1F1F"></div><div class="hex">#7A1F1F</div><div class="uso">Tensión (pelea, insulto)</div></div>
+    <div><div class="sw" style="background:#D9B66A"></div><div class="hex">#D9B66A</div><div class="uso">Luz cálida</div></div>
+    <div><div class="sw" style="background:#E8DFC8"></div><div class="hex">#E8DFC8</div><div class="uso">Papel / texto</div></div>
+    <div><div class="sw" style="background:#4F7BA6"></div><div class="hex">#4F7BA6</div><div class="uso">Nuevo · ojos azules</div></div>
+    <div><div class="sw" style="background:#6E4A2C"></div><div class="hex">#6E4A2C</div><div class="uso">Nuevo · ojos cafés y collares</div></div>
+  </div>
+  <table>
+    <tr><th style="width:15%">Personaje</th><th style="width:43%">Descripción</th><th style="width:42%">Hoja de referencia (PNG con alfa)</th></tr>
+    <tr><td><b>La maestra</b></td><td>Inspirada en una docente de ~35 años de 1968: cabello corto ondulado, vestido o falda con chaleco, zapatos bajos.
+      <b>Nunca se ve su rostro</b>: siempre de espaldas, en contraluz o con la cara fuera de cuadro.</td>
+      <td>De espaldas · perfil en contraluz · escribiendo en el pizarrón · manos sosteniendo un collar · sentada en su escritorio de espaldas</td></tr>
+    <tr><td><b>Niña A</b><br><span class="esc">ojos azules · ficticia</span></td><td>8–9 años, cabello claro con cintillo, vestido de época. Ojos azules bien visibles.</td>
+      <td>Frente · perfil · sonriendo con la mano levantada · con collar y cabeza baja · mirada de reojo</td></tr>
+    <tr><td><b>Niño B</b><br><span class="esc">ojos cafés · ficticio</span></td><td>8–9 años, cabello castaño, camisa a cuadros. Ojos cafés bien visibles.</td>
+      <td>Frente · perfil · con collar y cabeza baja · enojado (puños cerrados) · sonriendo al día siguiente</td></tr>
+    <tr><td><b>Alumnos</b><br><span class="esc">grupo · ficticios</span></td><td>Seis niños y niñas variados, mezcla de ojos azules y cafés, misma época.</td>
+      <td>Cada uno de frente y sentado; se usan para llenar el aula</td></tr>
+    <tr><td><b>Adultos</b><br><span class="esc">años 80 · ficticios</span></td><td>Niña A y Niño B ya adultos (~25 años), ropa de mediados de los 80. Deben reconocerse como los mismos niños.</td>
+      <td>Sentados · de perfil mirando una pantalla · de espaldas</td></tr>
+  </table>
+  <div class="pie"><span>GAMIAULA / YOUTUBE 02 · BRIEF DE ARTE</span><span>04</span></div>
+</div>
+
+<!-- 5 · PIEZAS 1 -->
+<div class="pag">
+  <div class="kick">Lista de piezas · 1 de 2</div>
+  <h2>Apertura a Día uno</h2>
+  <hr class="l">
+  <table>
+    <tr><th style="width:4%">#</th><th style="width:11%">Capítulo</th><th style="width:20%">Pieza</th><th style="width:10%">Tipo</th><th style="width:55%">Descripción y capas separadas para animar</th></tr>
+    <tr><td class="n">01</td><td>Apertura</td><td><b>Ojo azul</b></td><td class="t">Fondo 4K</td><td>Macro de un ojo de plastilina, iris azul, pestañas modeladas. <b>Capas:</b> párpado superior aparte (para parpadear), brillo del ojo aparte.</td></tr>
+    <tr><td class="n">02</td><td>Apertura</td><td><b>Ojo café</b></td><td class="t">Fondo 4K</td><td>Igual que 01, iris café. Mismo encuadre exacto, para poder fundir uno en otro.</td></tr>
+    <tr><td class="n">03</td><td>Apertura</td><td><b>Cocina de noche, 1968</b></td><td class="t">Fondo 4K</td><td>Cocina de época a oscuras; la única luz es un televisor de tubo encendido. <b>Capa:</b> pantalla del televisor aparte, vacía y brillante (la noticia se agrega en código; no mostrar a Martin Luther King).</td></tr>
+    <tr><td class="n">04</td><td>Apertura</td><td><b>La maestra frente al televisor</b></td><td class="t">PNG alfa</td><td>De espaldas, sentada en una silla de cocina, iluminada de frente por el televisor (borde azulado).</td></tr>
+    <tr><td class="n">05</td><td>I · El pueblo</td><td><b>Riceville al amanecer</b></td><td class="t">Fondo 4K</td><td>Pueblo pequeño de Iowa en maqueta: calle principal, torre de agua, iglesia, campos de maíz, escuela de ladrillo al fondo. Niebla baja. <b>Capas:</b> cielo aparte, niebla aparte.</td></tr>
+    <tr><td class="n">06</td><td>I · El pueblo</td><td><b>Letrero de entrada</b></td><td class="t">PNG alfa</td><td>Letrero de madera pintada a mano: «RICEVILLE · IOWA». Poste incluido.</td></tr>
+    <tr><td class="n">07</td><td>II · La decisión</td><td><b>Aula de 1968</b></td><td class="t">Fondo 4K</td><td>Aula vista desde el fondo hacia el pizarrón: pupitres de madera con tapa, ventanas altas, bandera, reloj. <b>Capas:</b> pizarrón limpio aparte (sin texto: se escribe en código), reloj aparte.</td></tr>
+    <tr><td class="n">08</td><td>II · La decisión</td><td><b>Alumnos en sus pupitres</b></td><td class="t">PNG alfa</td><td>Vista desde el pizarrón: el grupo sentado mirando a cámara. Cada niño como capa aparte, para poder resaltarlos uno a uno.</td></tr>
+    <tr><td class="n">09</td><td>II · La decisión</td><td><b>La maestra escribe</b></td><td class="t">PNG alfa</td><td>De espaldas frente al pizarrón, brazo levantado con tiza. Brazo en capa aparte (movimiento de escribir).</td></tr>
+    <tr><td class="n">10</td><td>III · Día uno</td><td><b>Collares</b></td><td class="t">PNG alfa</td><td>Tres versiones del mismo collar de tela café: suelto sobre un pupitre, en una mano, puesto en un cuello (sin personaje).</td></tr>
+    <tr><td class="n">11</td><td>III · Día uno</td><td><b>Niño B con collar</b></td><td class="t">PNG alfa</td><td>Sentado en su pupitre, collar puesto, cabeza baja. Segunda pose: mirada de reojo hacia la cámara.</td></tr>
+    <tr><td class="n">12</td><td>III · Día uno</td><td><b>Niña A privilegiada</b></td><td class="t">PNG alfa</td><td>Sentada, erguida, levantando la mano con una sonrisa segura. Segunda pose: riéndose tapándose la boca.</td></tr>
+    <tr><td class="n">13</td><td>III · Día uno</td><td><b>Bebedero y vasos de papel</b></td><td class="t">PNG alfa</td><td>Bebedero escolar metálico de pared y, al lado, una pila de vasos de papel. Vasos en capa aparte.</td></tr>
+    <tr><td class="n">14</td><td>III · Día uno</td><td><b>Reloj de pared</b></td><td class="t">PNG alfa</td><td>Reloj escolar redondo. <b>Capas:</b> esfera, minutero y horario aparte (se animan los «5 minutos extra» de recreo).</td></tr>
+    <tr><td class="n">15</td><td>III · Día uno</td><td><b>Patio de recreo</b></td><td class="t">Fondo 4K</td><td>Patio de tierra con columpios, pasamanos y cerca de alambre; escuela de ladrillo detrás. Luz de mediodía.</td></tr>
+    <tr><td class="n">16</td><td>III · Día uno</td><td><b>La pelea</b></td><td class="t">PNG alfa</td><td>Dos niños forcejeando, semicontraluz, más tensión que golpe. Sin sangre ni daño visible. Otros niños mirando en segundo plano (capa aparte).</td></tr>
+  </table>
+  <div class="pie"><span>GAMIAULA / YOUTUBE 02 · BRIEF DE ARTE</span><span>05</span></div>
+</div>
+
+<!-- 6 · PIEZAS 2 -->
+<div class="pag">
+  <div class="kick">Lista de piezas · 2 de 2</div>
+  <h2>Día dos al cierre</h2>
+  <hr class="l">
+  <table>
+    <tr><th style="width:4%">#</th><th style="width:11%">Capítulo</th><th style="width:20%">Pieza</th><th style="width:10%">Tipo</th><th style="width:55%">Descripción y capas separadas para animar</th></tr>
+    <tr><td class="n">17</td><td>IV · Día dos</td><td><b>El collar cambia de manos</b></td><td class="t">PNG alfa</td><td>Primer plano: una mano de niño entrega el collar, otra lo recibe. Cada mano en capa aparte.</td></tr>
+    <tr><td class="n">18</td><td>IV · Día dos</td><td><b>Niña A con collar</b></td><td class="t">PNG alfa</td><td>Mismo pupitre de la pieza 12, ahora con collar y cabeza baja. Misma escala que 11.</td></tr>
+    <tr><td class="n">19</td><td>IV · Día dos</td><td><b>Collares abandonados</b></td><td class="t">Fondo 4K</td><td>Aula vacía al final del día, luz de tarde; collares sobre varios pupitres y uno en el suelo.</td></tr>
+    <tr><td class="n">20</td><td>V · El precio</td><td><b>Calle principal de noche</b></td><td class="t">Fondo 4K</td><td>Riceville de noche: un pequeño hotel-restaurante con la vitrina apagada. <b>Capa:</b> letrero «CERRADO» colgado en la puerta, aparte.</td></tr>
+    <tr><td class="n">21</td><td>V · El precio</td><td><b>Cartas y teléfono</b></td><td class="t">PNG alfa</td><td>Pila de sobres abiertos sobre una mesa y un teléfono negro de disco. Auricular aparte (vibra al sonar). Sobres sin texto legible.</td></tr>
+    <tr><td class="n">22</td><td>V · El precio</td><td><b>Estudio de televisión</b></td><td class="t">Fondo 4K</td><td>Estudio genérico de fines de los 60: cámara antigua sobre trípode, focos, cortina, escritorio vacío. <b>Sin logos ni nombres de programas reales.</b></td></tr>
+    <tr><td class="n">23</td><td>VI · Años después</td><td><b>Sala de proyección</b></td><td class="t">Fondo 4K</td><td>Sala pequeña a oscuras; haz de luz de un proyector cruza el cuadro hacia una pantalla. <b>Capas:</b> haz de luz aparte, pantalla aparte (vacía).</td></tr>
+    <tr><td class="n">24</td><td>VI · Años después</td><td><b>Los adultos miran</b></td><td class="t">PNG alfa</td><td>Niña A y Niño B adultos, sentados, de perfil, iluminados por la pantalla. Cada uno en capa aparte.</td></tr>
+    <tr><td class="n">25</td><td>VII · La pregunta</td><td><b>Balanza</b></td><td class="t">PNG alfa</td><td>Balanza antigua de dos platillos, en plastilina. <b>Capas:</b> brazo y cada platillo aparte (se inclina en código). Platillos vacíos.</td></tr>
+    <tr><td class="n">26</td><td>VII · La pregunta</td><td><b>Pizarrón en encuadre cerrado</b></td><td class="t">Fondo 4K</td><td>El pizarrón del aula 07, encuadre cerrado, limpio y con restos de tiza. La pregunta final se escribe en código.</td></tr>
+  </table>
+  <div class="alerta" style="margin-top:12px"><p style="margin:0"><b>Lo hacemos en código, no hace falta dibujarlo:</b> el título, los rótulos de fecha y lugar,
+  la noticia en la pantalla del televisor, las palabras sobre la balanza, los textos del pizarrón, las cifras, los créditos, el grano y los fundidos.</p></div>
+  <div class="pie"><span>GAMIAULA / YOUTUBE 02 · BRIEF DE ARTE</span><span>06</span></div>
+</div>
+
+<!-- 7 · ENTREGA -->
+<div class="pag">
+  <div class="kick">Entrega</div>
+  <h2>Cómo entregar los archivos</h2>
+  <hr class="l">
+  <div class="g2">
+    <div>
+      <div class="alerta roja"><p style="margin:0"><b>Lo más importante (aprendido del Video 1):</b> además del PDF, enviar los
+      <b>archivos sueltos</b> en un .zip. El PDF sirve de catálogo, pero sus imágenes llegan comprimidas y los recortes pierden la transparencia
+      (el damero queda pegado en la imagen).</p></div>
+      <h3>Formatos</h3>
+      <ul>
+        <li><b>Fondos:</b> PNG a 3840 × 2160 px (16:9), sin texto pegado donde irá texto por código.</li>
+        <li><b>Recortes:</b> PNG con transparencia real (canal alfa), sin damero, sin sombra pegada al borde.</li>
+        <li><b>Capas:</b> cada parte móvil en su propio PNG, del mismo tamaño de lienzo que la pieza, para que calcen solas.</li>
+        <li><b>Nombres:</b> número y nombre de la lista: <span style="font-family:DMMono">07_aula_1968.png</span>,
+          <span style="font-family:DMMono">07_aula_1968_pizarron.png</span>, <span style="font-family:DMMono">14_reloj_minutero.png</span>.</li>
+        <li><b>Hojas de personaje:</b> un PNG por pose: <span style="font-family:DMMono">ref_nina_a_collar.png</span>.</li>
+      </ul>
+      <h3>Para los shorts verticales</h3>
+      <ul><li>Dejar la acción principal de cada fondo dentro del 75 % central del ancho: en vertical se recortan los costados.</li></ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Lista de control antes de enviar</h3>
+      <ul class="check">
+        <li>26 piezas numeradas, más las capas que pide cada una.</li>
+        <li>Hojas de referencia: maestra, Niña A, Niño B, alumnos, adultos.</li>
+        <li>La maestra nunca muestra el rostro.</li>
+        <li>Ningún personaje se parece a una persona real ni a fotos del caso.</li>
+        <li>Nada de Martin Luther King en pantalla: el televisor va vacío.</li>
+        <li>Sin logos, marcas ni programas de televisión reales.</li>
+        <li>La pelea sin sangre ni golpes visibles.</li>
+        <li>Iris azul y café legibles en todos los primeros planos.</li>
+        <li>Mismo collar en todas las piezas; misma escala de cada personaje.</li>
+        <li>Fondos en 4K, recortes con alfa real, nombres según la lista.</li>
+        <li>PDF catálogo + .zip con los archivos sueltos.</li>
+      </ul>
+      <div class="alerta" style="margin-top:12px"><p style="margin:0">Con el arte recibido armamos el guion definitivo, el PDF de locución,
+      la dirección de edición, el video horizontal y los shorts, igual que en el Video 1.</p></div>
+    </div>
+  </div>
+  <div class="pie"><span>GAMIAULA / YOUTUBE 02 · BRIEF DE ARTE</span><span>07</span></div>
+</div>
+
+</body>
+</html>
