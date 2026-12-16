@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>GamiAula YT03 · Brief de arte</title>
+<style>
+@font-face { font-family: Barlow; src: url('../fonts/BarlowCondensed-Bold.ttf'); font-weight: 700; }
+@font-face { font-family: Barlow; src: url('../fonts/BarlowCondensed-SemiBold.ttf'); font-weight: 600; }
+@font-face { font-family: DMSans; src: url('../fonts/DMSans.ttf'); font-weight: 100 1000; }
+@font-face { font-family: DMMono; src: url('../fonts/DMMono-Regular.ttf'); font-weight: 400; }
+@font-face { font-family: DMMono; src: url('../fonts/DMMono-Medium.ttf'); font-weight: 500; }
+@page { size: A4 landscape; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: DMSans, sans-serif; color: #E8DFC8; background: #0F1116;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pag { width: 297mm; height: 210mm; padding: 13mm 15mm 11mm; position: relative; page-break-after: always; overflow: hidden; }
+.pie { position: absolute; left: 15mm; right: 15mm; bottom: 8mm; border-top: 1px solid #2a2d35; padding-top: 6px;
+  display: flex; justify-content: space-between; font-family: DMMono; font-size: 9px; letter-spacing: 1.5px; color: #8d8676; }
+.kick { font-family: DMMono; font-size: 10.5px; letter-spacing: 2px; color: #D9B66A; text-transform: uppercase; }
+h1 { font-family: Barlow; font-weight: 700; font-size: 74px; line-height: .93; margin: 0; }
+h2 { font-family: Barlow; font-weight: 700; font-size: 40px; margin: 3px 0 10px; line-height: 1; }
+h3 { font-family: Barlow; font-weight: 600; font-size: 21px; margin: 12px 0 5px; color: #E8DFC8; }
+hr.l { border: 0; border-top: 1px solid #2a2d35; margin: 0 0 12px; }
+p, li { font-size: 12.2px; line-height: 1.5; color: #cfc7b3; }
+ul { margin: 4px 0 0 17px; padding: 0; }
+li { margin-bottom: 2px; }
+b { color: #E8DFC8; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.caja { border: 1px solid #2a2d35; border-radius: 6px; padding: 10px 13px; background: #14171d; }
+.alerta { border-left: 3px solid #D9B66A; background: #191813; padding: 9px 13px; border-radius: 0 6px 6px 0; }
+.alerta.roja { border-left-color: #a33a34; background: #1b1414; }
+.sw { height: 62px; border-radius: 4px; border: 1px solid #ffffff18; }
+.hex { font-family: DMMono; font-size: 12px; margin-top: 5px; }
+.uso { font-size: 10.5px; color: #9d9583; }
+table { width: 100%; border-collapse: collapse; }
+th { font-family: DMMono; font-weight: 500; font-size: 8.8px; letter-spacing: 1.2px; text-transform: uppercase; color: #D9B66A;
+  text-align: left; padding: 5px 7px; border-bottom: 1px solid #3a3d45; }
+td { font-size: 10.6px; line-height: 1.38; padding: 5px 7px; border-bottom: 1px solid #23262d; vertical-align: top; color: #d8d0bc; }
+td.n { font-family: DMMono; color: #D9B66A; white-space: nowrap; }
+td.t { font-family: DMMono; font-size: 9.2px; color: #9d9583; white-space: nowrap; }
+.esc { font-family: DMMono; font-size: 8.8px; letter-spacing: 1.2px; color: #8d8676; text-transform: uppercase; }
+.ref img { width: 100%; border-radius: 5px; display: block; border: 1px solid #2a2d35; }
+.ref .c { font-family: DMMono; font-size: 9px; color: #8d8676; margin-top: 4px; letter-spacing: 1px; }
+.portada { display: grid; grid-template-columns: 1.05fr 1fr; gap: 0; padding: 0; }
+.portada .izq { padding: 15mm 13mm 12mm 15mm; display: flex; flex-direction: column; justify-content: space-between;
+  border-right: 1px solid #6b5a3a; }
+.portada .der { background: #0b0c10; display: flex; align-items: center; justify-content: center; position: relative; }
+.num { font-family: Barlow; font-weight: 700; font-size: 44px; color: #D9B66A; line-height: 1; }
+.capitulo { display: grid; grid-template-columns: 34px 1fr; gap: 6px; margin-bottom: 6px; }
+.capitulo .k { font-family: DMMono; font-size: 11px; color: #D9B66A; padding-top: 2px; }
+.capitulo .x { font-size: 11.6px; line-height: 1.42; color: #cfc7b3; }
+.check li { list-style: none; margin-left: -17px; }
+.check li::before { content: "☐  "; color: #D9B66A; }
+.sello { width: 250px; height: 250px; border-radius: 50%; background: radial-gradient(circle at 42% 38%, #b23a32 0, #8E1E1E 45%, #5e1010 80%);
+  box-shadow: 0 18px 50px #000c, inset 0 -10px 30px #0006, inset 0 8px 20px #fff2; display: flex; align-items: center; justify-content: center;
+  position: relative; }
+.sello::before { content: ""; position: absolute; inset: 22px; border-radius: 50%; border: 3px dashed #e8b9a855; }
+.sello span { font-family: Barlow; font-weight: 700; font-size: 92px; color: #f1d3c4; letter-spacing: 2px; text-shadow: 0 2px 0 #4a0c0c; }
+.estampa { font-family: Barlow; font-weight: 700; font-size: 30px; letter-spacing: 4px; border: 4px solid; padding: 2px 14px; display: inline-block;
+  transform: rotate(-7deg); opacity: .9; }
+.star { color: #D9B66A; }
+td.g { font-size: 10.3px; }
+.tg td { padding: 6px 7px; }
+.mini { font-size: 10.6px; line-height: 1.42; }
+</style>
+</head>
+<body>
+
+<!-- 1 · PORTADA -->
+<div class="pag portada">
+  <div class="izq">
+    <div>
+      <div class="kick">GamiAula &nbsp;/&nbsp; YouTube &nbsp; 03</div>
+      <div style="font-family:DMSans;font-weight:700;font-size:20px;margin-top:22px">Brief de arte para diseño</div>
+    </div>
+    <div>
+      <h1>El oscuro origen de por qué estudias 8 horas al día</h1>
+      <hr class="l" style="margin-top:22px">
+      <div class="kick">34 piezas &nbsp;/&nbsp; 16:9 &nbsp;/&nbsp; 7–8 min</div>
+    </div>
+    <p style="font-size:13.5px;margin:0">La misma plastilina de los videos 1 y 2, en un mundo nuevo: un expediente de archivo que se abre
+    sobre un escritorio y, dentro de sus páginas, Prusia en 1763, la derrota frente a Napoleón, dos escuelas para dos clases sociales,
+    un barco hacia América y una sala de clases chilena de hoy.</p>
+  </div>
+  <div class="der">
+    <div style="text-align:center">
+      <div class="sello"><span>8:00</span></div>
+      <div class="kick" style="margin-top:34px;color:#8d8676">expediente &nbsp;·&nbsp; campana &nbsp;·&nbsp; veredicto</div>
+    </div>
+  </div>
+</div>
+
+<!-- 2 · LA HISTORIA -->
+<div class="pag">
+  <div class="kick">La historia</div>
+  <h2>Qué contamos y cómo lo contamos</h2>
+  <hr class="l">
+  <div class="g2">
+    <div>
+      <p><b>Internet repite una frase:</b> «la escuela se diseñó en Prusia para fabricar soldados y obreros obedientes; por eso estudias 8 horas,
+      haces filas y obedeces una campana». El video toma ese mito y <b>lo investiga como un caso</b>.</p>
+      <p>En 1763, tras la guerra de los Siete Años, el rey Federico II firma un reglamento que obliga a los niños del campo a ir a la escuela.
+      En 1806 Napoleón aplasta a Prusia; poco después el filósofo Fichte pide que la escuela forme a la nación entera. En 1809 Humboldt
+      reforma el sistema, pero quedan <b>dos escuelas: una para el pueblo y otra para la élite</b>. En 1843 el estadounidense Horace Mann
+      visita Prusia y copia el modelo, y décadas más tarde Chile contrata profesores alemanes.</p>
+      <p>El giro: <b>las 8 horas no vienen de Prusia</b>. Se parecen mucho más a la lucha obrera («8 horas de trabajo, 8 de descanso, 8 de sueño»)
+      y a una escuela que se ajustó al horario de trabajo de los padres.</p>
+      <h3>Una estructura distinta a la de los videos 1 y 2</h3>
+      <p>El Video 1 era una investigación lineal y el Video 2 un recuerdo en flashback. Este es <b>un expediente</b>: un archivero sin rostro abre
+      una carpeta, y cada documento es un capítulo que termina con un <b>sello de veredicto</b>: <span style="color:#d9cfb6">VERDAD</span>,
+      <span style="color:#c4544a">MITO</span> o <span style="color:#7d9cc4">A MEDIAS</span>. Abre y cierra <b>Martina</b>, una estudiante chilena de hoy.</p>
+      <div class="alerta roja" style="margin-top:8px"><p style="margin:0"><b>El dilema:</b> el Estado inventó la escuela para todos por motivos poco inocentes
+      (obediencia, ejército, nación). ¿Eso la vuelve mala, o fue la mejor «mala idea» de la historia?</p></div>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Capítulos (para ubicar cada pieza)</h3>
+      <div class="capitulo"><div class="k">00</div><div class="x"><b>Hoy, 7:59.</b> Sala de clases chilena. Suena el timbre y todos se ponen de pie a la vez.</div></div>
+      <div class="capitulo"><div class="k">I</div><div class="x"><b>El expediente.</b> Escritorio del archivo, carpeta sellada, el mito escrito en la primera página.</div></div>
+      <div class="capitulo"><div class="k">II</div><div class="x"><b>Prusia, 1763.</b> Campo después de la guerra, el rey, el reglamento con lacre, el aula de aldea, el maestro de la varilla, la campana.</div></div>
+      <div class="capitulo"><div class="k">III</div><div class="x"><b>La derrota, 1806.</b> Una ciudad en llamas, un jinete en silueta, un orador en un auditorio con velas, soldados de juguete en fila.</div></div>
+      <div class="capitulo"><div class="k">IV</div><div class="x"><b>Dos escuelas.</b> La escuela del pueblo y el liceo de columnas, un camino que se parte en dos.</div></div>
+      <div class="capitulo"><div class="k">V</div><div class="x"><b>La exportación.</b> Un mapa antiguo, un barco a vapor, un viajero con libreta, un aula de Santiago en 1890.</div></div>
+      <div class="capitulo"><div class="k">VI</div><div class="x"><b>Las 8 horas.</b> Una fábrica con reloj en la torre, obreros marchando con un cartel.</div></div>
+      <div class="capitulo"><div class="k">VII</div><div class="x"><b>Veredicto.</b> Los sellos sobre la mesa, la carpeta se cierra. Vuelve el timbre de 2026 y Martina <b>no</b> se levanta.</div></div>
+      <div class="alerta" style="margin-top:8px"><p style="margin:0"><b>Personas reales e históricas:</b> Federico II, Napoleón, Fichte, Humboldt y Horace Mann se representan
+      <b>por vestuario y silueta</b> (de espaldas, perfil en sombra o contraluz), <b>sin copiar retratos ni pinturas</b>.
+      <b>Martina, el archivero, el maestro de aldea y todos los niños son ficticios.</b></p></div>
+      <p class="mini" style="margin-top:6px;color:#8d8676">Las fechas y cifras se verifican antes del guion definitivo; el arte no lleva fechas ni textos pegados.</p>
+    </div>
+  </div>
+  <div class="pie"><span>GAMIAULA / YOUTUBE 03 · BRIEF DE ARTE</span><span>02</span></div>
+</div>
+
+<!-- 3 · GANCHOS -->
+<div class="pag">
+  <div class="kick">Retención</div>
+  <h2>Los ganchos: qué se ve, qué se oye, qué se dice</h2>
+  <hr class="l">
+  <p style="margin:0 0 7px">El primer minuto decide si el espectador se queda. Cada gancho usa <b>una imagen, un sonido y una frase a la vez</b>.
+  Las piezas marcadas con <span class="star">★</span> en la lista cargan un gancho: son las que más se ven y tienen prioridad de calidad.</p>
+  <table class="tg">
+    <tr><th style="width:7%">Tiempo</th><th style="width:31%">Visual (pieza)</th><th style="width:22%">Sonido</th><th style="width:40%">Locución</th></tr>
+    <tr><td class="n">0:00</td><td class="g">Negro. Macro del reloj de la sala marcando 7:59 <b>(03)</b>. Martina lo mira <b>(05)</b>.</td><td class="g">Solo el tic-tac. Nada de música.</td><td class="g">«Son las 7:59. Faltan sesenta segundos.»</td></tr>
+    <tr><td class="n">0:06</td><td class="g">El timbre vibra <b>(02)</b> y 30 alumnos se ponen de pie al mismo tiempo <b>(04)</b>.</td><td class="g">Timbre fuerte y seco; corte a silencio.</td><td class="g">«Tú te levantas. Ni siquiera lo piensas.»</td></tr>
+    <tr><td class="n">0:12</td><td class="g"><b>Corte espejo:</b> los mismos alumnos se convierten en niños de 1763 en la misma posición <b>(15)</b>; el timbre, en una campana de bronce <b>(16)</b>.</td><td class="g">El timbre eléctrico se transforma en campana antigua.</td><td class="g">«Lo haces igual que un niño de hace más de 250 años.»</td></tr>
+    <tr><td class="n">0:20</td><td class="g">Las filas de niños se funden en filas de soldados de juguete <b>(22)</b>.</td><td class="g">Redoble de tambor militar.</td><td class="g">«Dicen que tu escuela se diseñó para fabricar soldados.»</td></tr>
+    <tr><td class="n">0:28</td><td class="g">Torre de fábrica; las manecillas saltan hasta las 8 <b>(32)</b>.</td><td class="g">Sirena de fábrica.</td><td class="g">«Y que por eso estudias ocho horas al día.»</td></tr>
+    <tr><td class="n">0:36</td><td class="g">Sobre negro cae un sello: <b>¿MITO?</b> <b>(09)</b>.</td><td class="g">Golpe de sello. Silencio total de un segundo.</td><td class="g">«Hoy abrimos el expediente. Y al final te voy a mostrar de dónde salen de verdad esas 8 horas. No es de donde crees.»</td></tr>
+    <tr><td class="n">0:50</td><td class="g">La carpeta se abre sobre el escritorio <b>(06)</b> y aparece el título.</td><td class="g">Papel, campana grave, entra el drone.</td><td class="g">Título.</td></tr>
+  </table>
+  <div class="g3" style="margin-top:9px">
+    <div class="caja"><b class="kick">Re-enganche cada 60–90 s</b><p class="mini" style="margin:4px 0 0">Cada capítulo cierra con un <b>sello de veredicto</b> (golpe + silencio)
+    y una frase que abre el siguiente: «Pero eso no fue lo peor», «Y entonces llegó Napoleón».</p></div>
+    <div class="caja"><b class="kick">Lazos abiertos</b><p class="mini" style="margin:4px 0 0">1) ¿De dónde salen las 8 horas? (se cierra en el cap. VI). 2) ¿Qué tiene que ver Chile? (cap. V).
+    3) ¿Martina se levanta? (último plano).</p></div>
+    <div class="caja"><b class="kick">Cierre en espejo</b><p class="mini" style="margin:4px 0 0">El último plano repite el primero: 7:59, el timbre suena, todos se paran… y Martina
+    se queda sentada, mirando a cámara. El mismo encuadre que la pieza 04.</p></div>
+  </div>
+  <div class="pie"><span>GAMIAULA / YOUTUBE 03 · BRIEF DE ARTE</span><span>03</span></div>
+</div>
+
+<!-- 4 · SONIDO, LOCUCIÓN Y ENCUADRES ESPEJO -->
+<div class="pag">
+  <div class="kick">Retención</div>
+  <h2>Motivos de sonido, locución y planos espejo</h2>
+  <hr class="l">
+  <div class="g3">
+    <div>
+      <h3 style="margin-top:0">Motivos de sonido</h3>
+      <p class="mini" style="margin-top:0">El sonido lo hacemos en edición, pero el arte se diseña para que cada sonido tenga <b>un objeto en pantalla</b> que lo produzca.</p>
+      <ul class="mini">
+        <li><b>Campana / timbre:</b> el tema del video. Suena al inicio, entre capítulos y al final. Necesita las piezas 02 y 16 con badajo aparte.</li>
+        <li><b>Tambor → tic-tac:</b> el redoble militar se transforma en el reloj (de la obediencia al horario).</li>
+        <li><b>Sello de goma:</b> cada veredicto (pieza 09). Golpe seco seguido de silencio.</li>
+        <li><b>Pluma y papel:</b> el archivero escribe y da vuelta las páginas.</li>
+        <li><b>Lacre:</b> el rey sella el reglamento (pieza 12).</li>
+        <li><b>Sirena de fábrica y vapor:</b> capítulos V y VI (piezas 29 y 32).</li>
+        <li><b>Silencio:</b> un segundo de nada antes de cada giro.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Cómo habla la locución</h3>
+      <ul class="mini">
+        <li><b>En segunda persona:</b> «tú te levantas», «tu horario». El espectador está dentro de la historia.</li>
+        <li><b>Frases cortas</b> en los ganchos; una idea por frase.</li>
+        <li><b>Pivotes con «pero»:</b> cada vez que el mito parece confirmarse, la historia gira.</li>
+        <li><b>Lazos abiertos dichos en voz alta:</b> «al final te muestro…».</li>
+        <li><b>Un dato concreto por capítulo</b> (un año, una edad, una cifra), con pausa antes de decirlo.</li>
+        <li><b>Tres voces:</b> narrador (archivero, grave), Martina (cercana, de hoy) y citas de época leídas por una voz seca.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Planos espejo: deben calzar</h3>
+      <p class="mini" style="margin-top:0">Estas parejas se funden una en otra en el video. <b>Misma cámara, misma altura, mismo tamaño de personajes y mismos puntos de fuga.</b></p>
+      <table>
+        <tr><th>Pieza</th><th>Se funde con</th></tr>
+        <tr><td class="g"><b>01</b> aula 2026</td><td class="g"><b>13</b> aula de aldea 1763</td></tr>
+        <tr><td class="g"><b>04</b> alumnos se ponen de pie</td><td class="g"><b>15</b> niños de 1763 de pie</td></tr>
+        <tr><td class="g"><b>15</b> niños en fila</td><td class="g"><b>22</b> soldados de juguete</td></tr>
+        <tr><td class="g"><b>02</b> timbre</td><td class="g"><b>16</b> campana de bronce</td></tr>
+        <tr><td class="g"><b>03</b> reloj de sala</td><td class="g"><b>32</b> reloj de fábrica</td></tr>
+        <tr><td class="g"><b>23</b> escuela del pueblo</td><td class="g"><b>24</b> liceo de columnas</td></tr>
+        <tr><td class="g"><b>13</b> aula 1763</td><td class="g"><b>31</b> aula de Santiago 1890</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="pie"><span>GAMIAULA / YOUTUBE 03 · BRIEF DE ARTE</span><span>04</span></div>
+</div>
+
+<!-- 5 · ESTILO -->
+<div class="pag">
+  <div class="kick">Dirección de arte</div>
+  <h2>Misma plastilina, tercer mundo</h2>
+  <hr class="l">
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:9px" class="ref">
+    <div><img src="ref/v1_pasillo.jpg"><div class="c">VIDEO 1 · SE MANTIENE LA TEXTURA</div></div>
+    <div><img src="ref/v2_01_sala_proyeccion.jpg"><div class="c">VIDEO 2 · NO REPETIR: SALA NI PROYECTOR</div></div>
+    <div><img src="ref/v2_09_aula_cenital_llena.jpg"><div class="c">VIDEO 2 · NO REPETIR: AULA NI NIÑOS DE LOS 60</div></div>
+    <div><img src="ref/v2_tomas_collar.jpg"><div class="c">VIDEO 2 · NO REPETIR: PERSONAJES NI POSES</div></div>
+  </div>
+  <table>
+    <tr><th style="width:14%"></th><th style="width:28%">Videos 1 y 2</th><th style="width:58%">Video 3 · lo nuevo</th></tr>
+    <tr><td><b>Mundo</b></td><td>Un aula y un pueblo de EE. UU., 1968 a 2000s.</td>
+      <td><b>Un siglo y medio en Europa, América y Chile.</b> Cada época tiene su luz: <b>2026</b> fluorescente fría · <b>1763</b> vela y niebla ·
+      <b>1806</b> noche y fuego · <b>1810</b> día gris · <b>1843–1890</b> tonos cálidos de fotografía antigua · <b>fábrica</b> hollín y naranja de horno ·
+      <b>archivo</b> lámpara de escritorio verde.</td></tr>
+    <tr><td><b>Dispositivo</b></td><td>Testimonios (V1); proyector de 16 mm (V2).</td>
+      <td><b>El expediente:</b> los capítulos viven dentro de una carpeta de archivo. Las maquetas se sienten como <b>teatros de papel en 3D</b>: capas recortadas una
+      delante de otra, bordes de papel visibles en los costados, como un libro desplegable.</td></tr>
+    <tr><td><b>Encuadres</b></td><td>Frontales, cenitales, macros de ojos.</td>
+      <td><b>Filas y simetría</b> (bancas, niños, soldados), <b>planos espejo</b> que calzan entre épocas, la <b>mesa del archivo vista desde arriba</b>,
+      siluetas a contraluz para los personajes históricos.</td></tr>
+    <tr><td><b>Personajes</b></td><td>Docentes, niños de 8 años, adultos en 1984.</td>
+      <td>Una estudiante chilena de hoy, un archivero del que solo vemos manos y espalda, un maestro de aldea, niños de varias edades del siglo XVIII,
+      figuras históricas en silueta, obreros.</td></tr>
+    <tr><td><b>Motivo</b></td><td>La goma de borrar (V1); ojos y collares (V2).</td>
+      <td><b>La campana y el reloj.</b> Siempre presentes, en cada época con otra forma. Y el <b>sello de veredicto</b>.</td></tr>
+    <tr><td><b>Gráfica</b> <span class="esc">(en código)</span></td><td>Máquina de escribir, cuenta de película.</td>
+      <td>Textos en las páginas del expediente, fechas, rutas en el mapa, palabras en los carteles, el título y los créditos. <b>El arte va sin texto</b>, salvo los tres sellos.</td></tr>
+  </table>
+  <div class="pie"><span>GAMIAULA / YOUTUBE 03 · BRIEF DE ARTE</span><span>05</span></div>
+</div>
+
+<!-- 6 · PALETA Y PERSONAJES -->
+<div class="pag">
+  <div class="kick">Paleta y personajes</div>
+  <h2>Colores y reparto</h2>
+  <hr class="l">
+  <div style="display:grid;grid-template-columns:repeat(9,1fr);gap:9px;margin-bottom:6px">
+    <div><div class="sw" style="background:#121417"></div><div class="hex">#121417</div><div class="uso">Fondo general</div></div>
+    <div><div class="sw" style="background:#1F3A5F"></div><div class="hex">#1F3A5F</div><div class="uso">Azul prusiano · 1806</div></div>
+    <div><div class="sw" style="background:#D8C8A0"></div><div class="hex">#D8C8A0</div><div class="uso">Pergamino · expediente</div></div>
+    <div><div class="sw" style="background:#4A3526"></div><div class="hex">#4A3526</div><div class="uso">Tinta sepia · madera</div></div>
+    <div><div class="sw" style="background:#8E1E1E"></div><div class="hex">#8E1E1E</div><div class="uso">Lacre · sello MITO</div></div>
+    <div><div class="sw" style="background:#B08D57"></div><div class="hex">#B08D57</div><div class="uso">Bronce · campana</div></div>
+    <div><div class="sw" style="background:#5E6B5A"></div><div class="hex">#5E6B5A</div><div class="uso">Aldea · niebla</div></div>
+    <div><div class="sw" style="background:#C9D3D6"></div><div class="hex">#C9D3D6</div><div class="uso">2026 · luz fría</div></div>
+    <div><div class="sw" style="background:#1E2A44"></div><div class="hex">#1E2A44</div><div class="uso">Uniforme escolar</div></div>
+  </div>
+  <table>
+    <tr><th style="width:15%">Personaje</th><th style="width:43%">Descripción</th><th style="width:42%">Hoja de referencia (un PNG con alfa por pose)</th></tr>
+    <tr><td><b>Martina</b><br><span class="esc">2026 · 15 años · ficticia</span></td><td>Estudiante de liceo chileno: uniforme azul marino genérico (sin insignia real), pelo oscuro tomado, audífonos al cuello, cara expresiva y un poco desafiante.</td>
+      <td>Sentada mirando el reloj · cabeza apoyada en la mano · poniéndose de pie · <b>sentada mirando a cámara mientras los demás están de pie</b> · de espaldas</td></tr>
+    <tr><td><b>Compañeros 2026</b><br><span class="esc">ficticios</span></td><td>Cinco alumnos distintos entre sí (altura, peinado, mochila), mismo uniforme.</td><td>Cada uno: sentado · a medio levantarse · de pie (para la secuencia 04)</td></tr>
+    <tr><td><b>El archivero</b><br><span class="esc">narrador · ficticio</span></td><td>Nunca se ve su cara. Guantes blancos de archivo, puños de chaleco gris, reloj de bolsillo con cadena.</td>
+      <td>Manos abriendo la carpeta · con lupa · con el sello en alto · estampando · de espaldas bajo la lámpara</td></tr>
+    <tr><td><b>Niños de 1763</b><br><span class="esc">ficticios</span></td><td>Seis niños y niñas de 6 a 13 años juntos en la misma aula: ropa de lino, chalecos, cofias, zuecos o pies descalzos.</td>
+      <td>Cada uno: sentado en la banca · a medio levantarse · de pie firme · recitando · uno de pie castigado en la esquina</td></tr>
+    <tr><td><b>Maestro de aldea</b><br><span class="esc">ficticio</span></td><td>Unos 50 años, casaca militar vieja y raída, bigote, varilla de madera. Severo, más cansado que cruel.</td>
+      <td>De pie marcial · golpe de varilla en la mesa (3 poses) · de espaldas frente a la clase</td></tr>
+    <tr><td><b>Figuras históricas</b><br><span class="esc">silueta y vestuario</span></td><td>Federico II (tricornio, bastón, galgo) · Napoleón (bicornio, a caballo) · Fichte (levita, atril) · Humboldt (levita, escritorio) · Horace Mann (sombrero de copa, maleta).</td>
+      <td>Solo de espaldas, perfil en sombra o contraluz. Detalle en la lista de piezas.</td></tr>
+    <tr><td><b>Época 1810–1890</b><br><span class="esc">ficticios</span></td><td>Niño del pueblo y niño de élite (1810), profesor alemán de levita en Santiago (1890), obreros del siglo XIX.</td><td>Ver piezas 25, 31 y 33.</td></tr>
+  </table>
+  <div class="pie"><span>GAMIAULA / YOUTUBE 03 · BRIEF DE ARTE</span><span>06</span></div>
+</div>
+
+<!-- 7 · PIEZAS 1 -->
+<div class="pag">
+  <div class="kick">Lista de piezas · 1 de 3</div>
+  <h2>Hoy, el expediente y Prusia en 1763</h2>
+  <hr class="l">
+  <table>
+    <tr><th style="width:4%">#</th><th style="width:11%">Capítulo</th><th style="width:19%">Pieza</th><th style="width:9%">Tipo</th><th style="width:57%">Descripción y capas separadas para animar</th></tr>
+    <tr><td class="n">01 <span class="star">★</span></td><td>00 · Hoy</td><td><b>Sala de clases chilena, 2026</b></td><td class="t">Fondo 4K</td><td>Bancas en filas mirando a una pizarra blanca, tubos fluorescentes, ventanas con rejas, mochilas en el suelo. Vista frontal desde el fondo de la sala, a la altura de los ojos. <b>Dos estados:</b> llena y vacía. <b>Espejo con 13.</b></td></tr>
+    <tr><td class="n">02 <span class="star">★</span></td><td>00 · Hoy</td><td><b>Timbre de pared</b></td><td class="t">PNG alfa</td><td>Timbre escolar metálico rojo, tipo campanilla eléctrica. <b>Capas:</b> cuerpo y badajo aparte (vibra). <b>Espejo con 16.</b></td></tr>
+    <tr><td class="n">03 <span class="star">★</span></td><td>00 · Hoy</td><td><b>Reloj de la sala</b></td><td class="t">PNG alfa</td><td>Reloj redondo de pared, institucional y blanco, visto de frente para un macro. <b>Capas:</b> esfera sin manecillas, minutero, horario y segundero aparte. <b>Espejo con 32.</b></td></tr>
+    <tr><td class="n">04 <span class="star">★</span></td><td>00 · Hoy</td><td><b>Todos se ponen de pie</b></td><td class="t">Secuencia</td><td>Fila de 5 alumnos (Martina al centro) vistos de frente: <b>3 poses</b> (sentados · a medio levantarse · de pie). Una <b>cuarta pose</b> para el final: todos de pie y Martina sentada mirando a cámara. <b>Espejo con 15.</b></td></tr>
+    <tr><td class="n">05</td><td>00 · Hoy</td><td><b>Martina mira el reloj</b></td><td class="t">PNG alfa</td><td>Plano medio, sentada, mentón en la mano, ojos hacia arriba (al reloj). Segunda pose: ojos a cámara.</td></tr>
+    <tr><td class="n">06 <span class="star">★</span></td><td>I · Expediente</td><td><b>Escritorio del archivo</b></td><td class="t">Fondo 4K</td><td>Vista cenital: mesa de madera oscura, lámpara verde de banquero, tintero, lupa, cajas de archivo. Al centro, una carpeta de cartón con cinta. <b>Capas:</b> tapa de la carpeta (cerrada y abierta), cono de luz de la lámpara.</td></tr>
+    <tr><td class="n">07</td><td>I · Expediente</td><td><b>Expediente abierto</b></td><td class="t">Fondo 4K</td><td>La carpeta abierta llenando el cuadro: dos páginas de papel envejecido <b>en blanco</b> (el texto va por código), un clip, una foto boca abajo. <b>Capas:</b> 3 hojas sueltas para dar vuelta.</td></tr>
+    <tr><td class="n">08</td><td>I · Expediente</td><td><b>Manos del archivero</b></td><td class="t">Secuencia</td><td>Manos con guantes blancos: abrir la carpeta · sostener la lupa · <b>sello en alto → estampando → levantándose</b> (3 poses).</td></tr>
+    <tr><td class="n">09 <span class="star">★</span></td><td>I · Expediente</td><td><b>Sellos de veredicto</b></td><td class="t">PNG alfa</td><td>Cuatro impresiones de tinta de goma, con bordes irregulares y tinta desigual: <b>VERDAD</b> (negra), <b>MITO</b> (roja), <b>A MEDIAS</b> (azul prusiano) y <b>¿MITO?</b> (roja). Más el sello de goma como objeto, con mango de madera. <b>Son el único texto que va en el arte.</b></td></tr>
+    <tr><td class="n">10</td><td>II · 1763</td><td><b>Campo después de la guerra</b></td><td class="t">Fondo 4K</td><td>Campos grises con niebla, un cañón abandonado, una aldea con techos quemados al fondo, cielo bajo. <b>Capas:</b> niebla aparte, cuervos aparte.</td></tr>
+    <tr><td class="n">11</td><td>II · 1763</td><td><b>El rey</b></td><td class="t">PNG alfa</td><td>Federico II <b>de espaldas</b> frente a un mapa: tricornio, casaca azul, bastón, un galgo a su lado. Segunda pose: solo sus manos firmando con pluma. Tercera: silueta a contraluz en una ventana.</td></tr>
+    <tr><td class="n">12</td><td>II · 1763</td><td><b>El reglamento</b></td><td class="t">PNG alfa</td><td>Documento largo de papel grueso con letra gótica <b>ilegible</b> (manchas de escritura, sin palabras reales), cinta y sello de lacre rojo. <b>Capas:</b> lacre aparte (se estampa), pluma aparte.</td></tr>
+  </table>
+  <div class="pie"><span>GAMIAULA / YOUTUBE 03 · BRIEF DE ARTE</span><span>07</span></div>
+</div>
+
+<!-- 8 · PIEZAS 2 -->
+<div class="pag">
+  <div class="kick">Lista de piezas · 2 de 3</div>
+  <h2>El aula de aldea, la derrota y las dos escuelas</h2>
+  <hr class="l">
+  <table>
+    <tr><th style="width:4%">#</th><th style="width:11%">Capítulo</th><th style="width:19%">Pieza</th><th style="width:9%">Tipo</th><th style="width:57%">Descripción y capas separadas para animar</th></tr>
+    <tr><td class="n">13 <span class="star">★</span></td><td>II · 1763</td><td><b>Aula de aldea</b></td><td class="t">Fondo 4K</td><td>Cuarto de madera y yeso: bancas largas en filas, una estufa de hierro, ventana pequeña, tablillas de pizarra colgadas. Luz de vela y de ventana. <b>Mismo encuadre exacto que 01.</b> Dos estados: llena y vacía.</td></tr>
+    <tr><td class="n">14</td><td>II · 1763</td><td><b>El maestro de la varilla</b></td><td class="t">Secuencia</td><td>Maestro de aldea en casaca militar raída. <b>3 poses</b> del golpe: varilla en alto · golpe en la mesa · varilla quieta. Más una pose de espaldas frente a la clase.</td></tr>
+    <tr><td class="n">15 <span class="star">★</span></td><td>II · 1763</td><td><b>Los niños se ponen de pie</b></td><td class="t">Secuencia</td><td>Cinco niños de 1763 en una banca, de frente: <b>3 poses</b> (sentados · a medio levantarse · de pie firmes). <b>Misma posición y escala que 04</b>: el niño del centro ocupa el lugar de Martina.</td></tr>
+    <tr><td class="n">16 <span class="star">★</span></td><td>II · 1763</td><td><b>Campana de bronce</b></td><td class="t">PNG alfa</td><td>Campana escolar con soporte de madera y cuerda. <b>Capas:</b> cuerpo, badajo y cuerda aparte (se balancea). Mismo tamaño en cuadro que el timbre 02.</td></tr>
+    <tr><td class="n">17</td><td>II · 1763</td><td><b>Tablilla y cartilla</b></td><td class="t">PNG alfa</td><td>Tablilla de pizarra con marco de madera y un pizarrín, y una cartilla de abecedario con letras góticas genéricas.</td></tr>
+    <tr><td class="n">18</td><td>III · 1806</td><td><b>La noche de la derrota</b></td><td class="t">Fondo 4K</td><td>Ciudad de maqueta de noche con techos en llamas, humo y soldados diminutos en las calles. <b>Capas:</b> humo, brasas y fuego aparte (parpadean).</td></tr>
+    <tr><td class="n">19</td><td>III · 1806</td><td><b>El jinete</b></td><td class="t">PNG alfa</td><td>Napoleón <b>en silueta a contraluz</b>, a caballo, con bicornio y capa. Nunca su rostro.</td></tr>
+    <tr><td class="n">20</td><td>III · 1807</td><td><b>Auditorio con velas</b></td><td class="t">Fondo 4K</td><td>Sala de Berlín con candelabros, un atril de madera vacío y bancas. <b>Capa:</b> público de espaldas aparte (hombres con levita y sombrero).</td></tr>
+    <tr><td class="n">21</td><td>III · 1807</td><td><b>El orador</b></td><td class="t">PNG alfa</td><td>Fichte <b>de perfil en sombra</b> junto al atril, levita oscura. <b>2 poses:</b> manos sobre el atril · brazo alzado.</td></tr>
+    <tr><td class="n">22 <span class="star">★</span></td><td>III · 1806</td><td><b>Soldados de juguete</b></td><td class="t">PNG alfa</td><td>Una fila de soldaditos de plastilina pintados como juguetes antiguos, de frente, uniformes azul prusiano. <b>Misma altura y separación que la fila de niños 15.</b> Tambor aparte.</td></tr>
+    <tr><td class="n">23 <span class="star">★</span></td><td>IV · Dos escuelas</td><td><b>Escuela del pueblo</b></td><td class="t">Fondo 4K</td><td>Escuela rural humilde, de madera y barro, con techo de paja y barro en la entrada. Vista frontal y simétrica. <b>Mismo encuadre que 24</b> (pantalla dividida).</td></tr>
+    <tr><td class="n">24 <span class="star">★</span></td><td>IV · Dos escuelas</td><td><b>Liceo de columnas</b></td><td class="t">Fondo 4K</td><td>Fachada de piedra con columnas, escalinata y puerta alta (un Gymnasium). Mismo encuadre, horizonte y escala que 23.</td></tr>
+  </table>
+  <div class="pie"><span>GAMIAULA / YOUTUBE 03 · BRIEF DE ARTE</span><span>08</span></div>
+</div>
+
+<!-- 9 · PIEZAS 3 -->
+<div class="pag">
+  <div class="kick">Lista de piezas · 3 de 3</div>
+  <h2>Del camino partido a las 8 horas</h2>
+  <hr class="l">
+  <table>
+    <tr><th style="width:4%">#</th><th style="width:11%">Capítulo</th><th style="width:19%">Pieza</th><th style="width:9%">Tipo</th><th style="width:57%">Descripción y capas separadas para animar</th></tr>
+    <tr><td class="n">25</td><td>IV · Dos escuelas</td><td><b>Dos niños</b></td><td class="t">PNG alfa</td><td>Niño del pueblo (zuecos, ropa remendada, tablilla) y niño de élite (levita corta, libros con correa). Misma edad y misma escala, cada uno en su PNG.</td></tr>
+    <tr><td class="n">26</td><td>IV · Dos escuelas</td><td><b>El camino que se parte</b></td><td class="t">Fondo 4K</td><td>Vista cenital de un camino de tierra que se divide en dos: uno sube a la ciudad y el otro va al campo. Dos carteles de madera <b>en blanco</b>. <b>Capa:</b> los dos niños de 25 vistos desde arriba.</td></tr>
+    <tr><td class="n">27</td><td>IV · Dos escuelas</td><td><b>El reformador</b></td><td class="t">PNG alfa</td><td>Humboldt <b>de perfil</b> a la luz de una vela, en un escritorio con libros apilados y pluma.</td></tr>
+    <tr><td class="n">28</td><td>V · Exportación</td><td><b>Mapa antiguo</b></td><td class="t">Fondo 4K</td><td>Mapa de pergamino del Atlántico con Europa, América del Norte y América del Sur, <b>sin nombres ni rutas</b> (se trazan en código). Rosa de los vientos en una esquina.</td></tr>
+    <tr><td class="n">29</td><td>V · Exportación</td><td><b>Barco a vapor</b></td><td class="t">Fondo + PNG</td><td>Mar de plastilina con olas (fondo) y un barco de ruedas de paletas (PNG). <b>Capas:</b> rueda aparte (gira), humo aparte, olas en primer plano aparte.</td></tr>
+    <tr><td class="n">30</td><td>V · Exportación</td><td><b>El viajero</b></td><td class="t">PNG alfa</td><td>Horace Mann <b>de espaldas o de perfil</b>: sombrero de copa, maleta de cuero, libreta en la que anota. 2 poses: caminando · anotando.</td></tr>
+    <tr><td class="n">31 <span class="star">★</span></td><td>V · Exportación</td><td><b>Aula de Santiago, 1890</b></td><td class="t">Fondo + PNG</td><td>Sala chilena de fines del siglo XIX: pupitres dobles en filas, un mapa de Chile en la pared, un <b>marco de retrato vacío</b>, ventanas altas. <b>Mismo encuadre que 01 y 13.</b> PNG aparte: profesor alemán de levita (ficticio) de espaldas, frente a la pizarra.</td></tr>
+    <tr><td class="n">32 <span class="star">★</span></td><td>VI · 8 horas</td><td><b>Fábrica con reloj</b></td><td class="t">Fondo 4K</td><td>Fábrica de ladrillo del siglo XIX con chimeneas y una torre con un gran reloj. <b>Capas:</b> humo aparte; esfera, minutero y horario aparte. <b>Espejo con 03.</b></td></tr>
+    <tr><td class="n">33</td><td>VI · 8 horas</td><td><b>Obreros marchando</b></td><td class="t">Secuencia</td><td>Grupo de obreros con gorras y overoles sosteniendo un cartel de tela <b>en blanco</b> (el «8 HORAS» va en código). <b>2 poses</b> de marcha para animar el paso.</td></tr>
+    <tr><td class="n">34 <span class="star">★</span></td><td>VII · Veredicto</td><td><b>La mesa del veredicto</b></td><td class="t">Fondo 4K</td><td>El escritorio de la pieza 06, mismo encuadre, al final de la noche: la carpeta cerrada con un lacre rojo, la lámpara a punto de apagarse y los sellos ordenados en fila. <b>Capa:</b> luz de la lámpara aparte (se apaga).</td></tr>
+  </table>
+  <div class="pie"><span>GAMIAULA / YOUTUBE 03 · BRIEF DE ARTE</span><span>09</span></div>
+</div>
+
+<!-- 10 · ANIMACIONES Y ENTREGA -->
+<div class="pag">
+  <div class="kick">Animaciones y entrega</div>
+  <h2>Cómo entregar las secuencias y los archivos</h2>
+  <hr class="l">
+  <div class="g2">
+    <div>
+      <h3 style="margin-top:0">Secuencias de animación (stop-motion)</h3>
+      <p class="mini" style="margin-top:0">Las piezas marcadas como <b>Secuencia</b> (04, 08, 14, 15, 33) se animan cambiando de pose cuadro a cuadro, como en stop-motion real.</p>
+      <ul class="mini">
+        <li>Cada pose es un <b>PNG con alfa del mismo tamaño de lienzo</b>, con el personaje en la misma posición: solo cambia lo que se mueve.</li>
+        <li>Nombres con letra: <span style="font-family:DMMono">15_ninos_pie_a.png</span>, <span style="font-family:DMMono">15_ninos_pie_b.png</span>, <span style="font-family:DMMono">15_ninos_pie_c.png</span>.</li>
+        <li>Una leve variación de forma entre poses (dedos, pliegues) se agradece: es el «temblor» de la plastilina.</li>
+        <li>El resto del movimiento (balanceo de la campana, manecillas, humo, cámara y paralaje) lo hacemos en código con las capas separadas.</li>
+      </ul>
+      <div class="alerta roja" style="margin-top:8px"><p style="margin:0"><b>Lo más importante (aprendido de los videos 1 y 2):</b> además del PDF, enviar los
+      <b>archivos sueltos en un .zip</b>. Las imágenes del PDF llegan comprimidas y en baja resolución, y los recortes pierden la transparencia.</p></div>
+      <h3>Formatos</h3>
+      <ul class="mini">
+        <li><b>Fondos:</b> PNG a 3840 × 2160 px (16:9), sin texto pegado.</li>
+        <li><b>Recortes:</b> PNG con transparencia real (canal alfa), sin damero, sin halo y sin fondo gris.</li>
+        <li><b>Capas:</b> cada parte móvil en su propio PNG, con el mismo lienzo que su pieza.</li>
+        <li><b>Nombres:</b> número y nombre de la lista (<span style="font-family:DMMono">03_reloj_minutero.png</span>, <span style="font-family:DMMono">ref_martina_sentada_camara.png</span>).</li>
+      </ul>
+      <h3>Lo hacemos en código, no hace falta dibujarlo</h3>
+      <ul class="mini"><li>Título, textos del expediente, fechas, rutas del mapa, palabras en los carteles, créditos, textura de papel, grano, fundidos y transiciones entre épocas.</li></ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Lista de control antes de enviar</h3>
+      <ul class="check mini">
+        <li>34 piezas numeradas, con todas las capas y poses que pide cada una.</li>
+        <li>Piezas ★ (ganchos) con el mejor acabado.</li>
+        <li>Planos espejo calzados: 01/13/31, 04/15/22, 02/16, 03/32, 23/24.</li>
+        <li>Hojas de referencia: Martina, compañeros 2026, archivero (manos), niños de 1763, maestro de aldea.</li>
+        <li>Figuras históricas solo en silueta, de espaldas o de perfil en sombra; sin copiar pinturas.</li>
+        <li>Ningún personaje, fondo ni pose repetidos de los videos 1 y 2.</li>
+        <li>Uniforme chileno genérico, sin insignias de colegios reales.</li>
+        <li>Sin texto legible en el arte, salvo los cuatro sellos.</li>
+        <li>Sin banderas, escudos ni logos reales.</li>
+        <li>Secuencias con el mismo lienzo y las poses alineadas.</li>
+        <li>Fondos en 4K, recortes con alfa real y nombres según la lista.</li>
+        <li>PDF catálogo + .zip con los archivos sueltos.</li>
+      </ul>
+      <div class="alerta" style="margin-top:10px"><p style="margin:0">Con el arte recibido verificamos los datos, escribimos el guion definitivo y armamos
+      el PDF de locución, la dirección de edición y el video horizontal.</p></div>
+    </div>
+  </div>
+  <div class="pie"><span>GAMIAULA / YOUTUBE 03 · BRIEF DE ARTE</span><span>10</span></div>
+</div>
+
+</body>
+</html>
