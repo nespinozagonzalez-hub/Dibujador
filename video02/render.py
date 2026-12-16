@@ -7,7 +7,7 @@ Uso:
   python render.py fichas             # fotogramas de referencia para el PDF de edición
 
 Sin locución grabada (carpeta voz/ vacía) se genera una PREVIA: subtítulos quemados,
-marca "previa" y tiempos estimados. Con voz/<ID>.wav el render es el final.
+y tiempos estimados. Con voz/<ID>.wav el render es el final.
 
 Lenguaje visual propio de este video (distinto del Video 1):
   · 1984 = sala de proyección, luz azul fría del proyector.
@@ -735,8 +735,6 @@ def cuadro_final(p, i, previa):
         sub = sub_activo(p, i / FPS)
         if sub:
             subtitulo(fr, sub, "sub", color=COLOR_VOZ.get(b.get("voz")))
-        img, pad, asc = texto_img("PREVIA  ·  SIN LOCUCIÓN", "marca_previa", sombra=False)
-        fr.paste(img, ancla_xy(img, pad, asc, W - 40, 50, "rs"), img)
     return fr
 
 
@@ -796,6 +794,24 @@ def descripcion(plan_b, destino):
     destino.write_text(DESCRIPCION.format(capitulos="\n".join(lineas)), encoding="utf-8")
 
 
+def liviana(origen, mb=95):
+    """Copia para compartir de hasta ~100 MB: 1080p, doble pasada y limpieza suave del grano."""
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                str(origen)], capture_output=True, text=True).stdout)
+    audio_k = 128
+    video_k = int(mb * 8 * 1024 * 1024 / dur / 1000) - audio_k - 40
+    destino = origen.with_name(origen.stem.replace("_PREVIA", "") + "_liviano.mp4")
+    log = TMP / "pasada"
+    comun = ["-vf", "hqdn3d=1.5:1.5:6:6", "-c:v", "libx264", "-preset", "slow", "-tune", "film",
+             "-b:v", f"{video_k}k", "-passlogfile", str(log)]
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(origen), *comun, "-pass", "1",
+                    "-an", "-f", "null", "/dev/null"], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(origen), *comun, "-pass", "2",
+                    "-maxrate", f"{video_k * 2}k", "-bufsize", f"{video_k * 4}k", "-pix_fmt", "yuv420p",
+                    "-c:a", "aac", "-b:a", f"{audio_k}k", "-movflags", "+faststart", str(destino)], check=True)
+    return destino
+
+
 def render_youtube(procesos=4, solo=None):
     plan_b = tiempos.plan()
     previa = not any(p["voz_real"] for p in plan_b)
@@ -815,6 +831,7 @@ def render_youtube(procesos=4, solo=None):
     concatenar(segs, wav, destino, hay_voz)
     srt(plan_b, SALIDA / f"{PREFIJO}_subtitulos.srt")
     descripcion(plan_b, SALIDA / f"{PREFIJO}_descripcion_youtube.txt")
+    liviana(destino)
     return destino
 
 

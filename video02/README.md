@@ -23,7 +23,7 @@ la descripción de YouTube con capítulos y los dos PDF de trabajo. Solo video p
 ```bash
 pip install numpy pillow scipy           # ffmpeg y Chromium/Playwright ya instalados
 python tools/preparar_arte.py           # solo la primera vez (desde assets/raw)
-python render.py youtube                # video horizontal en salida/
+python render.py youtube                # video horizontal en salida/ + copia _liviano.mp4 (≤100 MB)
 python render.py cuadro E05 0.5         # un fotograma de control
 python render.py fichas && python tools/documentos.py   # regenera los PDF
 ```
@@ -33,7 +33,7 @@ python render.py fichas && python tools/documentos.py   # regenera los PDF
 1. Dejar `voz/A02.wav`, `voz/A03.wav`… (un archivo por bloque, como indica el guion de locución).
 2. `python render.py youtube`.
 
-Los tiempos se ajustan solos a la voz real. Desaparecen la marca "previa" y los subtítulos quemados
+Los tiempos se ajustan solos a la voz real. Desaparecen los subtítulos quemados
 (van en `salida/GamiAula_YT02_subtitulos.srt`) y el audio queda a −14 LUFS.
 Efectos reales: dejar `sfx/<nombre>.wav` (por ejemplo `sfx/proyector.wav`) y reemplazan al sintetizado.
 
