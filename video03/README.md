@@ -1,19 +1,31 @@
 # GamiAula · YouTube 03 — "El oscuro origen de por qué estudias 8 horas al día"
 
-Estado: brief de arte (34 piezas, dispositivo de expediente con sellos de veredicto, planos espejo entre épocas)
-enviado a diseño: `docs/GamiAula_YT03_Brief_Arte.pdf` (fuente en el .html).
-Cuando llegue el "Arte para Edición" se arma igual que `video02/`: guion por bloques, PDF de locución,
-dirección de edición y video horizontal (sin shorts).
+**Estado:** video armado con el arte de diseño. Previa sin locución (subtítulos quemados, sin marca de agua) lista,
+junto con el guion de locución, la dirección de edición, el SRT y la descripción.
+
+## Archivos
+- `guion.py`: fuente única. Contiene los 45 bloques (voz y capas), la pronunciación, la verificación y la descripción.
+- `render.py`: compositor. Uso: `python3 render.py youtube`, `fichas` o `cuadro ID frac`.
+- `audio.py`: síntesis de efectos y música. `tiempos.py` calcula los tiempos.
+- `tools/preparar_arte.py`: convierte los PDF de diseño (`assets/raw/`) en los PNG de `assets/arte/`.
+- `tools/documentos.py`: genera `docs/GamiAula_YT03_Guion_Locucion.pdf` y `docs/GamiAula_YT03_Direccion_Edicion.pdf`.
+- `salida/` (no se versiona): MP4 maestro, `_liviano.mp4` (≤100 MB), SRT y descripción.
+
+## Locución
+Grabar cada bloque con voz como `voz/A02.wav`, `voz/A03.wav`… (WAV 48 kHz, mono) y volver a correr
+`python3 render.py youtube`. Los tiempos se ajustan solos, se quitan los subtítulos quemados y el audio queda en −14 LUFS.
 
 ## Estructura
 00 Hoy, 7:59 (Chile 2026) · I El expediente · II Prusia 1763 · III La derrota 1806 · IV Dos escuelas ·
 V La exportación (Horace Mann, Chile) · VI Las 8 horas (giro) · VII Veredicto (cierre en espejo).
+Cada documento termina con un sello: VERDAD / A MEDIAS / VERDAD / VERDAD / MITO.
 
-## Por verificar antes de guionizar
-- Reglamento escolar de 1763 (Generallandschulreglement): edades y obligaciones exactas.
-- Citas de Fichte (Discursos a la nación alemana, 1807–08) en su contexto.
-- Si los maestros de aldea eran soldados veteranos.
-- Reformas de Humboldt (1809–10) y la separación Volksschule / Gymnasium.
-- Viaje de Horace Mann (1843) y su Séptimo Informe; ley de asistencia de Massachusetts (1852).
-- Chile: profesores alemanes e Instituto Pedagógico (1889).
-- Origen real de la jornada escolar y del lema de las 8 horas (Robert Owen, movimiento obrero).
+## Arte que faltó en la entrega de diseño (resuelto con código)
+Soldaditos de juguete, Napoleón y Jena, Fichte y el auditorio, el mapa de rutas, Santiago 1890 y las escuelas.
+Varias fotos llegaron solo como miniaturas: el rey, el reglamento, el jinete, Humboldt, el barco, el liceo y otras.
+Si llegan en alta resolución, se dejan con el mismo nombre en `assets/arte/` y se vuelve a renderizar.
+
+## Por verificar antes de publicar
+- La traducción de la cita del reglamento de 1763 («temor de Dios», «otras cosas útiles»).
+- Las cifras de la OCDE (Education at a Glance 2023: Chile 8.297 h, OCDE 7.634 h obligatorias en primaria y secundaria baja).
+- La fuente primaria del lema de Robert Owen (1817).
