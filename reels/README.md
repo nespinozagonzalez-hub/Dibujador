@@ -189,6 +189,39 @@ rompecabezas (Jigsaw), estaciones de aprendizaje, pregunta bisagra, DUA y andami
 técnicas cooperativas simples (Pujolàs), neuromitos, estudiar mejor (recuperar y espaciar), tiempo de espera
 (Rowe) y gamificar no es poner puntos.
 
+## Shorts de simulación «¿quién gana?» (quinta tanda)
+
+Once shorts verticales de 29 a 36 s para hacer embudo hacia los videos largos. No hay animación a mano: un motor de
+física 2D (`sim.py`) mueve bolitas, anillos, rampas y paletas, y lo que pasa en pantalla es lo que dio la simulación.
+La semilla (`seed`) solo elige **cuál** corrida se publica: se prueban varias con `--seeds` y se queda la que
+termina a tiempo y con un final apretado. Todos abren con la pregunta en pantalla, cuentan en vivo (quedan, puntos,
+vida, tiempo), cierran con la tarjeta del ganador y vuelven al primer cuadro para que el short se repita solo.
+
+| Short | Qué pasa | Serie | Semilla | Duración |
+|---|---|---|---|---|
+| `s01` piedra, papel o tijera | 15 de cada uno en una arena que se achica; al tocarse, el que pierde desaparece | Batalla #N | 15 | 36 s |
+| `s02` carrera de banderas | 20 países de Latinoamérica bajan por 6 rampas con paletas que giran; el último en llegar queda eliminado y no corre el episodio siguiente | Episodio N · quedan M | por episodio (`SEEDS`) | 32 s |
+| `s03` anillos | 4 animales en 8 anillos que giran; salir por el hueco rompe el anillo y suma un punto | Reto #N | 0 | 30,5 s |
+| `s04` guerra de colores | 4 frutas pintan un tablero de 24×24 (como Pong Wars); las estrellas dan una bolita extra | Guerra #N | 9 | 33 s |
+| `s05` sumo de animales | 8 animales se empujan en una plataforma que se achica | Torneo #N | 6 | 32 s |
+| `s06` ¿cuántos rebotes? | la pelota crece en cada rebote; cada rebote es una nota del «Himno de la alegría» | Reto #N | 6 | 32 s |
+| `s07` bostezo contagioso | 30 estudiantes; el bostezo se contagia al chocar | Reto #N | 3 | 30 s |
+| `s08` batalla de útiles | 6 útiles con 100 de vida; cada choque quita vida, a veces crítico; los últimos se persiguen | Batalla #N | 10 | 29 s |
+| `s09` el último país dentro | 20 banderas en un anillo que gira y cuyo hueco se abre | Ronda N | 4 | 34 s |
+| `s10` fútbol de bolitas | Chile vs Argentina, 4 por lado, 30 s de partido | Partido #N | 6 | 34,5 s |
+
+```bash
+python3 s01_piedra_papel_tijera.py                # -> videos/s01_piedra_papel_tijera.mp4 (+ _portada.jpg)
+python3 s01_piedra_papel_tijera.py --seeds 0-30   # quién gana y cuándo, para cada semilla (sin video)
+python3 s01_piedra_papel_tijera.py --seed 22      # el video con otra semilla
+python3 s05_sumo.py --stills 3,15,29              # fotogramas para revisar
+python3 s02_carrera_banderas.py --ep 3            # el episodio 3 corre sin los eliminados del 1 y el 2
+```
+
+Para el episodio siguiente de una serie: cambiar el número en `series` (y en el texto de la tarjeta) y elegir otra
+semilla con `--seeds`. En la carrera de banderas basta con agregar la semilla del episodio en `SEEDS`: los
+eliminados anteriores se calculan solos repitiendo los episodios previos.
+
 ## Más ideas para la próxima tanda
 
 - ¿Qué fracción no vale ½? (2/4, 3/6, 5/10 … y una 3/5) · pizarra

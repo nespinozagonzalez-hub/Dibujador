@@ -1197,7 +1197,7 @@ def calm_bed(n, bpm=84, seed=4):
 def lufs(x):
     """integrated loudness (EBU R128, as ffmpeg measures it) of a mono float signal at SR"""
     import re
-    tmp = os.path.join(OUT, '_lufs.wav')
+    tmp = os.path.join(OUT, f'_lufs_{os.getpid()}.wav')     # one per process: renders can run side by side
     os.makedirs(OUT, exist_ok=True)
     Q.write_wav(tmp, np.clip(x, -1, 1))
     res = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', tmp, '-af', 'ebur128', '-f', 'null', '-'],
