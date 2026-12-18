@@ -44,6 +44,14 @@ def render(spec, base=".", still=None, still_out=None):
     shots = [neon.Shot(s, base) for s in spec["shots"]]
     starts = np.cumsum([0] + [s.dur for s in shots])
     total = float(starts[-1])
+    # optional time warp to fit a recorded voice: [(source_t, output_t), ...] knots, captions in output time
+    warp = spec.get("timewarp")
+    if warp:
+        w_src, w_out = np.array(warp, np.float64).T
+        src = lambda t: float(np.interp(t, w_out, w_src))  # noqa: E731
+        total = float(w_out[-1])
+    else:
+        src = lambda t: t  # noqa: E731
     caps = spec.get("captions", [])
     capers = {}
     cap_y = spec.get("caption_y", 1590)
@@ -61,9 +69,10 @@ def render(spec, base=".", still=None, still_out=None):
         return capers[size]
 
     def frame(t, dt):
-        i = int(np.searchsorted(starts, t, side="right") - 1)
+        ts = min(src(t), float(starts[-1]) - 1e-3)
+        i = int(np.searchsorted(starts, ts, side="right") - 1)
         i = min(i, len(shots) - 1)
-        Eb, Er, fl = shots[i].energy(t - starts[i])
+        Eb, Er, fl = shots[i].energy(ts - starts[i])
         if look == "tinta":
             rgb = tinta.composite(Eb, Er, fl, paper, rng)
         else:

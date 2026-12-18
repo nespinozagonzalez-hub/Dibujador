@@ -443,12 +443,26 @@ def drone(d, chord, seed=11, bright=1.0):
 # ------------------------------------------------------------------ the timeline
 
 class Mix:
-    def __init__(self, dur):
+    def __init__(self, dur, warp=None):
+        """warp: [(source_t, output_t), ...] — cues are given in the reel's own time and land in output time"""
         self.dur = dur
         self.buf = np.zeros((n_(dur + 4), 2), np.float32)
         self.stems = {} if os.environ.get("SFX_STEMS") else None
+        if warp:
+            a, b = np.array(warp, np.float64).T
+            self.g = lambda t: float(np.interp(t, a, b, right=b[-1] + (t - a[-1])))  # noqa: E731
+            self.f = lambda t: np.interp(t, b, a)  # noqa: E731  output -> source
+        else:
+            self.g = lambda t: float(t)  # noqa: E731
+            self.f = lambda t: t  # noqa: E731
 
-    def add(self, x, at, db=0.0, fade_out=None, stem="fx"):
+    def d(self, t, dur):
+        """length in output time of a stretch that lasts `dur` from source time `t`"""
+        return max(0.05, self.g(t + dur) - self.g(t))
+
+    def add(self, x, at, db=0.0, fade_out=None, stem="fx", raw=False):
+        if not raw:
+            at = self.g(at)
         x = stereo(x) * (10 ** (db / 20))
         if fade_out:  # cut a long sound short with a fade
             n = min(len(x), n_(fade_out))
@@ -518,8 +532,7 @@ def draw_rate(spec, fps=200):
         r = np.convolve(r, np.ones(6) / 6, mode="same")
         ref = np.percentile(r[r > 0], 75) if (r > 0).any() else 1
         a = 1 - np.exp(-r / (ref + 1e-9))
-        x = np.interp(np.arange(n_(total)) / SR, np.arange(nb) / fps, a)
-        out[c] = x.astype(np.float32)
+        out[c] = (np.arange(nb) / fps, a)
     return out
 
 
@@ -530,8 +543,10 @@ def shot_starts(spec):
 def auto_cues(mix, spec, pen_db=-14, swipe_db=-15, hit_db=-6):
     st = shot_starts(spec)
     rates = draw_rate(spec)
-    mix.add(pen(rates["black"], "black", 1), 0, pen_db, stem="pen")
-    mix.add(pen(rates["red"], "red", 2), 0, pen_db + 1.5, stem="pen")
+    tout = mix.f(np.arange(n_(mix.dur)) / SR)
+    for c, seed, g in (("black", 1, 0), ("red", 2, 1.5)):
+        x = np.interp(tout, *rates[c]).astype(np.float32)
+        mix.add(pen(x, c, seed), 0, pen_db + g, stem="pen", raw=True)
     for t in st[1:-1]:
         mix.add(swipe(), t - 0.16, swipe_db, stem="swipe")
     for i, s in enumerate(spec["shots"]):

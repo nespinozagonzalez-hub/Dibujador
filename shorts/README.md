@@ -48,6 +48,21 @@ python3 shorts/reels/sonido.py           # después los efectos → out/*_efecto
 
 La pista sale normalizada a −20 LUFS, para que la voz (a −14 LUFS aprox.) quede por encima.
 
+## Montaje final con la voz (`reels/montaje.py`)
+
+Pon la locución en `reels/voz/<doomsday|armagedon|blackout>.wav` y corre:
+
+```bash
+python3 shorts/reels/montaje.py            # → reels/out/final/*_FINAL.mp4 (+ sin subtítulos) y *_mezcla.wav
+```
+
+- **Pausas:** acorta las de más de 0,7 s.
+- **Ritmo:** el video se ajusta a la voz (`timewarp`). Cada frase del guion empieza donde la voz la dice (`LINES`) y algunos dibujos caen en la palabra exacta (`KNOTS`), por ejemplo los misiles en «uno, dos, cinco».
+- **Subtítulos:** se rehacen con los tiempos reales.
+- **Voz:** EQ (−graves turbios, +presencia en 3 kHz) y compresión, a −16 LUFS.
+- **Efectos:** siguen los mismos tiempos. Se recortan en la banda de la voz y bajan solos cuando hablas (sidechain).
+- **Mezcla final:** −14 LUFS, pico −1 dB.
+
 ## Cómo funciona (`neon.py`)
 
 1. **Imagen base** → foto libre de derechos, imagen generada por IA o un dibujo hecho con `lib/`.
