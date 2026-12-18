@@ -56,7 +56,7 @@ Pon la locución en `reels/voz/<doomsday|armagedon|blackout>.wav` y corre:
 python3 shorts/reels/montaje.py            # → reels/out/final/*_FINAL.mp4 (+ sin subtítulos) y *_mezcla.wav
 ```
 
-- **Pausas:** acorta las de más de 0,7 s.
+- **Pausas y ritmo:** deja las pausas en 0,3 s como máximo y acelera la voz sin cambiar el tono (rubberband) para que cada short dure 39 s (`TARGET`).
 - **Ritmo:** el video se ajusta a la voz (`timewarp`). Cada frase del guion empieza donde la voz la dice (`LINES`) y algunos dibujos caen en la palabra exacta (`KNOTS`), por ejemplo los misiles en «uno, dos, cinco».
 - **Subtítulos:** se rehacen con los tiempos reales.
 - **Voz:** EQ (−graves turbios, +presencia en 3 kHz) y compresión, a −16 LUFS.

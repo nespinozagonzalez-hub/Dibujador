@@ -5,7 +5,7 @@
     python3 shorts/reels/montaje.py --audio-only     # only the mix (fast), no video render
 
 For each reel:
-1. the voice (voz/<name>.wav) gets its longest pauses tightened to PAUSE_CAP seconds;
+1. the voice (voz/<name>.wav) gets its pauses tightened to PAUSE_CAP s and is sped up (pitch kept) to TARGET s;
 2. every script line is placed where the voice says it (LINES: start, end in the original WAV), and
    KNOTS pin a few drawings to the exact word (the missiles on «uno, dos, cinco», the impact on «golpeó»…);
 3. the video is re-timed to those marks (render.py timewarp), the captions too;
@@ -34,9 +34,10 @@ import sonido  # noqa: E402
 OUT = os.path.join(HERE, "out", "final")
 VOZ = os.path.join(HERE, "voz")
 SR = sfx.SR
-PAUSE_CAP = 0.7   # longest pause kept, in seconds
+PAUSE_CAP = 0.3   # longest pause kept, in seconds
+TARGET = 39.0     # final length of each short, in seconds: the voice is sped up (pitch kept) to fit
 LEAD = 0.3        # the opening hit sounds before the first word
-HOLD = 2.6        # the A/B card stays on after the last word
+HOLD = 2.0        # the A/B card stays on after the last word
 
 # where each script line is spoken in the original WAV (start, end), in script order
 LINES = {
@@ -105,6 +106,16 @@ def tighten(x, sil, cap=PAUSE_CAP, fade=0.015):
     return np.concatenate(parts), m
 
 
+def speed_up(x, tempo):
+    """faster speech, same pitch (rubberband, tuned for voice)"""
+    if tempo <= 1.001:
+        return x
+    out = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
+                          "-af", f"rubberband=tempo={tempo:.4f}:window=short:transients=mixed:pitchq=quality",
+                          "-f", "f32le", "-"], input=x.tobytes(), capture_output=True, check=True).stdout
+    return np.frombuffer(out, np.float32).copy()
+
+
 def write_wav(path, x):
     x = np.atleast_2d(x.T).T if x.ndim == 1 else x
     with wave.open(path, "wb") as w:
@@ -156,9 +167,13 @@ def build(name, audio_only=False):
     src = os.path.join(VOZ, name + ".wav")
     x = read_voice(src)
     xt, m = tighten(x, silences(src))
+    tempo = max(1.0, (len(xt) / SR) / (TARGET - LEAD - HOLD))
+    xt = speed_up(xt, tempo)
     voice = np.concatenate([np.zeros(int(LEAD * SR), np.float32), xt])
-    T = lambda t: LEAD + m(t)  # noqa: E731  original WAV time -> output time
-    total = round(len(voice) / SR + HOLD, 2)
+    T = lambda t: LEAD + m(t) / tempo  # noqa: E731  original WAV time -> output time
+    total = TARGET
+    voice = voice[:int((total - 0.5) * SR)]
+    print(f"{name}: voz x{tempo:.2f}")
 
     # picture knots: line starts, minus the dropped ones, plus the word pins
     knots = {0.0: 0.0, old_total: total}
