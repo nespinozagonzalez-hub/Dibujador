@@ -27,6 +27,8 @@ Se usan como palabras, nunca con logos, nombres ni imágenes de las películas.
 
 ## Versiones épicas
 
+Títulos, descripciones, etiquetas y comentarios fijados listos para copiar: [`PUBLICAR_TINTA.md`](PUBLICAR_TINTA.md).
+
 Ritmo: frases cortas y golpes de 1 a 3 palabras. Los datos son reales; lo exagerado es el tono, no los hechos. Las palabras entre *asteriscos* van en rojo.
 
 ### 2 · DOOMSDAY 1983 — ya renderizado (`02_doomsday_tinta.mp4`)
@@ -39,22 +41,22 @@ Ritmo: frases cortas y golpes de 1 a 3 palabras. Los datos son reales; lo exager
 
 *Datos:* la pantalla mostraba «СТАРТ» (lanzamiento). Petrov contó que a los 23 minutos supo que no había ataque. El caso fue secreto hasta 1998.
 
-### 1 · ARMAGEDÓN
+### 1 · ARMAGEDÓN — renderizado (`01_armagedon_tinta.mp4`)
 
-**Título:** ¿Y si el ARMAGEDÓN de los dinosaurios hubiera llegado unos segundos tarde? 🦖
+**Título:** ARMAGEDÓN: ¿y si el asteroide de los dinosaurios hubiera llegado unos segundos tarde? 🦖
 **Descripción:** Más grande que el Everest, más rápido que una bala y en el peor lugar posible. #shorts #ysi #dinosaurios #ciencia #armagedon
 
 Una roca más grande que el *Everest*. / Veinte veces más rápida que una bala. / Golpeó con la fuerza de *mil millones* de bombas atómicas. / Y cayó en el peor lugar del planeta: / un mar poco profundo, lleno de *azufre*. / El cielo se volvió negro durante años. / El *ARMAGEDÓN* real: / tres de cada cuatro especies, *borradas*. / Pero la Tierra se mueve a 30 kilómetros… por segundo. / Unos segundos antes o después… / y caía en *océano profundo*. / Algunos científicos creen que los dinosaurios habrían sobrevivido. / Y nosotros… quizás *nunca* habríamos existido. / Tú decides:
-**A:** Los dinosaurios seguirían reinando · **B:** Los mamíferos igual habrían ganado
+**A:** Reinarían los dinosaurios · **B:** Ganarían los mamíferos
 
 *Datos:* roca de ~10 km (el Everest mide 8,8 km), ~20 km/s (una bala va a ~1 km/s), energía de más de mil millones de bombas de Hiroshima, ~75 % de las especies extintas.
 
-### 3 · BLACKOUT
+### 3 · BLACKOUT — renderizado (`03_blackout_tinta.mp4`)
 
 **Título:** BLACKOUT TOTAL: ¿y si el Sol repite lo de 1859? ☀️
 **Descripción:** El Sol ya nos disparó una vez. En 2012 casi lo hace de nuevo. #shorts #ysi #blackout #tormentasolar #ciencia
 
 El Sol ya nos disparó *una vez*. / 1859: una bola de fuego de *miles de millones* de toneladas. / Llegó a la Tierra en solo *17 horas*. / El cielo ardió en rojo… hasta en el Caribe. / Los telégrafos echaban chispas. El papel se prendía *fuego*. / Pero en 1859 casi nada era eléctrico. / ¿Y si pasara *hoy*? / Satélites. GPS. Internet. Hospitales. / Zonas enteras, a oscuras durante *meses*. / El *BLACKOUT* más grande de la historia. / En 2012, otra tormenta así pasó de largo. / Nos salvamos por *una semana*. / Tú decides: un mes sin luz ni internet. ¿Qué haces primero?
-**A:** Buscar agua y comida · **B:** Ir a buscar a tu familia
+**A:** Buscar agua y comida · **B:** Ir por tu familia
 
 *Datos:* una eyección de masa coronal pesa del orden de miles de millones de toneladas. La de 1859 tardó ~17,6 h en llegar. Hubo auroras rojas hasta en Cuba y telégrafos con chispas y papel quemado. Lloyd's (2013) estima apagones de semanas a meses. En julio de 2012 una eyección comparable cruzó la órbita terrestre; según la NASA, si hubiera salido una semana antes nos habría alcanzado.

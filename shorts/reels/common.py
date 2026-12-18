@@ -159,7 +159,12 @@ def seal(red, black, t0=0.1, y=130, small=True):
     red_underline(red, BW / 2 - 230, BW / 2 + 230, y + 70)
 
 
-def decision_card(red, black, a_text, b_text, t0=0.6):
+def red_x(ink, cx, cy, s=60, w=5.5, a=1.0):
+    ink.stroke([(cx - s, cy - s), (cx, cy + 4), (cx + s, cy + s)], w=w, a=a, double=0)
+    ink.stroke([(cx + s, cy - s), (cx - 4, cy), (cx - s, cy + s)], w=w, a=a, double=0)
+
+
+def decision_card(red, black, a_text, b_text, t0=0.6, size=58):
     """the closing card of every reel: you decide, A or B (comments), and the timeline that forks"""
     black.group(t0, t0 + 0.6)
     black.text("TÚ DECIDES", (BW / 2, 330), 96, FONT, outline=False, weight=800)
@@ -167,7 +172,7 @@ def decision_card(red, black, a_text, b_text, t0=0.6):
         y = 560 + k * 230
         black.group(t0 + 0.6 + 0.5 * k, t0 + 1.2 + 0.5 * k)
         black.poly([(110, y - 85), (970, y - 80), (975, y + 85), (105, y + 80)], closed=True, w=3.0)
-        black.text(txt, (BW / 2 + 60, y), 58, FONT, outline=False, weight=600)
+        black.text(txt, (BW / 2 + 60, y), size, FONT, outline=False, weight=600)
         red.group(t0 + 0.9 + 0.5 * k, t0 + 1.4 + 0.5 * k)
         red.text(letter, (205, y + 4), 92, FONT, outline=False, weight=800)
         red_circle(red, 205, y + 6, 58, 58, seed=k + 3, w=3.6)
