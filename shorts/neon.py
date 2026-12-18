@@ -181,10 +181,16 @@ class Captioner:
                 lines.append(cur); cur = w
             else:
                 cur = trial
-        return lines + [cur]
+        lines = lines + [cur]
+        if len(lines) == 2:  # balance two-line captions instead of leaving one word alone
+            words = text.split()
+            best = min(range(1, len(words)), key=lambda i: max(d.textlength(" ".join(words[:i]), font=self.font),
+                                                                d.textlength(" ".join(words[i:]), font=self.font)))
+            lines = [" ".join(words[:best]), " ".join(words[best:])]
+        return lines
 
     def layer(self, text):
-        """premultiplied RGB float layer + alpha for one caption, full frame size"""
+        """RGB float layer + alpha for one caption, full frame width"""
         if text in self.cache:
             return self.cache[text]
         lines = self._wrap(text)
@@ -217,7 +223,12 @@ def ease(x):
 
 
 class Shot:
-    """one still image, prepared once and then rendered frame by frame"""
+    """one shot: line art (from a still, or drawn with ink.Ink) rendered frame by frame.
+
+    spec keys: duration; image | art=(L, T); box=[x, y, w, h]; focus, focus_radius, dim, rack;
+    draw_start, draw (image shots); zoom=(z0, z1), drift=(dx, dy); fade_in, fade_out;
+    gain=[(t, g), ...] brightness keys; flash=[{t, amount, decay, shake}]; anim=f(t, E) for moving parts
+    """
 
     def __init__(self, spec, base_dir="."):
         import os
@@ -225,22 +236,29 @@ class Shot:
         self.dur = float(spec["duration"])
         box = spec.get("box", [0, 210, W, 1350])  # x, y, w, h of the picture inside the 9:16 frame
         self.box = box
-        src = np.asarray(Image.open(os.path.join(base_dir, spec["image"])).convert("RGB"))
-        crop = fit(src, (box[2], box[3]), spec.get("crop_focus", (0.5, 0.5)))
-        la = spec.get("lines", {})
-        L = line_art(crop, **la)
-        self.L = L
-        self.fade = edge_fade(L.shape, 0.10)
-        self.L_soft = cv2.GaussianBlur(L, (0, 0), 2.2)
-        self.lines, self.center = self._focused(spec.get("focus", (0.5, 0.4)), spec.get("focus_radius", (0.42, 0.30)))
+        if "art" in spec:
+            L, T = spec["art"]
+        else:
+            src = np.asarray(Image.open(os.path.join(base_dir, spec["image"])).convert("RGB"))
+            crop = fit(src, (box[2], box[3]), spec.get("crop_focus", (0.5, 0.5)))
+            L = line_art(crop, **spec.get("lines", {}))
+            fx, fy = spec.get("focus", (0.5, 0.4))
+            u = stroke_order(L, (fx * box[2], fy * box[3]), spread=spec.get("spread", 0.8))
+            d0, dd = spec.get("draw_start", 0.15), spec.get("draw", 3.0)
+            T = np.where(u > 1.5, 1e9, d0 + dd * u).astype(np.float32)
+        self.L, self.T = L.astype(np.float32), T.astype(np.float32)
+        self.fade = edge_fade(L.shape, spec.get("edge", 0.08))
+        self.L_soft = cv2.GaussianBlur(self.L, (0, 0), 2.2)
+        self.lines, self.center = self._focused(spec.get("focus"), spec.get("focus_radius", (0.42, 0.30)))
         rack = spec.get("rack")  # optional focus pull to a second subject
         if rack:
             self.lines_b, self.center_b = self._focused(rack["focus"], rack.get("focus_radius", (0.3, 0.25)))
-        fx, fy = spec.get("focus", (0.5, 0.4))
-        self.t = stroke_order(L, (fx * box[2], fy * box[3]), spread=spec.get("spread", 0.8))
+        self.rng = np.random.default_rng(11)
 
     def _focused(self, focus, radius):
         x, y, w, h = self.box
+        if focus is None:
+            return self.L * self.fade, (x + w / 2, y + h / 2)
         cx, cy = focus[0] * w, focus[1] * h
         F = focus_mask(self.L.shape, (cx, cy), (radius[0] * w, radius[1] * h), outer=self.spec.get("dim", 0.28))
         k = (F - F.min()) / (np.ptp(F) + 1e-6)
@@ -249,11 +267,9 @@ class Shot:
     def energy(self, t):
         """line energy in frame space at shot-local time t"""
         s = self.spec
-        d0, dd = s.get("draw_start", 0.15), s.get("draw", 3.0)
-        p = ease((t - d0) / dd) * 1.04
-        rel = p - self.t
-        drawn = np.clip(rel / 0.015, 0, 1)
-        tip = np.exp(-(rel / 0.01) ** 2) * (rel > -0.02)
+        rel = t - self.T
+        drawn = np.clip(rel / 0.07, 0, 1)
+        tip = np.exp(-(rel / 0.05) ** 2) * (rel > -0.08)
         lines, (cx, cy) = self.lines, self.center
         rack = s.get("rack")
         if rack:
@@ -261,21 +277,39 @@ class Shot:
             lines = self.lines * (1 - r) + self.lines_b * r
             cx = cx + (self.center_b[0] - cx) * r
             cy = cy + (self.center_b[1] - cy) * r
-        E_img = lines * drawn + 1.6 * (lines > 0.05) * tip * (p < 1.03)
-        # fade at the shot's ends
-        fin, fout = s.get("fade_in", 0.0), s.get("fade_out", 0.35)
+        E_img = lines * drawn + 1.5 * (lines > 0.05) * tip
+        for ly in s.get("layers", []):  # separately timed / faded drawings (e.g. things that vanish)
+            Lk, Tk = ly["art"]
+            ks = np.array(ly.get("weight", [(0, 1)]), np.float32)
+            wk = float(np.interp(t, ks[:, 0], ks[:, 1]))
+            if wk > 0.003:
+                rk = t - Tk
+                E_img = E_img + wk * (Lk * np.clip(rk / 0.07, 0, 1) + 1.5 * (Lk > 0.05) * np.exp(-(rk / 0.05) ** 2) * (rk > -0.08)) * self.fade
+        if s.get("anim"):
+            E_img = s["anim"](t, E_img)
         g = 1.0
+        fin, fout = s.get("fade_in", 0.0), s.get("fade_out", 0.35)
         if fin: g *= ease(t / fin)
         if fout: g *= ease((self.dur - t) / fout)
+        if s.get("gain"):
+            ks = np.array(s["gain"], np.float32)
+            g *= float(np.interp(t, ks[:, 0], ks[:, 1]))
         E = np.zeros((H, W), np.float32)
         x, y, w, h = self.box
         E[y:y + h, x:x + w] = E_img * g
-        # slow camera push towards the focus
+        # camera: slow push towards the focus, plus shake from flashes
         z0, z1 = s.get("zoom", (1.0, 1.07))
         z = z0 + (z1 - z0) * ease(t / self.dur)
         dx = s.get("drift", (0, -18))
-        M = np.float32([[z, 0, (1 - z) * cx + dx[0] * t / self.dur],
-                        [0, z, (1 - z) * cy + dx[1] * t / self.dur]])
+        sx = sy = 0.0
+        for f in s.get("flash", []):
+            if t >= f["t"]:
+                k = np.exp(-(t - f["t"]) / f.get("decay", 0.5))
+                E = E * (1 + f.get("boost", 1.5) * k) + f.get("amount", 0.35) * k
+                sh = f.get("shake", 0) * k
+                sx += self.rng.normal(0, sh); sy += self.rng.normal(0, sh)
+        M = np.float32([[z, 0, (1 - z) * cx + dx[0] * t / self.dur + sx],
+                        [0, z, (1 - z) * cy + dx[1] * t / self.dur + sy]])
         return cv2.warpAffine(E, M, (W, H), flags=cv2.INTER_LINEAR)
 
 

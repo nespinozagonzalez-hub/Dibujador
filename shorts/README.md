@@ -14,6 +14,17 @@ python3 shorts/render.py shorts/specs/demo_collins.json --still 6.0  # un fotogr
 
 Cada short es un JSON (`specs/`): planos con su imagen, foco, cambio de foco (`rack`), zoom, tiempo de trazado; subtítulos con tiempos; y `audio` con tu locución.
 
+## Reels «¿Y si…?» (`reels/`)
+
+Tres shorts de prueba, dibujados enteramente con código (sin fotos ni IA de imágenes): asteroide, Petrov 1983 y tormenta solar de 1859. Guion, tiempos, títulos y hashtags en [`reels/PUBLICAR.md`](reels/PUBLICAR.md).
+
+```bash
+python3 shorts/reels/petrov.py                 # → reels/out/02_petrov.mp4 + versión sin subtítulos
+python3 shorts/reels/petrov.py --still 3 10 20 # hoja de control con esos fotogramas
+```
+
+`ink.py` dibuja escenas con trazos (curvas, elipses, sombreado, letras de neón). Cada trazo ya trae su segundo de aparición, así que el dibujo se traza en sincronía con la voz. Cada plano puede llevar capas que aparecen y se apagan (`layers`), partes animadas (`anim`), destellos con sacudida (`flash`), cambio de brillo (`gain`) y cambio de foco (`rack`).
+
 ## Cómo funciona (`neon.py`)
 
 1. **Imagen base** → foto libre de derechos, imagen generada por IA o un dibujo hecho con `lib/`.

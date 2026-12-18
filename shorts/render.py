@@ -1,14 +1,15 @@
-"""render — turn a short's JSON spec into a 1080x1920 MP4.
+"""render — turn a short's spec into a 1080x1920 MP4.
 
     python3 shorts/render.py shorts/specs/demo_collins.json            # full video
     python3 shorts/render.py shorts/specs/demo_collins.json --still 4.5 # one frame as PNG
 
-Spec (times in seconds):
+A spec is a dict (JSON, or built in Python — see reels/):
 {
   "out": "demo.mp4",
+  "clean": "demo_sin_subtitulos.mp4",      # optional: same video without captions
   "audio": "voz.wav",                      # optional: your voice-over, mixed in as is
-  "shots": [ {"image": "...", "duration": 9, "focus": [0.5, 0.4], "draw": 3.0, ...} ],
-  "captions": [ {"t0": 0.5, "t1": 3.0, "text": "..."} ]
+  "shots": [ {"image": "...", "duration": 9, ...} | {"art": (L, T), "duration": 6, ...} ],
+  "captions": [ {"t0": 0.5, "t1": 3.0, "text": "...", "y": 1480, "size": 66} ]
 }
 """
 import argparse
@@ -27,71 +28,108 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(HERE, "fonts", "EBGaramond-Italic.ttf")
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("spec")
-    ap.add_argument("--still", type=float, help="render only the frame at this time, as PNG")
-    ap.add_argument("--out")
-    a = ap.parse_args()
+def _ffmpeg(out, fps, audio=None):
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+           "-s", f"{neon.W}x{neon.H}", "-r", str(fps), "-i", "-"]
+    if audio:
+        cmd += ["-i", audio, "-c:a", "aac", "-b:a", "192k", "-shortest"]
+    cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
+            "-movflags", "+faststart", out]
+    return subprocess.Popen(cmd, stdin=subprocess.PIPE)
 
-    spec = json.load(open(a.spec))
-    base = os.path.dirname(os.path.abspath(a.spec))
+
+def render(spec, base=".", still=None, still_out=None):
     W, H, fps = neon.W, neon.H, spec.get("fps", neon.FPS)
     shots = [neon.Shot(s, base) for s in spec["shots"]]
     starts = np.cumsum([0] + [s.dur for s in shots])
     total = float(starts[-1])
     caps = spec.get("captions", [])
-    cap = neon.Captioner(FONT, size=spec.get("caption_size", 66))
+    capers = {}
     cap_y = spec.get("caption_y", 1590)
+    cap_w = spec.get("caption_width", W - 200)
     embers = neon.Embers(n=spec.get("embers", 80), box=(0, 120, W, H - 120))
     vig = neon.vignette()
     rng = np.random.default_rng(7)
+
+    def captioner(size):
+        if size not in capers:
+            capers[size] = neon.Captioner(FONT, size=size, width=cap_w)
+        return capers[size]
 
     def frame(t, dt):
         i = int(np.searchsorted(starts, t, side="right") - 1)
         i = min(i, len(shots) - 1)
         E = shots[i].energy(t - starts[i])
         embers.step(t, dt)
-        embers.splat(E, t, gain=0.9)
+        embers.splat(E, t, gain=spec.get("ember_gain", 0.9))
         flick = 1.0 + 0.035 * np.sin(t * 7.3) * np.sin(t * 3.1 + 1.0)
         E = neon.bloom(E * flick) * vig
         rgb = neon.tonemap(E).astype(np.float32)
+        clean = rgb.copy() if spec.get("clean") else None
         for c in caps:
             if c["t0"] <= t <= c["t1"]:
-                k = min(1.0, (t - c["t0"]) / 0.18, (c["t1"] - t) / 0.18)
-                col, al = cap.layer(c["text"])
-                y = cap_y - col.shape[0] // 2
+                k = min(1.0, (t - c["t0"]) / 0.15, (c["t1"] - t) / 0.15)
+                col, al = captioner(c.get("size", spec.get("caption_size", 66))).layer(c["text"])
+                y = c.get("y", cap_y) - col.shape[0] // 2
                 al = al[..., None] * k
                 rgb[y:y + col.shape[0]] = rgb[y:y + col.shape[0]] * (1 - al) + col * al
-        rgb += rng.normal(0, 2.2, (H, W, 1)).astype(np.float32)  # film grain
-        return np.clip(rgb, 0, 255).astype(np.uint8)
+                if clean is not None and c.get("keep_in_clean"):
+                    clean[y:y + col.shape[0]] = clean[y:y + col.shape[0]] * (1 - al) + col * al
+        grain = rng.normal(0, 2.2, (H, W, 1)).astype(np.float32)
+        out = np.clip(rgb + grain, 0, 255).astype(np.uint8)
+        return out, (np.clip(clean + grain, 0, 255).astype(np.uint8) if clean is not None else None)
 
-    if a.still is not None:
-        # run embers forward so they are spread out, then grab the frame
-        for k in range(int(a.still * fps)):
-            embers.step(k / fps, 1 / fps)
-        out = a.out or os.path.splitext(spec.get("out", "still.mp4"))[0] + f"_{a.still:.1f}s.png"
-        out = os.path.join(base, out) if not os.path.isabs(out) else out
-        Image.fromarray(frame(a.still, 1 / fps)).save(out)
-        print(out)
-        return
+    if still is not None:
+        # one or several frames (times ascending) -> PNG(s); several are laid out as a contact sheet
+        times = still if isinstance(still, (list, tuple)) else [still]
+        ims, k = [], 0
+        for ts in times:
+            while k < int(ts * fps):
+                embers.step(k / fps, 1 / fps); k += 1
+            ims.append(Image.fromarray(frame(ts, 1 / fps)[0]))
+        if len(ims) == 1:
+            ims[0].save(still_out)
+        else:
+            sheet = Image.new("RGB", (W // 3 * len(ims), H // 3))
+            for i, im in enumerate(ims):
+                sheet.paste(im.resize((W // 3, H // 3)), (i * W // 3, 0))
+            sheet.save(still_out)
+        return still_out
 
-    out = os.path.join(base, a.out or spec["out"])
-    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
-           "-s", f"{W}x{H}", "-r", str(fps), "-i", "-"]
-    if spec.get("audio"):
-        cmd += ["-i", os.path.join(base, spec["audio"]), "-c:a", "aac", "-b:a", "192k", "-shortest"]
-    cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
-            "-movflags", "+faststart", out]
-    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    audio = os.path.join(base, spec["audio"]) if spec.get("audio") else None
+    pipes = [_ffmpeg(os.path.join(base, spec["out"]), fps, audio)]
+    if spec.get("clean"):
+        pipes.append(_ffmpeg(os.path.join(base, spec["clean"]), fps, audio))
     n = int(round(total * fps))
     for k in range(n):
-        p.stdin.write(frame(k / fps, 1 / fps).tobytes())
+        a, b = frame(k / fps, 1 / fps)
+        pipes[0].stdin.write(a.tobytes())
+        if b is not None:
+            pipes[1].stdin.write(b.tobytes())
         if k % fps == 0:
             print(f"\r{k / fps:5.1f}/{total:.1f}s", end="", flush=True)
-    p.stdin.close()
-    p.wait()
-    print(f"\n{out}")
+    for p in pipes:
+        p.stdin.close()
+        p.wait()
+    print()
+    return os.path.join(base, spec["out"])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("spec")
+    ap.add_argument("--still", type=float, help="render only the frame at this time, as PNG")
+    ap.add_argument("--out")
+    a = ap.parse_args()
+    spec = json.load(open(a.spec))
+    base = os.path.dirname(os.path.abspath(a.spec))
+    if a.out:
+        spec["out"] = a.out
+    if a.still is not None:
+        out = a.out or os.path.splitext(spec["out"])[0] + f"_{a.still:.1f}s.png"
+        print(render(spec, base, still=a.still, still_out=os.path.join(base, out)))
+    else:
+        print(render(spec, base))
 
 
 if __name__ == "__main__":
