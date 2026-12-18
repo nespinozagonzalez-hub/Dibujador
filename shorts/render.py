@@ -23,6 +23,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import neon  # noqa: E402
+import tinta  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(HERE, "fonts", "EBGaramond-Italic.ttf")
@@ -47,24 +48,31 @@ def render(spec, base=".", still=None, still_out=None):
     capers = {}
     cap_y = spec.get("caption_y", 1590)
     cap_w = spec.get("caption_width", W - 200)
+    look = spec.get("style", "neon")
     embers = neon.Embers(n=spec.get("embers", 80), box=(0, 120, W, H - 120))
     vig = neon.vignette()
+    paper = tinta.paper(spec.get("paper_seed", 0)) if look == "tinta" else None
     rng = np.random.default_rng(7)
 
     def captioner(size):
         if size not in capers:
-            capers[size] = neon.Captioner(FONT, size=size, width=cap_w)
+            capers[size] = neon.Captioner(FONT, size=size, width=cap_w, look=look,
+                                          weight=spec.get("caption_weight", 600))
         return capers[size]
 
     def frame(t, dt):
         i = int(np.searchsorted(starts, t, side="right") - 1)
         i = min(i, len(shots) - 1)
-        E = shots[i].energy(t - starts[i])
-        embers.step(t, dt)
-        embers.splat(E, t, gain=spec.get("ember_gain", 0.9))
-        flick = 1.0 + 0.035 * np.sin(t * 7.3) * np.sin(t * 3.1 + 1.0)
-        E = neon.bloom(E * flick) * vig
-        rgb = neon.tonemap(E).astype(np.float32)
+        Eb, Er, fl = shots[i].energy(t - starts[i])
+        if look == "tinta":
+            rgb = tinta.composite(Eb, Er, fl, paper, rng)
+        else:
+            E = Eb + Er + fl
+            embers.step(t, dt)
+            embers.splat(E, t, gain=spec.get("ember_gain", 0.9))
+            flick = 1.0 + 0.035 * np.sin(t * 7.3) * np.sin(t * 3.1 + 1.0)
+            E = neon.bloom(E * flick) * vig
+            rgb = neon.tonemap(E).astype(np.float32)
         clean = rgb.copy() if spec.get("clean") else None
         for c in caps:
             if c["t0"] <= t <= c["t1"]:
@@ -75,7 +83,7 @@ def render(spec, base=".", still=None, still_out=None):
                 rgb[y:y + col.shape[0]] = rgb[y:y + col.shape[0]] * (1 - al) + col * al
                 if clean is not None and c.get("keep_in_clean"):
                     clean[y:y + col.shape[0]] = clean[y:y + col.shape[0]] * (1 - al) + col * al
-        grain = rng.normal(0, 2.2, (H, W, 1)).astype(np.float32)
+        grain = rng.normal(0, 2.2, (H, W, 1)).astype(np.float32) if look != "tinta" else 0
         out = np.clip(rgb + grain, 0, 255).astype(np.uint8)
         return out, (np.clip(clean + grain, 0, 255).astype(np.uint8) if clean is not None else None)
 

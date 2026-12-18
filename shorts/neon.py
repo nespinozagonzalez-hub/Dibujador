@@ -164,52 +164,76 @@ class Embers:
 # ---------------------------------------------------------------- captions
 
 class Captioner:
-    def __init__(self, font_path, size=64, weight=600, width=W - 160):
+    """subtitles; words wrapped in *asterisks* get the accent colour.
+    look="neon": gold with an ember glow · look="tinta": ink on paper, accent in red"""
+
+    def __init__(self, font_path, size=64, weight=600, width=W - 160, look="neon"):
         self.font = ImageFont.truetype(font_path, size)
         try:
             self.font.set_variation_by_axes([weight])
         except Exception:
             pass
-        self.width, self.cache = width, {}
+        self.width, self.cache, self.look = width, {}, look
 
-    def _wrap(self, text):
-        d = ImageDraw.Draw(Image.new("L", (8, 8)))
-        lines, cur = [], ""
+    @staticmethod
+    def _tokens(text):
+        out, on = [], False
         for w in text.split():
-            trial = (cur + " " + w).strip()
-            if d.textlength(trial, font=self.font) > self.width and cur:
-                lines.append(cur); cur = w
+            opens = w.startswith("*")
+            closes = "*" in (w[1:] if opens else w)
+            out.append((w.replace("*", ""), on or opens))
+            on = (on or opens) and not closes
+        return out
+
+    def _wrap(self, toks):
+        d = ImageDraw.Draw(Image.new("L", (8, 8)))
+        tl = lambda ws: d.textlength(" ".join(w for w, _ in ws), font=self.font)  # noqa: E731
+        lines, cur = [], []
+        for tk in toks:
+            if cur and tl(cur + [tk]) > self.width:
+                lines.append(cur); cur = [tk]
             else:
-                cur = trial
-        lines = lines + [cur]
+                cur = cur + [tk]
+        lines.append(cur)
         if len(lines) == 2:  # balance two-line captions instead of leaving one word alone
-            words = text.split()
-            best = min(range(1, len(words)), key=lambda i: max(d.textlength(" ".join(words[:i]), font=self.font),
-                                                                d.textlength(" ".join(words[i:]), font=self.font)))
-            lines = [" ".join(words[:best]), " ".join(words[best:])]
+            best = min(range(1, len(toks)), key=lambda i: max(tl(toks[:i]), tl(toks[i:])))
+            lines = [toks[:best], toks[best:]]
         return lines
 
     def layer(self, text):
         """RGB float layer + alpha for one caption, full frame width"""
         if text in self.cache:
             return self.cache[text]
-        lines = self._wrap(text)
+        lines = self._wrap(self._tokens(text))
         lh = int(self.font.size * 1.18)
-        im = Image.new("L", (W, lh * len(lines) + 40), 0)
-        st = Image.new("L", im.size, 0)
-        d, ds = ImageDraw.Draw(im), ImageDraw.Draw(st)
+        size = (W, lh * len(lines) + 40)
+        im, em, st = (Image.new("L", size, 0) for _ in range(3))
+        d, de, ds = ImageDraw.Draw(im), ImageDraw.Draw(em), ImageDraw.Draw(st)
+        sp = d.textlength(" ", font=self.font)
         for i, ln in enumerate(lines):
-            tw = d.textlength(ln, font=self.font)
-            xy = ((W - tw) / 2, 20 + i * lh)
-            ds.text(xy, ln, font=self.font, fill=255, stroke_width=5, stroke_fill=255)
-            d.text(xy, ln, font=self.font, fill=255)
+            tw = d.textlength(" ".join(w for w, _ in ln), font=self.font)
+            x, y = (W - tw) / 2, 20 + i * lh
+            for w, e in ln:
+                ds.text((x, y), w, font=self.font, fill=255, stroke_width=6, stroke_fill=255)
+                (de if e else d).text((x, y), w, font=self.font, fill=255)
+                x += d.textlength(w, font=self.font) + sp
         fill = np.asarray(im, np.float32) / 255
+        emph = np.asarray(em, np.float32) / 255
         stroke = np.asarray(st, np.float32) / 255
-        glow = cv2.GaussianBlur(fill, (0, 0), 9)
-        gold = np.array([242, 196, 82], np.float32)
-        ember = np.array([200, 95, 10], np.float32)
-        rgb = fill[..., None] * gold + (1 - fill[..., None]) * glow[..., None] * ember * 0.9
-        alpha = np.clip(np.maximum(stroke * 0.92, fill), 0, 1)
+        both = np.maximum(fill, emph)
+        if self.look == "tinta":
+            ink = np.array([30, 26, 24], np.float32)
+            red = np.array([190, 32, 28], np.float32)
+            halo = np.array([241, 233, 214], np.float32)
+            rgb = halo * (1 - both[..., None]) + ink * fill[..., None] + red * emph[..., None]
+            alpha = np.clip(np.maximum(cv2.GaussianBlur(stroke, (0, 0), 2) * 0.8, both), 0, 1)
+        else:
+            glow = cv2.GaussianBlur(both, (0, 0), 9)
+            gold = np.array([242, 196, 82], np.float32)
+            hot = np.array([255, 240, 190], np.float32)
+            ember = np.array([200, 95, 10], np.float32)
+            rgb = fill[..., None] * gold + emph[..., None] * hot + (1 - both[..., None]) * glow[..., None] * ember * 0.9
+            alpha = np.clip(np.maximum(stroke * 0.92, both), 0, 1)
         out = (rgb.astype(np.float32), alpha.astype(np.float32))
         self.cache[text] = out
         return out
@@ -278,15 +302,22 @@ class Shot:
             cx = cx + (self.center_b[0] - cx) * r
             cy = cy + (self.center_b[1] - cy) * r
         E_img = lines * drawn + 1.5 * (lines > 0.05) * tip
+        R_img = np.zeros_like(E_img)
         for ly in s.get("layers", []):  # separately timed / faded drawings (e.g. things that vanish)
             Lk, Tk = ly["art"]
             ks = np.array(ly.get("weight", [(0, 1)]), np.float32)
             wk = float(np.interp(t, ks[:, 0], ks[:, 1]))
             if wk > 0.003:
                 rk = t - Tk
-                E_img = E_img + wk * (Lk * np.clip(rk / 0.07, 0, 1) + 1.5 * (Lk > 0.05) * np.exp(-(rk / 0.05) ** 2) * (rk > -0.08)) * self.fade
+                add = wk * (Lk * np.clip(rk / 0.07, 0, 1) + 1.5 * (Lk > 0.05) * np.exp(-(rk / 0.05) ** 2) * (rk > -0.08)) * self.fade
+                if ly.get("color") == "red":
+                    R_img = R_img + add
+                else:
+                    E_img = E_img + add
         if s.get("anim"):
             E_img = s["anim"](t, E_img)
+        if s.get("anim_red"):
+            R_img = s["anim_red"](t, R_img)
         g = 1.0
         fin, fout = s.get("fade_in", 0.0), s.get("fade_out", 0.35)
         if fin: g *= ease(t / fin)
@@ -294,23 +325,30 @@ class Shot:
         if s.get("gain"):
             ks = np.array(s["gain"], np.float32)
             g *= float(np.interp(t, ks[:, 0], ks[:, 1]))
-        E = np.zeros((H, W), np.float32)
         x, y, w, h = self.box
-        E[y:y + h, x:x + w] = E_img * g
         # camera: slow push towards the focus, plus shake from flashes
         z0, z1 = s.get("zoom", (1.0, 1.07))
         z = z0 + (z1 - z0) * ease(t / self.dur)
         dx = s.get("drift", (0, -18))
         sx = sy = 0.0
+        boost, amount = 1.0, 0.0
         for f in s.get("flash", []):
             if t >= f["t"]:
                 k = np.exp(-(t - f["t"]) / f.get("decay", 0.5))
-                E = E * (1 + f.get("boost", 1.5) * k) + f.get("amount", 0.35) * k
+                boost += f.get("boost", 1.5) * k
+                amount += f.get("amount", 0.35) * k
                 sh = f.get("shake", 0) * k
                 sx += self.rng.normal(0, sh); sy += self.rng.normal(0, sh)
         M = np.float32([[z, 0, (1 - z) * cx + dx[0] * t / self.dur + sx],
                         [0, z, (1 - z) * cy + dx[1] * t / self.dur + sy]])
-        return cv2.warpAffine(E, M, (W, H), flags=cv2.INTER_LINEAR)
+        out = []
+        for img in (E_img, R_img):
+            E = np.zeros((H, W), np.float32)
+            if img.any():
+                E[y:y + h, x:x + w] = img * g * boost
+                E = cv2.warpAffine(E, M, (W, H), flags=cv2.INTER_LINEAR)
+            out.append(E)
+        return out[0], out[1], amount
 
 
 def vignette():

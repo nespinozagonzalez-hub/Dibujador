@@ -131,3 +131,54 @@ def dashed(ink, P, dash=26, gap=16, **kw):
         if on and j - i >= 2:
             ink.stroke(P[i:j], smooth=False, double=0, **kw)
         i, on = j, not on
+
+
+# ------------------------------------------------------------------ «¿Y si…?» seal: ink + red pen
+
+def red_circle(ink, cx, cy, rx, ry, seed=0, w=4.0, a=1.0):
+    """a quick red-pen loop around something: a bit more than one turn, never quite closed"""
+    r = np.random.default_rng(seed)
+    th = np.linspace(-0.6, 2 * np.pi + 0.5, 90)
+    k = 1 + 0.06 * np.sin(th * 2 + r.uniform(0, 6)) + np.linspace(0, 0.1, len(th))
+    P = np.stack([cx + rx * k * np.cos(th), cy + ry * k * np.sin(th)], 1)
+    ink.stroke(P, w=w, a=a, smooth=False, double=0, wobble=1.5)
+
+
+def red_underline(ink, x0, x1, y, w=5.0, a=1.0):
+    ink.stroke([(x0, y + 4), ((x0 + x1) / 2, y - 2), (x1, y + 3)], w=w, a=a, double=0)
+
+
+def seal(red, black, t0=0.1, y=130, small=True):
+    """the series mark: «¿Y SI…?» in red pen, underlined, GAMIAULA above it in ink"""
+    if small:
+        black.group(t0, t0 + 0.4)
+        black.text("GAMIAULA", (BW / 2, y - 80), 40, FONT, outline=False, weight=700)
+    red.group(t0 + 0.1, t0 + 0.8)
+    red.text("¿Y SI…?", (BW / 2, y), 118, FONT, outline=False, weight=800)
+    red.group(t0 + 0.8, t0 + 1.1)
+    red_underline(red, BW / 2 - 230, BW / 2 + 230, y + 70)
+
+
+def decision_card(red, black, a_text, b_text, t0=0.6):
+    """the closing card of every reel: you decide, A or B (comments), and the timeline that forks"""
+    black.group(t0, t0 + 0.6)
+    black.text("TÚ DECIDES", (BW / 2, 330), 96, FONT, outline=False, weight=800)
+    for k, (letter, txt) in enumerate((("A", a_text), ("B", b_text))):
+        y = 560 + k * 230
+        black.group(t0 + 0.6 + 0.5 * k, t0 + 1.2 + 0.5 * k)
+        black.poly([(110, y - 85), (970, y - 80), (975, y + 85), (105, y + 80)], closed=True, w=3.0)
+        black.text(txt, (BW / 2 + 60, y), 58, FONT, outline=False, weight=600)
+        red.group(t0 + 0.9 + 0.5 * k, t0 + 1.4 + 0.5 * k)
+        red.text(letter, (205, y + 4), 92, FONT, outline=False, weight=800)
+        red_circle(red, 205, y + 6, 58, 58, seed=k + 3, w=3.6)
+    # the fork: what happened (ink) and what could have happened (red)
+    yb = 1100
+    black.group(t0 + 2.2, t0 + 2.9)
+    black.stroke([(80, yb), (540, yb)], w=3.2, smooth=False)
+    black.stroke([(540, yb), (760, yb + 10), (1000, yb + 16)], w=3.2)
+    black.text("lo que pasó", (860, yb + 60), 44, FONT, outline=False, weight=600)
+    red.group(t0 + 2.6, t0 + 3.3)
+    red.stroke([(540, yb), (700, yb - 60), (1000, yb - 150)], w=4.0, double=0)
+    red.text("¿y si…?", (850, yb - 175), 54, FONT, outline=False, weight=700)
+    red.group(t0 + 2.2, t0 + 2.5)
+    red.circle(540, yb, 12, w=4, double=0)
