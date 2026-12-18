@@ -25,6 +25,29 @@ python3 shorts/reels/petrov.py --still 3 10 20 # hoja de control con esos fotogr
 
 `ink.py` dibuja escenas con trazos (curvas, elipses, sombreado, letras de neón). Cada trazo ya trae su segundo de aparición, así que el dibujo se traza en sincronía con la voz. Cada plano puede llevar capas que aparecen y se apagan (`layers`), partes animadas (`anim`), destellos con sacudida (`flash`), cambio de brillo (`gain`) y cambio de foco (`rack`).
 
+## Efectos de sonido (`sfx.py`, `reels/sonido.py`)
+
+Todos los efectos se sintetizan con código, sin bancos de sonido. `sfx.auto_cues` lee el plano y añade solo:
+
+- la plumilla (tinta negra) o el plumón (rojo) rayando el papel mientras se dibuja;
+- un roce de papel en cada corte;
+- un golpe en cada destello, más fuerte si la cámara se sacude.
+
+`reels/sonido.py` suma lo propio de cada reel, a mano y al segundo:
+
+- **Doomsday:** teléfono, radar con alarma, latidos, reloj que se acelera, revelación.
+- **Armagedón:** bala, meteorito y explosión, azufre, viento, las X, «¿nosotros?».
+- **Blackout:** ondas solares, morse, chispas y fuego, ciudad que se apaga, tormenta de 2012.
+
+Los tres comparten la firma de la serie: golpe y campana en «¿Y SI…?», y tic-tac en «Tú decides».
+
+```bash
+python3 shorts/reels/doomsday_tinta.py   # primero el video
+python3 shorts/reels/sonido.py           # después los efectos → out/*_efectos.wav y dentro de los MP4
+```
+
+La pista sale normalizada a −20 LUFS, para que la voz (a −14 LUFS aprox.) quede por encima.
+
 ## Cómo funciona (`neon.py`)
 
 1. **Imagen base** → foto libre de derechos, imagen generada por IA o un dibujo hecho con `lib/`.
