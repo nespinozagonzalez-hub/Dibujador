@@ -64,7 +64,7 @@ def _ik(a, b, l1, l2, polo):
 # ------------------------------------------------------------------ cabeza
 
 RX, RY, RZ = .178, .168, .200
-CABEZA = .84            # proporción más parecida a los muñecos de los videos 2 y 3
+CABEZA = .73            # proporción de los muñecos de los videos 1 y 2: cerca de cinco cabezas de alto
 
 
 def _craneo(p):
@@ -104,7 +104,7 @@ def _cabeza(m, a, P):
     n = elipsoide(.031, .032, .027, 18, 14, .04, 5)
     m((n[0], n[1]), piel, T(0, -RY * .985 - .012, -.040))
     # ojos
-    esc = a.get("ojo", .90)
+    esc = a.get("ojo", .90) * .80
     blanco, iris, negro, brillo = liso("#F4EFE6", .18, capa=.6), liso(a.get("iris", "#4A2A16"), .2, capa=.8), liso("#0B0706", .12, capa=1), liso("#ffffff", .2, emision=1.4)
     gx, gy = P["ojos"]
     for s in (-1, 1):
@@ -138,7 +138,7 @@ def _cabeza(m, a, P):
         # pestañas en ellas, ceja en todos
         alt, eno = P["cejas"]
         pts = [sobre_craneo(s * az, el + alt * .07 + eno * da, .010) for az, el, da in ((.20, .36, -.09), (.40, .44, -.01), (.62, .37, .07))]
-        g = a.get("ceja", .0105)
+        g = a.get("ceja", .0105) * 1.18
         m(tubo(bezier(pts, 10), [g * .75, g, g * .55], 10, .75, bulto=.05, sem=2), pelo(a["pelo"]))
         # línea de pestañas: marca el ojo, como en los muñecos anteriores
         zc = min(.98, (1 - cierre * 1.02) * 1.06) if cierre < .95 else -.02
@@ -454,7 +454,8 @@ def construir(a, P):
             if a.get("calcetin"):
                 pon(tubo(cam[16:], [.047, .046, .040, .041], 18, bulto=.02, sem=4, pliegues=.012), tela(a["calcetin"], "lana"))
         else:
-            pon(tubo(cam, [.083, .079, .068, .064, .060, .064], 20, bulto=.025, sem=7 + s, pliegues=.022), ab)
+            pon(tubo(cam, [.083, .079, .068, .064, .060, .064], 20, bulto=.025, sem=7 + s, pliegues=.030), ab)
+            pon(tubo(cam[-5:-1], [.066, .072, .072, .067], 20, bulto=.03, sem=9 + s, pliegues=.012), ab)      # basta doblada
         _zapato(pon, a, np.array([t_[0], t_[1], t_[2] - .070]), pu, s * .10 + P.get("abre", 0) * s)
         if s < 0:
             ki = k
@@ -474,6 +475,16 @@ def construir(a, P):
             q = pf[0].copy()
             abre = max(abs(P["pie_i"][1]), abs(P["pie_d"][1]))
             q[:, 1] *= .90 + np.clip(-q[:, 2] / largo, 0, 1) * abre * 2.6
+            # la tela envuelve las rodillas: a cada altura, el borde queda siempre por fuera de las piernas
+            dz = np.clip(-q[:, 2], 0, None)
+            yl = np.zeros(len(q)); yf = np.zeros(len(q))
+            for r_, pie in ((ki, P["pie_i"]), (kd, P["pie_d"])):
+                zz = np.array([0, max(.05, cad[2] - r_[2]), max(.12, cad[2] - .07 - pie[2])])
+                yy = np.interp(dz, zz, [0, r_[1] - cad[1], pie[1] - cad[1]])
+                yl, yf = np.maximum(yl, yy), np.minimum(yf, yy)
+            rad = np.hypot(pf[0][:, 0], pf[0][:, 1]) * .90
+            tr, de = np.maximum(1, (yl + .105) / rad), np.maximum(1, (-yf + .105) / rad)
+            q[:, 1] = pf[0][:, 1] * .90 * np.where(pf[0][:, 1] > 0, tr, de)
             q[:, 0] += q[:, 2] * -lad * .3
             pon((q, pf[1]), falda, T(*cad))
     elif not P["sentado"]:

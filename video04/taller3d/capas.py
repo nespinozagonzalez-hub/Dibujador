@@ -191,8 +191,13 @@ class Compositor:
             q = cv2.warpAffine(im, A, (x1 - x0, y1 - y0), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE if lleno else cv2.BORDER_CONSTANT)
             g = c.brillo(t) if c.brillo else 1.0
             if c.sombra:
-                an, al = c.sombra
-                sx, sy_ = A[0, 2] + x0 + im.shape[1] * s / 2, A[1, 2] + y0 + im.shape[0] * sy - al * .7
+                sx = A[0, 2] + x0 + im.shape[1] * s / 2
+                if callable(c.sombra):           # quien camina en profundidad: ancho, alto y línea del suelo en cada instante
+                    an, al, sy_ = c.sombra(t)
+                    sy_ = H / 2 + (sy_ - H / 2) * s + dy
+                else:
+                    an, al = c.sombra
+                    sy_ = A[1, 2] + y0 + im.shape[0] * sy - al * .7
                 out *= 1 - .55 * np.exp(-(((_xx - sx) / an) ** 2 + ((_yy - sy_) / al) ** 2))[..., None]
             out[y0:y1, x0:x1] = out[y0:y1, x0:x1] * (1 - q[..., 3:] / 255) + q[..., :3] * g
         return self.acabado(out, n)
