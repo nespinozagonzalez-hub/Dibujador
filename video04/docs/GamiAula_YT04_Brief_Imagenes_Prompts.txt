@@ -1,0 +1,554 @@
+LA TERCERA OLA · PROMPTS PARA COPIAR
+Cada bloque PROMPT está completo. Las variantes se piden después, en la misma conversación, con la primera imagen adjunta.
+
+============================================================
+PERSONAJES
+============================================================
+
+--- NORA ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Hoja de personaje: adolescente de 16 años, pelo castaño corto a la altura del mentón con cintillo turquesa apagado, lentes redondos de marco negro grueso, chaleco de lana mostaza apagado sobre blusa crema, falda de lana café, cámara réflex de los años sesenta colgada al cuello. El mismo personaje repetido en 5 poses de cuerpo entero, separadas entre sí, a la misma escala: (1) de pie, de frente, manos en la cámara; (2) de pie, de espaldas; (3) mirando por el visor de la cámara, que le tapa un ojo; (4) baja la cámara y deja ver la cara, media sonrisa; (5) con chaleco de lana turquesa profundo (#1F6C7C) en vez del mostaza, sin lentes, saludo con el codo doblado, el brazo pegado al cuerpo y la mano curva a la altura del hombro, dedos juntos doblados como una ola a punto de romper; el brazo nunca estirado. Luz lateral cálida y suave desde la izquierda, con relleno tenue. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS:
+  1. ref_nora_frente.png
+  2. ref_nora_espaldas.png
+  3. ref_nora_fotografia.png
+  4. ref_nora_baja_camara.png
+  5. ref_nora_ola.png
+
+--- EL PROFESOR ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Hoja de personaje: profesor joven de unos 25 años, delgado, pelo castaño oscuro corto y algo desordenado, camisa crema arremangada, corbata café angosta, pantalón de cotelé café, cinturón y zapatos oscuros, rostro inventado. El mismo personaje repetido en 8 poses de cuerpo entero, separadas entre sí, a la misma escala: (1) sentado en el borde de un escritorio invisible, relajado, corbata suelta, conversando con las manos; (2) de espaldas, con el brazo en alto como si escribiera en una pizarra; (3) de pie, manos atrás, espalda recta, corbata ajustada; (4) caminando hacia la cámara, serio; (5) caminando de perfil, mirando un cronómetro en la mano; (6) de perfil, extiende una tarjeta de cartulina en blanco; (7) inclinado hacia adelante, con la mano en una perilla invisible; (8) sentado en una silla, hombros caídos, mirando el piso. Luz lateral cálida y suave desde la izquierda, con relleno tenue. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS:
+  1. ref_profe_sentado.png
+  2. ref_profe_escribe.png
+  3. ref_profe_firme.png
+  4. ref_profe_camina.png
+  5. ref_profe_cronometro.png
+  6. ref_profe_entrega.png
+  7. ref_profe_apaga.png
+  8. ref_profe_agotado.png
+
+--- LA ALUMNA QUE PREGUNTA ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Hoja de personaje: adolescente de 15 años, pelo rubio oscuro largo y liso, pecas suaves, chaleco de lana amarillo sobre blusa crema, falda café, calcetas crema, rostro inventado. El mismo personaje repetido en 6 poses de cuerpo entero, separadas entre sí, a la misma escala: (1) sentada, con la mano arriba; (2) de pie, brazos a los lados, preguntando con la boca apenas abierta; (3) caminando de espaldas, abraza dos libros; (4) misma vista y tamaño, el otro pie adelante; (5) estira los brazos para pasar un papel amarillo enrollado hacia arriba; (6) sentada, mirando hacia arriba a alguien, atenta. Luz lateral cálida y suave desde la izquierda, con relleno tenue. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS:
+  1. ref_alumna_sentada.png
+  2. ref_alumna_de_pie.png
+  3. ref_alumna_camina.png
+  4. ref_alumna_camina_b.png
+  5. ref_alumna_cartel.png
+  6. ref_alumna_escucha.png
+
+--- SU PAPÁ ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Hoja de personaje: hombre de unos 45 años, abrigo gris largo sobre pijama a rayas celestes, sombrero gris oscuro, rostro inventado. El mismo personaje repetido en 2 poses de cuerpo entero, separadas entre sí, a la misma escala: (1) de espaldas, subido en una escalera de tijera de madera, pega un papel muy arriba; (2) de perfil, sostiene la escalera con las dos manos y mira hacia arriba. Luz lateral cálida y suave desde la izquierda, con relleno tenue. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS:
+  1. ref_papa_escalera.png
+  2. ref_papa_sostiene.png
+
+--- EL GUARDAESPALDAS ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Hoja de personaje: adolescente de 16 años muy alto y flaco, pelo oscuro corto peinado con agua, orejas algo grandes, camisa clara, pantalón gris oscuro. El mismo personaje repetido en 4 poses de cuerpo entero, separadas entre sí, a la misma escala: (1) con chaleco de lana gris azulado, de pie, solo, encorvado, manos en los bolsillos, mirada baja; (2) con chaleco de lana turquesa profundo (#1F6C7C), muy derecho, manos atrás, orgulloso; (3) con chaleco de lana turquesa profundo (#1F6C7C), caminando hacia la cámara, mira hacia un costado; (4) con chaleco de lana turquesa profundo (#1F6C7C), sentado en una silla, inclinado, llorando con una mano en la cara. Luz lateral cálida y suave desde la izquierda, con relleno tenue. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS:
+  1. ref_guardia_encorvado.png
+  2. ref_guardia_firme.png
+  3. ref_guardia_camina.png
+  4. ref_guardia_llora.png
+
+--- LA BIBLIOTECARIA ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Hoja de personaje: mujer de unos 50 años, pelo gris tomado en un moño bajo, lentes de carey, chaleco oscuro sobre blusa crema, falda larga, rostro inventado. El mismo personaje repetido en 2 poses de cuerpo entero, separadas entre sí, a la misma escala: (1) de perfil, con una pila de libros en los brazos; (2) inclinada hacia adelante, habla en voz baja, una mano apoyada en una mesa invisible. Luz lateral cálida y suave desde la izquierda, con relleno tenue. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS:
+  1. ref_biblio_ordena.png
+  2. ref_biblio_habla.png
+
+--- CURSO C1 ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Hoja de personaje: adolescente de 15 o 16 años, chico afroamericano, pelo rizado corto, chaleco de lana ladrillo, pantalón de cotelé gris. El mismo personaje repetido en seis poses de cuerpo entero, separadas entre sí, a la misma escala, sentado en una silla escolar de madera cuando corresponde: (1) sentado de frente, desparramado, con su ropa de color; (2) sentado de frente, espalda recta, manos atrás, con su ropa de color; (3) la misma pose recta, con chaleco turquesa; (4) de pie, con chaleco turquesa, saludo con el codo doblado, el brazo pegado al cuerpo y la mano curva a la altura del hombro, dedos juntos doblados como una ola a punto de romper; el brazo nunca estirado; (5) sentado de espaldas, con su ropa de color; (6) sentado de espaldas, con chaleco turquesa. Luz lateral cálida y suave desde la izquierda, con relleno tenue. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS:
+  1. curso_c1_suelto.png
+  2. curso_c1_recto.png
+  3. curso_c1_recto_ola.png
+  4. curso_c1_saludo_ola.png
+  5. curso_c1_espaldas.png
+  6. curso_c1_espaldas_ola.png
+
+--- CURSO C2 ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Hoja de personaje: adolescente de 15 o 16 años, chica de melena rubia corta y pecas, chaleco verde oliva con cuello blanco, falda azul oscura. El mismo personaje repetido en seis poses de cuerpo entero, separadas entre sí, a la misma escala, sentado en una silla escolar de madera cuando corresponde: (1) sentado de frente, desparramado, con su ropa de color; (2) sentado de frente, espalda recta, manos atrás, con su ropa de color; (3) la misma pose recta, con chaleco turquesa; (4) de pie, con chaleco turquesa, saludo con el codo doblado, el brazo pegado al cuerpo y la mano curva a la altura del hombro, dedos juntos doblados como una ola a punto de romper; el brazo nunca estirado; (5) sentado de espaldas, con su ropa de color; (6) sentado de espaldas, con chaleco turquesa. Luz lateral cálida y suave desde la izquierda, con relleno tenue. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS:
+  1. curso_c2_suelto.png
+  2. curso_c2_recto.png
+  3. curso_c2_recto_ola.png
+  4. curso_c2_saludo_ola.png
+  5. curso_c2_espaldas.png
+  6. curso_c2_espaldas_ola.png
+
+--- CURSO C3 ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Hoja de personaje: adolescente de 15 o 16 años, chico latino de pelo negro corto, polera de rayas azul y crema, pantalón beige. El mismo personaje repetido en seis poses de cuerpo entero, separadas entre sí, a la misma escala, sentado en una silla escolar de madera cuando corresponde: (1) sentado de frente, desparramado, con su ropa de color; (2) sentado de frente, espalda recta, manos atrás, con su ropa de color; (3) la misma pose recta, con chaleco turquesa; (4) de pie, con chaleco turquesa, saludo con el codo doblado, el brazo pegado al cuerpo y la mano curva a la altura del hombro, dedos juntos doblados como una ola a punto de romper; el brazo nunca estirado; (5) sentado de espaldas, con su ropa de color; (6) sentado de espaldas, con chaleco turquesa. Luz lateral cálida y suave desde la izquierda, con relleno tenue. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS:
+  1. curso_c3_suelto.png
+  2. curso_c3_recto.png
+  3. curso_c3_recto_ola.png
+  4. curso_c3_saludo_ola.png
+  5. curso_c3_espaldas.png
+  6. curso_c3_espaldas_ola.png
+
+--- CURSO C4 ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Hoja de personaje: adolescente de 15 o 16 años, chica de pelo castaño oscuro en cola de caballo, chaleco burdeos apagado, falda café. El mismo personaje repetido en seis poses de cuerpo entero, separadas entre sí, a la misma escala, sentado en una silla escolar de madera cuando corresponde: (1) sentado de frente, desparramado, con su ropa de color; (2) sentado de frente, espalda recta, manos atrás, con su ropa de color; (3) la misma pose recta, con chaleco turquesa; (4) de pie, con chaleco turquesa, saludo con el codo doblado, el brazo pegado al cuerpo y la mano curva a la altura del hombro, dedos juntos doblados como una ola a punto de romper; el brazo nunca estirado; (5) sentado de espaldas, con su ropa de color; (6) sentado de espaldas, con chaleco turquesa. Luz lateral cálida y suave desde la izquierda, con relleno tenue. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS:
+  1. curso_c4_suelto.png
+  2. curso_c4_recto.png
+  3. curso_c4_recto_ola.png
+  4. curso_c4_saludo_ola.png
+  5. curso_c4_espaldas.png
+  6. curso_c4_espaldas_ola.png
+
+--- CURSO C5 ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Hoja de personaje: adolescente de 15 o 16 años, chico pelirrojo con pecas, camisa de cuadros cobre y café, pantalón verde oscuro. El mismo personaje repetido en seis poses de cuerpo entero, separadas entre sí, a la misma escala, sentado en una silla escolar de madera cuando corresponde: (1) sentado de frente, desparramado, con su ropa de color; (2) sentado de frente, espalda recta, manos atrás, con su ropa de color; (3) la misma pose recta, con chaleco turquesa; (4) de pie, con chaleco turquesa, saludo con el codo doblado, el brazo pegado al cuerpo y la mano curva a la altura del hombro, dedos juntos doblados como una ola a punto de romper; el brazo nunca estirado; (5) sentado de espaldas, con su ropa de color; (6) sentado de espaldas, con chaleco turquesa. Luz lateral cálida y suave desde la izquierda, con relleno tenue. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS:
+  1. curso_c5_suelto.png
+  2. curso_c5_recto.png
+  3. curso_c5_recto_ola.png
+  4. curso_c5_saludo_ola.png
+  5. curso_c5_espaldas.png
+  6. curso_c5_espaldas_ola.png
+
+--- CURSO C6 ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Hoja de personaje: adolescente de 15 o 16 años, chica afroamericana de melena corta con cintillo, chaleco arena, falda terracota. El mismo personaje repetido en seis poses de cuerpo entero, separadas entre sí, a la misma escala, sentado en una silla escolar de madera cuando corresponde: (1) sentado de frente, desparramado, con su ropa de color; (2) sentado de frente, espalda recta, manos atrás, con su ropa de color; (3) la misma pose recta, con chaleco turquesa; (4) de pie, con chaleco turquesa, saludo con el codo doblado, el brazo pegado al cuerpo y la mano curva a la altura del hombro, dedos juntos doblados como una ola a punto de romper; el brazo nunca estirado; (5) sentado de espaldas, con su ropa de color; (6) sentado de espaldas, con chaleco turquesa. Luz lateral cálida y suave desde la izquierda, con relleno tenue. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS:
+  1. curso_c6_suelto.png
+  2. curso_c6_recto.png
+  3. curso_c6_recto_ola.png
+  4. curso_c6_saludo_ola.png
+  5. curso_c6_espaldas.png
+  6. curso_c6_espaldas_ola.png
+
+--- CURSO C7 ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Hoja de personaje: adolescente de 15 o 16 años, chico de rulos castaños y lentes, camisa de cuadros verde y crema, pantalón café. El mismo personaje repetido en seis poses de cuerpo entero, separadas entre sí, a la misma escala, sentado en una silla escolar de madera cuando corresponde: (1) sentado de frente, desparramado, con su ropa de color; (2) sentado de frente, espalda recta, manos atrás, con su ropa de color; (3) la misma pose recta, con chaleco turquesa; (4) de pie, con chaleco turquesa, saludo con el codo doblado, el brazo pegado al cuerpo y la mano curva a la altura del hombro, dedos juntos doblados como una ola a punto de romper; el brazo nunca estirado; (5) sentado de espaldas, con su ropa de color; (6) sentado de espaldas, con chaleco turquesa. Luz lateral cálida y suave desde la izquierda, con relleno tenue. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS:
+  1. curso_c7_suelto.png
+  2. curso_c7_recto.png
+  3. curso_c7_recto_ola.png
+  4. curso_c7_saludo_ola.png
+  5. curso_c7_espaldas.png
+  6. curso_c7_espaldas_ola.png
+
+--- CURSO C8 ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Hoja de personaje: adolescente de 15 o 16 años, chica asiática de pelo negro largo, chaleco azul noche con cuello blanco, falda café oscura. El mismo personaje repetido en seis poses de cuerpo entero, separadas entre sí, a la misma escala, sentado en una silla escolar de madera cuando corresponde: (1) sentado de frente, desparramado, con su ropa de color; (2) sentado de frente, espalda recta, manos atrás, con su ropa de color; (3) la misma pose recta, con chaleco turquesa; (4) de pie, con chaleco turquesa, saludo con el codo doblado, el brazo pegado al cuerpo y la mano curva a la altura del hombro, dedos juntos doblados como una ola a punto de romper; el brazo nunca estirado; (5) sentado de espaldas, con su ropa de color; (6) sentado de espaldas, con chaleco turquesa. Luz lateral cálida y suave desde la izquierda, con relleno tenue. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS:
+  1. curso_c8_suelto.png
+  2. curso_c8_recto.png
+  3. curso_c8_recto_ola.png
+  4. curso_c8_saludo_ola.png
+  5. curso_c8_espaldas.png
+  6. curso_c8_espaldas_ola.png
+
+============================================================
+PIEZAS
+============================================================
+
+--- 01 ★ SALA DE LA REUNIÓN (Fondo 4K) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Sala grande de liceo vista desde el fondo, a la altura de los ojos de alguien sentado: techo bajo, cortinas oscuras cerradas a los costados, un telón blanco enrollable al centro y, delante, un televisor de los años sesenta sobre un carrito metálico. Filas de sillas de madera vacías. La pantalla del televisor brilla en blanco liso. Única luz: el resplandor azulado y frío de un televisor. Todo lo demás casi negro. Encuadre horizontal 16:9, lente de 35 mm, el 16 % inferior del cuadro despejado. Sin personas. Sin texto, letras, números, logos, marcas de agua ni símbolos políticos.
+
+ARCHIVOS Y VARIANTES:
+  01_reunion_fondo: la sala completa, sin público
+  01_reunion_fila1 a fila3: tres filas de público de espaldas, todos con chaleco turquesa, una fila por PNG
+OJO: Mismo encuadre que la 32.
+
+--- 02 ★ TELEVISOR CON NIEVE (PNG con alfa) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Televisor de los años sesenta visto de frente y muy de cerca, mueble de madera, dos perillas, antena de conejo, sobre un carrito metálico con ruedas. Pantalla de vidrio curvo, gris y lisa, apagada. Única luz: el resplandor azulado y frío de un televisor. Todo lo demás casi negro. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS Y VARIANTES:
+  02_televisor: aparato completo
+  02_televisor_vidrio: solo el vidrio, en gris liso
+
+--- 03 ★ CARAS FRENTE A LA PANTALLA (Secuencia PNG) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Cinco adolescentes de distintos rasgos sentados en fila, de frente a la cámara, plano medio, todos con chaleco de lana turquesa profundo (#1F6C7C), cuello blanco. La luz azulada les llega desde abajo. Única luz: el resplandor azulado y frío de un televisor. Todo lo demás casi negro. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS Y VARIANTES:
+  03_caras_a: todos fijos y confiados
+  03_caras_b: la del centro mira de reojo al lado
+  03_caras_c: confusión, uno se tapa la boca y otra llora
+OJO: Mismos cinco alumnos, misma posición en las tres.
+
+--- 04 ★ CUARTO OSCURO (Fondo 4K) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Cuarto oscuro fotográfico angosto de los años sesenta: mesón de madera con ampliadora, tres bandejas con líquido, frascos de vidrio café sin etiqueta, una cuerda con pinzas de madera que cruza el cuadro arriba. Única luz: foco rojo de cuarto oscuro desde un costado. Todo en rojos y negros, contraste alto. Encuadre horizontal 16:9, lente de 35 mm, el 16 % inferior del cuadro despejado. Sin personas. Sin texto, letras, números, logos, marcas de agua ni símbolos políticos.
+
+ARCHIVOS Y VARIANTES:
+  04_cuarto_fondo: cuarto con la luz roja prendida
+  04_cuarto_apagado: mismo encuadre, casi negro, con una línea de luz blanca bajo la puerta
+
+--- 05 ★ LA FOTO EN LA BANDEJA (Imagen completa) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Vista desde arriba, a plomo: una bandeja de revelado con líquido transparente y un papel fotográfico en blanco. Dos manos jóvenes de plastilina con mangas crema, una sostiene pinzas de bambú. Única luz: foco rojo de cuarto oscuro desde un costado. Todo en rojos y negros, contraste alto. Imagen completa en encuadre horizontal 16:9, el 16 % inferior del cuadro despejado. Sin texto, letras, números, logos, marcas de agua ni símbolos políticos.
+
+ARCHIVOS Y VARIANTES:
+  05_bandeja_fondo: bandeja con líquido, sin papel ni manos
+  05_bandeja_papel: solo el papel en blanco, visto de frente
+  05_bandeja_manos_a: manos que hunden el papel
+  05_bandeja_manos_b: manos que lo mueven con las pinzas
+  05_bandeja_manos_c: manos que lo levantan, goteando
+OJO: El papel va siempre blanco y sin imagen.
+
+--- 06 ★ NORA EN EL CUARTO OSCURO (Secuencia PNG) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Plano medio de una adolescente de 16 años, pelo castaño corto a la altura del mentón con cintillo turquesa apagado, lentes redondos de marco negro grueso, chaleco de lana mostaza apagado sobre blusa crema, falda de lana café. Única luz: foco rojo de cuarto oscuro desde un costado. Todo en rojos y negros, contraste alto. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS Y VARIANTES:
+  06_nora_bandeja: mira hacia abajo, a la bandeja
+  06_nora_camara: levanta la vista y mira a la cámara, seria
+  06_nora_boca: se tapa la boca con la mano
+  06_nora_cuelga: cuelga una foto en blanco en una cuerda, brazos en alto
+OJO: Mismo tamaño y posición en las tres primeras.
+
+--- 07 CUERDA CON FOTOS (PNG con alfa) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Cuerda de algodón con ocho fotos rectangulares en blanco, con borde crema, colgadas con pinzas de madera. Única luz: foco rojo de cuarto oscuro desde un costado. Todo en rojos y negros, contraste alto. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS Y VARIANTES:
+  07_cuerda: solo la cuerda
+  07_foto_1 a 8: cada foto en blanco con su pinza
+
+--- 08 TIRA DE NEGATIVOS (PNG con alfa) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Tira de película fotográfica de 35 mm con seis cuadros vacíos y transparentes, perforaciones a ambos lados, algo curvada. Única luz: foco rojo de cuarto oscuro desde un costado. Todo en rojos y negros, contraste alto. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS Y VARIANTES:
+  08_negativo: tira completa, con los cuadros transparentes
+
+--- 09 CÁMARA DE NORA (PNG con alfa) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Cámara réflex de los años sesenta de frente, negra y plateada, sin marca, con correa de cuero gastada. Luz lateral cálida y suave desde la izquierda, con relleno tenue. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS Y VARIANTES:
+  09_camara: cámara completa
+  09_camara_obturador: láminas del obturador cerradas, vistas de frente
+
+--- 10 ★ SALA DE CLASES, 1967 (Fondo 4K) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Sala de clases de un liceo público de California en 1967 vista desde el pizarrón hacia el fondo, a la altura de los ojos: muros crema con zócalo de tablas verde oliva, ventanal grande a la derecha, estantería baja con libros y un globo terráqueo al fondo, afiches de formas abstractas, piso de tablas de madera gastada, quince pupitres con silla. Los pupitres están desordenados, con cuadernos y chaquetas encima. Sol cálido de tarde entrando de costado, sombras largas y suaves, ambiente acogedor. Encuadre horizontal 16:9, lente de 35 mm, el 16 % inferior del cuadro despejado. Sin personas. Sin texto, letras, números, logos, marcas de agua ni símbolos políticos.
+
+ARCHIVOS Y VARIANTES:
+  10_sala_desorden: pupitres chuecos, sol cálido
+  10_sala_orden: mismo encuadre, pupitres en filas perfectas y mesas despejadas, luz de mañana más fría
+  10_pupitre: un pupitre con silla visto de frente, en PNG
+OJO: Mismo encuadre que la 35. Es la sala que más se ve.
+
+--- 11 ★ EL ESTUDIANTE QUE PREGUNTA (Secuencia PNG) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Primer plano de un adolescente de 16 años, pelirrojo, con pecas, camisa de cuadros cobre y café. Mira hacia arriba, con una duda sincera. Sol cálido de tarde entrando de costado, sombras largas y suaves, ambiente acogedor. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS Y VARIANTES:
+  11_pregunta_a: boca cerrada, mano levantada junto a la cara
+  11_pregunta_b: misma pose, boca abierta hablando
+  11_pregunta_mano: solo la mano y el antebrazo levantados, vistos desde atrás
+OJO: Es el alumno c5 del curso.
+
+--- 12 ★ EL PROFESOR, PRIMER PLANO (Secuencia PNG) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Primer plano de un profesor joven de unos 25 años, delgado, pelo castaño oscuro corto y algo desordenado, camisa crema arremangada, corbata café angosta, pantalón de cotelé café, cinturón y zapatos oscuros, rostro inventado. Fondo liso. Sol cálido de tarde entrando de costado, sombras largas y suaves, ambiente acogedor. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS Y VARIANTES:
+  12_profe_a: sorprendido, sin respuesta
+  12_profe_b: baja la mirada y piensa
+  12_profe_c: levanta la vista, decidido, media sonrisa
+OJO: Mismo tamaño y posición en las tres.
+
+--- 13 LA PIZARRA (Fondo 4K) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Pizarra verde oscuro de sala de clases vista de frente, con marco de madera gastada y restos de polvo de tiza. Completamente vacía. Luz de mañana pareja y algo fría, de costado, sombras cortas y ordenadas. Encuadre horizontal 16:9, lente de 35 mm, el 16 % inferior del cuadro despejado. Sin personas. Sin texto, letras, números, logos, marcas de agua ni símbolos políticos.
+
+ARCHIVOS Y VARIANTES:
+  13_pizarra: pizarra vacía
+  13_mano_tiza: mano adulta con manga crema y una tiza, en PNG
+  13_borrador: borrador de fieltro, en PNG
+OJO: Sin letras ni garabatos: los lemas los pongo yo.
+
+--- 14 ★ LA POSTURA (Secuencia PNG) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Cinco adolescentes de distintos rasgos sentados en fila en sus pupitres, de frente a la cámara, con ropa de colores de 1967 (cotelé, cuadros, rayas). La chica del centro ya lleva un chaleco turquesa. Luz de mañana pareja y algo fría, de costado, sombras cortas y ordenadas. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS Y VARIANTES:
+  14_postura_a: desparramados, cada uno a su manera
+  14_postura_b: enderezándose a la vez
+  14_postura_c: rectos, manos atrás, mirada al frente
+  14_postura_d: la del centro se pone de pie, firme, y habla
+OJO: Mismos alumnos, misma posición en las cuatro.
+
+--- 15 PIES Y MANOS (Imagen completa) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Vista a ras de piso, bajo una fila de cuatro pupitres: ocho zapatillas de lona y zapatos escolares de 1967, calcetas y bastas de cotelé, sobre piso de tablas. Luz de mañana pareja y algo fría, de costado, sombras cortas y ordenadas. Imagen completa en encuadre horizontal 16:9, el 16 % inferior del cuadro despejado. Sin texto, letras, números, logos, marcas de agua ni símbolos políticos.
+
+ARCHIVOS Y VARIANTES:
+  15_pies_a: pies cruzados y sueltos
+  15_pies_b: todos juntos y paralelos
+  15_manos: macro de dos manos tomadas detrás de la espalda, chaleco turquesa
+
+--- 16 CRONÓMETRO (PNG con alfa) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Cronómetro metálico antiguo visto de frente, esfera crema lisa solo con marcas, sin números. Luz de mañana pareja y algo fría, de costado, sombras cortas y ordenadas. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS Y VARIANTES:
+  16_cronometro: sin aguja
+  16_cronometro_aguja: solo la aguja
+  16_mano: mano adulta que sostiene el cronómetro
+OJO: Esfera sin números.
+
+--- 17 ★ LA MANO QUE SE CURVA (Secuencia PNG) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Plano medio de un adolescente con chaleco de lana turquesa profundo (#1F6C7C), de frente, codo doblado y antebrazo hacia arriba, la mano a la altura del hombro. Luz de mañana pareja y algo fría, de costado, sombras cortas y ordenadas. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS Y VARIANTES:
+  17_saludo_a: mano abierta, relajada
+  17_saludo_b: los dedos empiezan a curvarse juntos
+  17_saludo_c: mano curva como una ola a punto de romper
+OJO: Brazo nunca estirado, en ninguna pose.
+
+--- 18 ★ LA OLA (Fondo 4K) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Mar de plastilina turquesa con surcos marcados a dedo y una ola enorme a punto de romper hacia la derecha, espuma crema en bolitas. Cielo liso color crema. Luz de mañana pareja y algo fría, de costado, sombras cortas y ordenadas. Encuadre horizontal 16:9, lente de 35 mm, el 16 % inferior del cuadro despejado. Sin personas. Sin texto, letras, números, logos, marcas de agua ni símbolos políticos.
+
+ARCHIVOS Y VARIANTES:
+  18_ola_fondo: cielo y horizonte
+  18_ola_1: ola chica, en PNG
+  18_ola_2: ola mediana, en PNG
+  18_ola_3: ola grande con espuma, en PNG
+  18_ola_cabezas: la ola grande con la cresta formada por cabezas de alumnos vistas de espaldas, en PNG
+OJO: Cielo despejado arriba a la izquierda para el título.
+
+--- 19 ★ PASILLO DE DÍA (Fondo 4K) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Pasillo largo de liceo visto desde un extremo en perspectiva central: muros de ladrillo con zócalo de tablas verde oliva, casilleros metálicos ocre, ventanas de marco verde, tubos de luz en el techo, piso encerado café, doble puerta de madera con vidrio al fondo. De día, con sol entrando por las puertas del fondo. Sol cálido de tarde entrando de costado, sombras largas y suaves, ambiente acogedor. Encuadre horizontal 16:9, lente de 35 mm, el 16 % inferior del cuadro despejado. Sin personas. Sin texto, letras, números, logos, marcas de agua ni símbolos políticos.
+
+ARCHIVOS Y VARIANTES:
+  19_pasillo: pasillo vacío
+  19_pareja_1 a 3: tres parejas de adolescentes con chaleco turquesa, de pie, en PNG: se hacen el saludo de codo doblado y mano curva
+OJO: Mismo encuadre que la 28.
+
+--- 20 EMBLEMA Y BANDERA (PNG con alfa) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Emblema de tres crestas de ola en relieve de plastilina crema sobre tela turquesa. La tercera cresta es la más grande. Formas redondas. Luz lateral cálida y suave desde la izquierda, con relleno tenue. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS Y VARIANTES:
+  20_emblema: insignia redonda
+  20_bandera_a a c: bandera turquesa que cuelga, con el emblema, tres caídas de tela
+OJO: Sin rojo, sin círculo blanco, sin brazaletes.
+
+--- 21 ★ LA TARJETA (Secuencia PNG) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Tarjeta de cartulina crema gastada, tamaño carné, con un emblema de tres olas turquesa en relieve y sin texto. Contraluz fuerte desde el fondo, sombras largas hacia la cámara, ambiente tenso. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS Y VARIANTES:
+  21_tarjeta_frente: de frente
+  21_tarjeta_canto: girada, casi de canto
+  21_tarjeta_reverso: reverso liso
+  21_tarjeta_x: reverso con una X roja pintada a mano
+  21_mano: mano joven con manga turquesa, abierta para recibirla
+OJO: La X es el único rojo intenso fuera del cuarto oscuro.
+
+--- 22 ★ JONES Y SU GUARDAESPALDAS (PNG con alfa) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Un profesor joven de unos 25 años, delgado, pelo castaño oscuro corto y algo desordenado, camisa crema arremangada, corbata café angosta, pantalón de cotelé café, cinturón y zapatos oscuros, rostro inventado, caminando de frente. Un paso atrás, un adolescente de 16 años muy alto y flaco, pelo oscuro corto peinado con agua, orejas algo grandes, camisa clara, pantalón gris oscuro, con chaleco de lana turquesa profundo (#1F6C7C), muy derecho, vigilando. Contraluz fuerte desde el fondo, sombras largas hacia la cámara, ambiente tenso. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS Y VARIANTES:
+  22_escolta_a: un pie adelante
+  22_escolta_b: el otro pie adelante
+OJO: Mismo tamaño y posición.
+
+--- 23 ★ EL DELATOR (Secuencia PNG) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Dos adolescentes de perfil con chaleco turquesa, uno le susurra al oído al otro tapándose la boca con la mano. Contraluz fuerte desde el fondo, sombras largas hacia la cámara, ambiente tenso. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS Y VARIANTES:
+  23_delator_a: se acerca al oído
+  23_delator_b: susurra, y el otro mira de reojo a la cámara
+  23_muro: muro de ladrillo vacío, 16:9
+
+--- 24 ★ EL PATIO DESDE ARRIBA (Fondo 4K) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Patio de liceo visto desde arriba, a plomo: césped, senderos de cemento que se cruzan, dos árboles y bancas, largas sombras de tarde. Contraluz fuerte desde el fondo, sombras largas hacia la cámara, ambiente tenso. Encuadre horizontal 16:9, lente de 35 mm, el 16 % inferior del cuadro despejado. Sin personas. Sin texto, letras, números, logos, marcas de agua ni símbolos políticos.
+
+ARCHIVOS Y VARIANTES:
+  24_patio: patio vacío
+  24_figura_1 a 8: ocho adolescentes vistos desde arriba, a plomo, con ropa de colores
+  24_figura_ola_1 a 8: los mismos con chaleco turquesa
+OJO: Las figuras también van a plomo, no en ángulo.
+
+--- 25 ★ LA QUE PREGUNTA (Secuencia PNG) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Plano medio de una adolescente de 15 años, pelo rubio oscuro largo y liso, pecas suaves, chaleco de lana amarillo sobre blusa crema, falda café, calcetas crema, rostro inventado. De pie, tranquila y firme. Luz de mañana pareja y algo fría, de costado, sombras cortas y ordenadas. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS Y VARIANTES:
+  25_alumna_a: boca cerrada, mira al frente
+  25_alumna_b: habla
+  25_curso_espaldas: ocho alumnos sentados de espaldas, todos con chaleco turquesa, en fila, en PNG
+OJO: Es la única cara y el único amarillo del cuadro.
+
+--- 26 ★ LA BIBLIOTECA (Fondo 4K) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Biblioteca escolar vacía de los años sesenta: mesas largas de madera, estanterías altas llenas de libros sin títulos, un solo rayo de sol con polvo que cae sobre la mesa del centro. Sol cálido de tarde entrando de costado, sombras largas y suaves, ambiente acogedor. Encuadre horizontal 16:9, lente de 35 mm, el 16 % inferior del cuadro despejado. Sin personas. Sin texto, letras, números, logos, marcas de agua ni símbolos políticos.
+
+ARCHIVOS Y VARIANTES:
+  26_biblioteca: biblioteca vacía
+  26_mesa: la mesa del centro, en PNG
+
+--- 27 EL AUTO DE MADRUGADA (Fondo 4K) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Estacionamiento de un liceo de ladrillo antes del amanecer, neblina baja, un poste de luz, la puerta del edificio con luz cálida. Madrugada azul, casi oscura, con una sola fuente de luz cálida. Encuadre horizontal 16:9, lente de 35 mm, el 16 % inferior del cuadro despejado. Sin personas. Sin texto, letras, números, logos, marcas de agua ni símbolos políticos.
+
+ARCHIVOS Y VARIANTES:
+  27_estacionamiento: sin auto
+  27_auto: auto familiar de los años sesenta, celeste gastado, tres cuartos de frente, sin marca, en PNG
+
+--- 28 ★ PASILLO DE LOS CARTELES (Fondo 4K) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Pasillo largo de liceo visto desde un extremo en perspectiva central: muros de ladrillo con zócalo de tablas verde oliva, casilleros metálicos ocre, ventanas de marco verde, tubos de luz en el techo, piso encerado café, doble puerta de madera con vidrio al fondo. Antes del amanecer, casi a oscuras, con luz dorada que entra solo por la puerta del fondo. Madrugada azul, casi oscura, con una sola fuente de luz cálida. Encuadre horizontal 16:9, lente de 35 mm, el 16 % inferior del cuadro despejado. Sin personas. Sin texto, letras, números, logos, marcas de agua ni símbolos políticos.
+
+ARCHIVOS Y VARIANTES:
+  28_pasillo_noche: pasillo vacío
+  28_cartel_1 a 6: seis carteles de papel amarillo pintados a mano, cada uno con una ola partida por un rasgado, en PNG
+OJO: Mismo encuadre que la 19. Carteles sin letras.
+
+--- 29 ★ CARTEL ARRANCADO (Imagen completa) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Primer plano de una mano adolescente con manga turquesa sobre un cartel de papel amarillo con una ola pintada, pegado en un muro de ladrillo. Luz de mañana pareja y algo fría, de costado, sombras cortas y ordenadas. Imagen completa en encuadre horizontal 16:9, el 16 % inferior del cuadro despejado. Sin texto, letras, números, logos, marcas de agua ni símbolos políticos.
+
+ARCHIVOS Y VARIANTES:
+  29_arranca_a: toma la esquina
+  29_arranca_b: el cartel se rompe por la mitad
+  29_arranca_c: queda solo un pedazo en el muro
+  29_pedazos: seis pedazos sueltos de papel amarillo, en PNG
+
+--- 30 ★ LO QUE MOSTRÓ EL PROYECTOR (Imagen completa) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Multitud inmensa de noche vista desde atrás, miles de cabezas en filas perfectas que se pierden en el horizonte, columnas de luz vertical hacia el cielo, banderas largas completamente lisas. Todo de plastilina, en blanco y negro. Contraluz fuerte desde el fondo, sombras largas hacia la cámara, ambiente tenso. Imagen completa en encuadre horizontal 16:9, el 16 % inferior del cuadro despejado. Sin texto, letras, números, logos, marcas de agua ni símbolos políticos.
+
+ARCHIVOS Y VARIANTES:
+  30_multitud: imagen completa en blanco y negro
+OJO: Sin símbolos, uniformes, brazos en alto ni líder.
+
+--- 31 ★ NO HAY LÍDER (PNG con alfa) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Un profesor joven de unos 25 años, delgado, pelo castaño oscuro corto y algo desordenado, camisa crema arremangada, corbata café angosta, pantalón de cotelé café, cinturón y zapatos oscuros, rostro inventado, de pie y de frente, a contraluz: solo se ve la silueta con un borde de luz azulada. Única luz: el resplandor azulado y frío de un televisor. Todo lo demás casi negro. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS Y VARIANTES:
+  31_silueta_a: firme, manos atrás
+  31_silueta_b: hombros caídos, cabeza baja
+
+--- 32 ★ LA SALA DESPUÉS (Fondo 4K) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Sala grande de liceo vista desde el fondo, a la altura de los ojos de alguien sentado: techo bajo, cortinas oscuras cerradas a los costados, un telón blanco enrollable al centro y, delante, un televisor de los años sesenta sobre un carrito metálico. El televisor está apagado, varias sillas caídas, tarjetas de cartulina en el suelo, una puerta lateral abierta por donde entra luz de día. Luz fría de día nublado y tubos fluorescentes, colores deslavados. Encuadre horizontal 16:9, lente de 35 mm, el 16 % inferior del cuadro despejado. Sin personas. Sin texto, letras, números, logos, marcas de agua ni símbolos políticos.
+
+ARCHIVOS Y VARIANTES:
+  32_sala_vacia: sala vacía
+OJO: Mismo encuadre que la 01.
+
+--- 33 EL DIARIO ESCOLAR (PNG con alfa) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Diario escolar tabloide doblado sobre una mesa, papel gastado, columnas de manchas grises en vez de letras y un recuadro vacío para una foto. Única luz: foco rojo de cuarto oscuro desde un costado. Todo en rojos y negros, contraste alto. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS Y VARIANTES:
+  33_diario: diario visto desde arriba
+OJO: Nada legible.
+
+--- 34 ★ LA ÚLTIMA FOTO (Imagen completa) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Plano medio de una fila de siete adolescentes de pie, todos con chaleco de lana turquesa profundo (#1F6C7C), todos hacen el mismo saludo con el codo doblado, el brazo pegado al cuerpo y la mano curva a la altura del hombro, dedos juntos doblados como una ola a punto de romper; el brazo nunca estirado. La del centro es una chica de 16 años de pelo castaño corto a la altura del mentón con cintillo, sin lentes, convencida y contenta. Luz de mañana pareja y algo fría, de costado, sombras cortas y ordenadas. Imagen completa en encuadre horizontal 16:9, el 16 % inferior del cuadro despejado. Sin texto, letras, números, logos, marcas de agua ni símbolos políticos.
+
+ARCHIVOS Y VARIANTES:
+  34_ultima_foto: imagen completa 16:9, a color
+OJO: Es la imagen más importante. Nora se tiene que reconocer sin lentes. Adjuntar su hoja.
+
+--- 35 ★ LA MISMA SALA, HOY (Fondo 4K) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. La misma sala de clases en 2026, vista desde el pizarrón, mismo encuadre: muros blancos, el mismo ventanal a la derecha, mesas y sillas plásticas grises en filas, proyector en el techo. Luz fría de día nublado y tubos fluorescentes, colores deslavados. Encuadre horizontal 16:9, lente de 35 mm, el 16 % inferior del cuadro despejado. Sin personas. Sin texto, letras, números, logos, marcas de agua ni símbolos políticos.
+
+ARCHIVOS Y VARIANTES:
+  35_sala_hoy: sala vacía
+  35_alumnos_1 a 5: cinco adolescentes actuales con uniforme azul oscuro, sentados, mirando el celular en la misma pose, cara iluminada por la pantalla, en PNG
+  35_alumna_a: adolescente actual con chaleco amarillo, mirando el celular
+  35_alumna_b: la misma, levanta la vista y mira a la cámara
+OJO: Generarla con la 10 adjunta, para que calcen.
+
+--- 36 ★ EL QUE GRITA (PNG con alfa) ---
+
+PROMPT:
+Fotografía cinematográfica de una maqueta artesanal hecha a mano con plastilina y materiales reales en miniatura. Huellas de dedos y pequeñas irregularidades visibles en la arcilla, pelo modelado en mechones gruesos, ropa de tela real a escala con costuras y trama a la vista, madera gastada. Personajes adolescentes y adultos con cuerpos de unas cinco cabezas de alto, manos bien formadas, ojos medianos y expresivos, cejas marcadas y gesto contenido. Colores terrosos y apagados, luz dirigida con sombras marcadas, bordes oscuros, grano fino. Adolescente alto, visto de espaldas y tres cuartos, con chaleco de lana turquesa profundo (#1F6C7C), de pie, brazos abiertos, boca abierta gritando, borde de luz azulada. Única luz: el resplandor azulado y frío de un televisor. Todo lo demás casi negro. Sujeto aislado sobre fondo gris liso y uniforme para recortar, sin escenario ni sombra en el piso, con margen a los lados y arriba. Sin texto, letras, números, logos ni marcas de agua.
+
+ARCHIVOS Y VARIANTES:
+  36_grita_a: se está levantando de la silla
+  36_grita_b: de pie, gritando
