@@ -64,6 +64,7 @@ def _ik(a, b, l1, l2, polo):
 # ------------------------------------------------------------------ cabeza
 
 RX, RY, RZ = .178, .168, .200
+CABEZA = .84            # proporción más parecida a los muñecos de los videos 2 y 3
 
 
 def _craneo(p):
@@ -103,7 +104,7 @@ def _cabeza(m, a, P):
     n = elipsoide(.031, .032, .027, 18, 14, .04, 5)
     m((n[0], n[1]), piel, T(0, -RY * .985 - .012, -.040))
     # ojos
-    esc = a.get("ojo", 1.0)
+    esc = a.get("ojo", .90)
     blanco, iris, negro, brillo = liso("#F4EFE6", .18, capa=.6), liso(a.get("iris", "#4A2A16"), .2, capa=.8), liso("#0B0706", .12, capa=1), liso("#ffffff", .2, emision=1.4)
     gx, gy = P["ojos"]
     for s in (-1, 1):
@@ -113,7 +114,7 @@ def _cabeza(m, a, P):
         m((o[0], o[1]), blanco, T(cx, cy, cz, 0, 0, s * .16))
         yaw, pit = s * .10 + gx * .55, gy * .45
         dr = np.array([math.sin(yaw) * math.cos(pit), -math.cos(yaw) * math.cos(pit), math.sin(pit)])
-        for rad, mat, av in ((.0250 * esc, iris, .955), (.0165 * esc, negro, 1.0)):
+        for rad, mat, av in ((.0290 * esc, iris, .945), (.0165 * esc, negro, 1.0)):
             d = elipsoide(rad, rad * .34, rad, 20, 8)
             ce = np.array([cx, cy, cz]) + dr * np.array([r, r * .80, r * 1.06]) * av
             m((d[0], d[1]), mat, T(*ce, -pit, 0, yaw))
@@ -139,14 +140,22 @@ def _cabeza(m, a, P):
         pts = [sobre_craneo(s * az, el + alt * .07 + eno * da, .010) for az, el, da in ((.20, .36, -.09), (.40, .44, -.01), (.62, .37, .07))]
         g = a.get("ceja", .0105)
         m(tubo(bezier(pts, 10), [g * .75, g, g * .55], 10, .75, bulto=.05, sem=2), pelo(a["pelo"]))
+        # línea de pestañas: marca el ojo, como en los muñecos anteriores
+        zc = min(.98, (1 - cierre * 1.02) * 1.06) if cierre < .95 else -.02
+        w_ = math.sqrt(max(.05, 1 - min(.97, abs(zc)) ** 2))
+        lin = [V(cx + r * 1.10 * w_ * math.sin(t) * .98, cy - r * .97 * w_ * math.cos(t) * .98, cz + zc * r * 1.13 - .002) for t in np.linspace(-1.25, 1.25, 11)]
+        m(tubo(bezier(lin, 14), [.0016, .0034, .0036, .0034, .0018], 8), liso("#24140E", .6))
     # boca
     tipo, v = P["boca"], P["boca_v"]
     labio = liso(a.get("labio", "#7A3426"), .6)
     if tipo in ("sonrisa", "seria", "pena"):
         cur = {"sonrisa": .10 * v, "seria": 0, "pena": -.10 * max(v, .3)}[tipo]
-        an = .22 + .10 * v * (tipo == "sonrisa")
+        an = .27 + .12 * v * (tipo == "sonrisa")
         pts = [sobre_craneo(x * an, -.53 + cur * (x * x) * 1.0, .001) for x in np.linspace(-1, 1, 7)]
-        m(tubo(bezier(pts, 14), [.0025, .0045, .0050, .0045, .0025], 8), labio)
+        ros = arcilla(a.get("rubor", a["piel"]), .42, .3)
+        m(tubo(bezier([q_ + V(0, .003, .0055) for q_ in pts], 14), [.002, .0075, .0062, .0075, .002], 10), ros)
+        m(tubo(bezier([q_ + V(0, .002, -.0070) for q_ in pts], 14), [.002, .0075, .0100, .0075, .002], 10), ros)
+        m(tubo(bezier([q_ + V(0, -.0045, 0) for q_ in pts], 14), [.0016, .0026, .0028, .0026, .0016], 8), labio)
     else:  # habla / asombro / llanto: boca abierta
         an, al = {"habla": (.042, .012 + .024 * v), "asombro": (.022, .028), "llanto": (.044, .024)}[tipo]
         q = sobre_craneo(0, -.56, -.004)
@@ -393,11 +402,11 @@ def construir(a, P):
     # cuello de piel
     guin, cab, lade = P["cabeza"]
     piel = arcilla(a["piel"], .5, .42)
-    base_cab = cuello + dirc * .058
+    base_cab = cuello + dirc * .034
     pon(tubo([cuello - dirc * .05, cuello + dirc * .02, base_cab + dirc * .03], [.056, .053, .056], 18), piel)
     H = np.array(Matrix.Translation(Vector(base_cab)) @ Matrix.Rotation(guin + tor * .6, 4, "Z") @ Matrix.Rotation(cab, 4, "X") @ Matrix.Rotation(lade, 4, "Y"))
     # el pivote queda en la base del cráneo
-    H = H @ T(0, -.022, RZ * .84)
+    H = H @ T(0, -.018, RZ * .84 * CABEZA, 0, 0, 0, CABEZA)
     hp = lambda pieza, mat, M=None: ma.pon(pieza, mat, G @ H if M is None else G @ H @ M)
     if a.get("cache") is None:
         a["cache"] = {}

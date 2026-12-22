@@ -260,9 +260,17 @@ class Sala:
         zoc = ["#8C9A5E", "#8A9A6C", "#7F9484", "#5F8288", "#4C7078"][fase] if not hoy else "#7C8B98"
         pared, zocalo = arcilla(par, .8, .5, False, .22, .06), arcilla(zoc, .7, .5, False, .22, .06)
         piso = arcilla("#A8784A" if not hoy else "#8D9296", .5, .45, False, .3, .12)
-        suelto(caja(8.6, 7.6, .1, .02), piso, "piso", T(0, -.1, -.05))
-        for k in range(9):     # tablas / palmetas del piso
-            suelto(caja(.012, 7.4, .012, .004), arcilla("#6E4A2A" if not hoy else "#6F7478", .9, .1), "junta", T(-3.6 + k * .9, -.1, .0))
+        if hoy:
+            suelto(caja(8.6, 7.6, .1, .02), piso, "piso", T(0, -.1, -.05))
+        else:                  # tablas una a una, con tonos distintos y juntas a la vista
+            suelto(caja(8.6, 7.6, .1, .02), arcilla("#3A2416", .9, .3), "piso", T(0, -.1, -.075))
+            rp = random.Random(21)
+            for k in range(43):
+                y = -3.9 - rp.uniform(0, 1.6)
+                while y < 3.7:
+                    l_ = rp.uniform(1.5, 2.6)
+                    suelto(caja(l_ - .012, .188, .05, .009), madera(["#9A6236", "#8A5429", "#A56C3E", "#7E4B26", "#935B31"][rp.randrange(5)], False), "tabla", T(-4.2 + k * .2, y + l_ / 2, -.025 + rp.uniform(-.002, .002), 0, 0, PI / 2))
+                    y += l_
         muros = dict(frente=(8.6, 0, 3.5, 0), fondo=(8.6, 0, -3.7, PI), izq=(7.4, -4.1, -.1, PI / 2), der=(7.4, 4.1, -.1, -PI / 2))
         for n, (w, x, y, g) in muros.items():
             if n in oculta:
@@ -275,7 +283,11 @@ class Sala:
                 for yy in (-2.43, -.06, 2.28):
                     ventana(1.95, 1.65, T(x, yy, 1.80, 0, 0, g), cielo="#CFE6F5" if not hoy else "#C8D4E2", brillo=1.5 if fase < 3 else 1.1)
             else:
-                suelto(caja(w, .12, .95, .02), zocalo, n, T(x, y, .475, 0, 0, g))
+                suelto(caja(w, .10, .95, .02), zocalo, n, T(x, y, .475, 0, 0, g))
+                if not hoy:    # zócalo de tablas verticales
+                    for j in range(int(w / .16)):
+                        q_ = (np.array(T(x, y, .47, 0, 0, g)) @ np.array([-w / 2 + .08 + j * .16, -.055, 0, 1]))
+                        suelto(caja(.150, .03, .93, .010), madera(zoc, True, .8), n, T(q_[0], q_[1], .47, 0, 0, g))
                 suelto(caja(w, .12, 2.20, .02), pared, n, T(x, y, 2.02, 0, 0, g))
                 suelto(caja(w, .15, .05, .015), madera("#7A5230", True), n, T(x, y, .96, 0, 0, g))
         suelto(caja(8.6, 7.6, .1, .02), arcilla("#D8CFBA" if not hoy else "#D5D9DB", .9, .3, False, .3), "cielo", T(0, -.1, 3.16))
@@ -342,7 +354,7 @@ class Sala:
             suelto(elipsoide(.04, .04, .04, 14, 10), liso("#C9A45A", .25, .9), "pomo", T(3.93, 1.80, 1.02))
         # pupitres
         self.puestos = []
-        s0 = silla("#C98A4A" if not hoy else "#B9A07A", "#6E7B78" if not hoy else "#50585E")
+        s0 = silla("#9C6030" if not hoy else "#B9A07A", "#6E7B78" if not hoy else "#50585E")
         s0.location = (0, 0, -20)
         rs = random.Random(7)
         for j in range(filas):
@@ -352,6 +364,12 @@ class Sala:
                     x, y, g = x + rs.uniform(-.13, .13), y + rs.uniform(-.14, .14), g + rs.uniform(-.24, .24)
                 copia(s0, x, y, 0, g)
                 self.puestos.append((x, y, g))
+                if not hoy and not orden and rs.random() < .75:      # cuadernos y lápices sobre la paleta
+                    M = np.array(T(x, y, 0, 0, 0, g))
+                    q_ = M @ np.array([rs.choice((-.14, .14)), -.56, ASIENTO + .274, 1])
+                    o = libro(rs.choice(["#7A3E2E", "#4F6E58", "#33506E", "#B98A3A"]), .15, .20, .016); o.location, o.rotation_euler = q_[:3], (0, 0, g + rs.uniform(-.3, .3))
+                    q_ = M @ np.array([.02, -.63, ASIENTO + .272, 1])
+                    suelto(tubo([V(0, 0, 0), V(.13, .02, 0)], [.006, .006], 6), arcilla(rs.choice(["#C9962E", "#8A2E22"]), .5, .2), "lapiz", T(*q_[:3], 0, 0, rs.uniform(-.5, .5)))
         self.luces(fase, hoy)
 
     def luces(self, fase, hoy):
@@ -361,10 +379,11 @@ class Sala:
             luz("AREA", (-3.7, .2, 1.9), (0, 0, .8), "#C9DBF0", 60, 5, 1.6)
             return
         sol = ["#FFC98A", "#FFD7A6", "#FFE9CC", "#DCE9F2", "#C4DCE6"][fase]
-        mundo(["#FFF0DA", "#FFF0DC", "#F2F0E6", "#CFDCE2", "#B4CDD4"][fase], .55)
-        luz("SUN", (-8, -1.5, 5), (0, .4, 0), sol, [5.0, 4.2, 3.4, 2.6, 1.6][fase], .03)
-        luz("AREA", (-3.8, 0, 1.9), (0, .3, .7), sol, 190, 5.4, 1.6)
-        luz("AREA", (.6, .2, 2.92), (.6, .2, 0), ["#FFF3E0", "#FFF4E4", "#F6F5EE", "#DCE8EC", "#C4DBE1"][fase], 130, 5, 4)
+        mundo(["#FFF0DA", "#FFF0DC", "#F2F0E6", "#CFDCE2", "#B4CDD4"][fase], .40)
+        luz("SUN", (-8, 1.8, 5), (0, -.2, 0), sol, [9.0, 4.2, 3.4, 2.6, 1.6][fase], .03)
+        luz("AREA", (-3.8, 0, 1.9), (0, .3, .7), sol, 170, 5.4, 1.6)
+        luz("AREA", (.6, .2, 2.92), (.6, .2, 0), ["#FFF3E0", "#FFF4E4", "#F6F5EE", "#DCE8EC", "#C4DBE1"][fase], 38, 5, 4)
+        luz("AREA", (1.2, 3.1, 2.7), (0, -.4, .9), "#FFEBD0", 70, 2.6, 1.4)
 
     def escribe(self, lineas, avance):
         self.piz.filepath = tex_pizarra(lineas, avance, f"pizarra_{int(avance * 1000)}_{len(lineas)}")
@@ -525,12 +544,12 @@ def pasillo(noche=False, largo=16):
         suelto(caja(largo, .12, 3.0, .02), pared, "muro", T(s * 1.78, 0, 1.5, 0, 0, PI / 2))
         suelto(caja(largo, .15, .06, .02), madera("#7A5230", False), "guarda", T(s * 1.76, 0, 2.02, 0, 0, PI / 2))
     m, pon = grupo()
-    c, me = arcilla("#5E9296", .5, .35), liso("#B9B4A8", .3, .85)
+    c, me = arcilla("#8A7448", .5, .35), liso("#B9B4A8", .3, .85)
     pon(caja(.44, .30, 1.86, .018), c, T(0, 0, .97))
-    pon(caja(.385, .02, 1.74, .012), arcilla("#6BA0A3", .5, .35), T(0, -.155, .97))
+    pon(caja(.385, .02, 1.74, .012), arcilla("#99825A", .5, .35), T(0, -.155, .97))
     for k in range(4):
         for z in (1.62, .34):
-            pon(caja(.22, .012, .016, .005), arcilla("#3E6C70", .6, .2), T(0, -.166, z + k * .034))
+            pon(caja(.22, .012, .016, .005), arcilla("#5A4828", .6, .2), T(0, -.166, z + k * .034))
     pon(caja(.025, .03, .11, .008), me, T(.13, -.175, 1.02))
     o = m.objeto("casillero")
     o.location = (0, 0, -20)

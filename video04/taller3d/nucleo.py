@@ -29,7 +29,7 @@ def nueva(ancho=1280, alto=720, muestras=12):
     s.render.engine = "CYCLES"
     c = s.cycles
     c.samples, c.use_adaptive_sampling, c.adaptive_threshold = muestras, True, .03
-    c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = 2, 1, 1, 1, 6
+    c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = 5, 3, 2, 2, 8
     c.caustics_reflective = c.caustics_refractive = False
     c.sample_clamp_indirect, c.sample_clamp_direct = 3.0, 12.0
     c.use_denoising, c.denoiser = True, "OPENIMAGEDENOISE"
@@ -41,7 +41,7 @@ def nueva(ancho=1280, alto=720, muestras=12):
     s.render.image_settings.compression = 10
     s.view_settings.view_transform = "AgX"
     try:
-        s.view_settings.look = "AgX - Base Contrast"
+        s.view_settings.look = "AgX - Medium High Contrast"
     except TypeError:
         pass
     w = bpy.data.worlds.new("mundo")
@@ -127,7 +127,8 @@ def arcilla(color, rug=.55, relieve=.55, propia=True, escala=1.0, contraste=.13,
     m, nt, b = _nodos("arcilla")
     co = _coord(nt, propia)
     grande = _ruido(nt, co, 17 * escala, 3.2)     # una sola textura para color y relieve: rinde el doble
-    alt = grande
+    fino = _ruido(nt, co, 150 * escala, 2.0)
+    alt = _mat(nt, "ADD", grande, _mat(nt, "MULTIPLY", fino, .16))
     if rubor:                                      # mejillas y nariz sonrojadas, difuminadas en la piel
         ab = nt.nodes.new("ShaderNodeVectorMath"); ab.operation = "ABSOLUTE"
         nt.links.new(co, ab.inputs[0])
@@ -178,7 +179,12 @@ def tela(color, tipo="lana", propia=True, color2=None):
         nt.links.new(mix.outputs[2], mm.inputs[6])
         mm.inputs[7].default_value = hexlin(color2)
         nt.links.new(mm.outputs[2], b.inputs["Base Color"])
-    _relieve(nt, b, alt, .75, .006)
+    if tipo == "lana":        # punto jersey: columnas de "V" apretadas
+        col = _mat(nt, "FRACT", _mat(nt, "ADD", _mat(nt, "MULTIPLY", _mat(nt, "ADD", sep.outputs[0], _mat(nt, "MULTIPLY", sep.outputs[1], .35)), 62), 50.0), 0)
+        tri = _mat(nt, "ABSOLUTE", _mat(nt, "SUBTRACT", col, .5), 0)
+        hil = _mat(nt, "ABSOLUTE", _mat(nt, "SINE", _mat(nt, "MULTIPLY", _mat(nt, "ADD", sep.outputs[2], _mat(nt, "MULTIPLY", tri, .022)), 190), 0), 0)
+        alt = _mat(nt, "ADD", _mat(nt, "MULTIPLY", fino, .5), _mat(nt, "ADD", _mat(nt, "MULTIPLY", hil, .8), _mat(nt, "MULTIPLY", _mat(nt, "SINE", _mat(nt, "MULTIPLY", col, 3.1416), 0), .7)))
+    _relieve(nt, b, alt, .8, .006)
     b.inputs["Roughness"].default_value = .92
     b.inputs["Specular IOR Level"].default_value = .12
     MATS[k] = m
@@ -230,9 +236,20 @@ def madera(color, propia=False, escala=1.0):
     mp = nt.nodes.new("ShaderNodeMapping")
     mp.inputs["Scale"].default_value = (1.2, 9, 9)
     nt.links.new(co, mp.inputs[0])
-    veta = _ruido(nt, mp.outputs[0], 5 * escala, 4)
-    _color(nt, b, color, veta, .42)
-    _relieve(nt, b, veta, .5, .008)
+    veta = _ruido(nt, mp.outputs[0], 5 * escala, 6)
+    vc = nt.nodes.new("ShaderNodeMapRange"); nt.links.new(veta, vc.inputs[0])
+    vc.inputs[1].default_value, vc.inputs[2].default_value = .34, .66
+    base = _color(nt, b, color, vc.outputs[0], .52)
+    ge = nt.nodes.new("ShaderNodeNewGeometry")
+    gasto = nt.nodes.new("ShaderNodeMapRange")       # cantos pelados, más claros, a manchas
+    nt.links.new(_mat(nt, "ADD", ge.outputs["Pointiness"], _mat(nt, "MULTIPLY", _ruido(nt, co, 14, 4), .16)), gasto.inputs[0])
+    gasto.inputs[1].default_value, gasto.inputs[2].default_value, gasto.inputs[4].default_value = .60, .68, .65
+    mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"
+    h = hexlin(color)
+    nt.links.new(gasto.outputs[0], mx.inputs[0]); nt.links.new(base.outputs[2], mx.inputs[6])
+    mx.inputs[7].default_value = tuple(min(1, v * 1.7 + .07) for v in h[:3]) + (1,)
+    nt.links.new(mx.outputs[2], b.inputs["Base Color"])
+    _relieve(nt, b, veta, .8, .010)
     b.inputs["Roughness"].default_value = .5
     MATS[k] = m
     return m

@@ -15,7 +15,7 @@ def reparto():
                      arriba=ropa("lana", MOSTAZA), manga=ropa("algodon", "#E7DCC4"), cuello="#EFE6D2", falda=ropa("lana", "#5B4636"), calcetin="#E7DCC4", zapato="#6B2F26", camara=True, tablas=0)
     R["alumna"] = dict(sem=2, piel="#EDB48C", rubor="#DF8A6C", pelo="#A0682C", peinado="largo", parte=-.30, iris="#3C6A78", pecas="#B8683F", ceja=.0095,
                        arriba=ropa("lana", AMARILLO), manga=ropa("lana", AMARILLO), cuello="#F4EBD8", falda=ropa("lana", "#8A5A2C"), calcetin="#F4EBD8", zapato="#7A4A2A", tablas=16)
-    R["profe"] = dict(sem=3, piel="#D99B70", rubor="#CC7B5C", pelo="#3B2417", peinado="corto", parte=.5, escala=1.10, ojo=.92, ceja=.0125, ancho=1.06,
+    R["profe"] = dict(sem=3, piel="#D99B70", rubor="#CC7B5C", pelo="#3B2417", peinado="corto", parte=.5, escala=1.10, ojo=.86, ceja=.0125, ancho=1.06,
                       arriba=ropa("algodon", "#E4DCC8"), manga=ropa("algodon", "#E4DCC8"), cuello="#F0E9D8", corbata="#5B3A2A", abajo=ropa("cotele", "#6A5238"), cinturon="#2A1B14", zapato="#3A2418", suela="#2A1B14", puntera=False)
     R["guardia"] = dict(sem=4, piel="#E8B08A", rubor="#D98468", pelo="#2A1B14", peinado="corto", parte=-.5, frente=.48, escala=1.07, ancho=1.08,
                         arriba=ropa("lana", "#5E6B78"), manga=ropa("lana", "#5E6B78"), cuello="#D9D2C2", abajo=ropa("cotele", "#3E4046"), zapato="#2A2A2E")
@@ -26,14 +26,14 @@ def reparto():
     R["inspector"] = dict(sem=9, piel="#D9A078", rubor="#C97C5E", pelo="#5A5048", peinado="corto", parte=.4, arriba=ropa("cotele", "#6B4A34"), manga=ropa("cotele", "#6B4A34"), abajo=ropa("cotele", "#3E4046"))
     # el curso: ocho alumnos bien distintos entre sí
     curso = [
-        dict(sem=11, piel="#8F5A3A", rubor="#7E4630", pelo="#1A110D", peinado="rizado", c="#C8553D", t="lana", abajo=ropa("cotele", "#55606B"), cuello="#EFE6D2"),
-        dict(sem=12, piel="#EDB994", rubor="#E08E70", pelo="#C08A3E", peinado="melena", parte=.3, c="#5E8C4A", t="lana", falda=ropa("lana", "#3E4A5A"), calcetin="#EFE6D2", cuello="#EFE6D2", pecas="#B8683F"),
-        dict(sem=13, piel="#C98A5C", rubor="#B96A48", pelo="#221611", peinado="corto", parte=.5, c="#4F78A8", t="rayas", c2="#E8DDC4", abajo=ropa("algodon", "#8A6A42")),
-        dict(sem=14, piel="#D9A078", rubor="#CB7B5C", pelo="#2B1A12", peinado="cola", parte=.1, c="#A8557A", t="lana", falda=ropa("lana", "#6B5340"), calcetin="#D8C48A", cuello="#F3EAD8", cintillo="#D9912F"),
-        dict(sem=15, piel="#F0C2A0", rubor="#E39476", pelo="#B4562A", peinado="corto", parte=-.5, c="#D9912F", t="cuadros", c2="#7A3E22", abajo=ropa("cotele", "#4A5A4A"), pecas="#BE6A42"),
+        dict(sem=11, piel="#8F5A3A", rubor="#7E4630", pelo="#1A110D", peinado="rizado", c="#A8472F", t="lana", abajo=ropa("cotele", "#55606B"), cuello="#EFE6D2"),
+        dict(sem=12, piel="#EDB994", rubor="#E08E70", pelo="#C08A3E", peinado="melena", parte=.3, c="#6A7A3E", t="lana", falda=ropa("lana", "#3E4A5A"), calcetin="#EFE6D2", cuello="#EFE6D2", pecas="#B8683F"),
+        dict(sem=13, piel="#C98A5C", rubor="#B96A48", pelo="#221611", peinado="corto", parte=.5, c="#3E5E86", t="rayas", c2="#E8DDC4", abajo=ropa("algodon", "#8A6A42")),
+        dict(sem=14, piel="#D9A078", rubor="#CB7B5C", pelo="#2B1A12", peinado="cola", parte=.1, c="#7C3546", t="lana", falda=ropa("lana", "#6B5340"), calcetin="#D8C48A", cuello="#F3EAD8", cintillo="#D9912F"),
+        dict(sem=15, piel="#F0C2A0", rubor="#E39476", pelo="#B4562A", peinado="corto", parte=-.5, c="#B9762A", t="cuadros", c2="#7A3E22", abajo=ropa("cotele", "#4A5A4A"), pecas="#BE6A42"),
         dict(sem=16, piel="#7A4A30", rubor="#6B3828", pelo="#140D0A", peinado="melena", parte=-.2, c="#D8C48A", t="lana", falda=ropa("lana", "#8A3F2E"), calcetin="#EFE6D2", cintillo="#C8553D"),
         dict(sem=17, piel="#E3AC82", rubor="#D48466", pelo="#5A3A20", peinado="rizado", c="#6F8A6A", t="cuadros", c2="#D8CDB0", abajo=ropa("algodon", "#5A4632"), lentes="#2A1B14"),
-        dict(sem=18, piel="#EBB890", rubor="#DD8C6C", pelo="#3A2418", peinado="largo", parte=.35, c="#7A6AA0", t="lana", falda=ropa("lana", "#4A4038"), calcetin="#C9D3D6", cuello="#EFE6D2"),
+        dict(sem=18, piel="#EBB890", rubor="#DD8C6C", pelo="#3A2418", peinado="largo", parte=.35, c="#54506E", t="lana", falda=ropa("lana", "#4A4038"), calcetin="#C9D3D6", cuello="#EFE6D2"),
     ]
     for k, c in enumerate(curso):
         base = dict(c)
