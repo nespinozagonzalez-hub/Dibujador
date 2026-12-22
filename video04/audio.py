@@ -362,61 +362,58 @@ SINTES = {f.__name__: f for f in (zumbido, papel, tiza, golpe, golpe_suave, tic,
 AMBIENTES = {"nieve", "olas", "gotas", "agua", "pasos", "pasos_varios", "susurro", "motor", "zumbido", "grillos", "pajaros",
              "proyector", "recreo", "viento", "tictac", "multitud"}     # duran todo el plano (o hasta el segundo indicado)
 
-SFX = {     # (sonido, segundo en que entra, volumen[, segundo en que termina])
-    "A00": [("nieve", 0, 1.0)],
-    "A01": [("nieve", 0, .8)],
-    "A02": [("nieve", 0, .7)],
-    "A03": [("golpe_suave", .30, .8), ("golpe_suave", 1.05, .8), ("golpe_suave", 1.85, .8), ("golpe", 2.6, .8), ("susurro", 2.6, .8)],
-    "A04": [("nieve", 0, .45)],
-    "A05": [("gotas", 0, 1.0)],
-    "A06": [("olas", 0, 1.3), ("subida", .4, .7), ("golpe", 3.0, .9)],
-    "B01": [("recreo", 0, .6), ("pajaros", 0, .8)],
-    "B02": [("pajaros", 0, .7), ("tela", 3.3, .5)],
-    "B03": [("pajaros", 0, .35)],
-    "B04": [("tictac", 0, .16)],
-    "C01": [("tictac", 0, .22)],
-    "C02": [("silla", .55, .6), ("pies", 2.0, .9), ("tela", 3.5, .8)],
-    "C03": [("silla", .7, .6), ("tictac", 0, .24), ("pasos", 1.6, .7, 6.0)],
-    "C04": [("tictac", 0, .10)],
-    "C05": [("camara", .45, 1.0)],
-    "D01": [("tiza", 2.9, .8), ("tiza", 5.9, .8)],
-    "D02": [("olas", 0, 1.2)],
-    "D03": [("tela", 1.7, .6), ("golpe_suave", 3.6, .5)],
-    "D04": [("pasos_varios", 0, .8)],
-    "E01": [("papel", 1.6, .8)],
-    "E02": [("papel", 1.0, .7), ("golpe", 1.9, .7)],
-    "E03": [("susurro", 1.0, 1.0, 4.6)],
-    "E04": [("pasos_varios", 0, .8)],
-    "E05": [("multitud", 0, 1.0), ("pajaros", 0, .3)],
-    "F01": [("silla", .3, .7)],
-    "F02": [("pasos", 0, .7)],
-    "F03": [("tictac", 0, .16), ("pajaros", 0, .3)],
-    "F04": [("grillos", 0, .9), ("motor", 0, .9)],
-    "F05": [("papel", .8, .5), ("papel", 3.2, .5), ("zumbido", 0, .3)],
-    "F06": [("desgarro", 1.05, .45), ("papel", 2.3, .6), ("papel", 3.0, .5)],
-    "G01": [("pies", 8.05, .7)],
-    "G02": [("nieve", 0, .7)],
-    "G03": [("nieve", 0, .8), ("tictac", 0, .16)],
-    "G04": [("nieve", 0, .5), ("silla", 1.5, .8)],
-    "G05": [("nieve", 0, 1.0, 1.75), ("apagado", 1.70, 1.0)],
-    "G06": [("clic", .3, .8), ("arranque", .4, 1.0), ("proyector", 1.0, .9)],
-    "G07": [("proyector", 0, .7)],
-    "H01": [("agua", 0, .9)],
-    "H02": [("gotas", 0, 1.0)],
-    "H03": [("gotas", 0, .9), ("golpe_suave", 6.2, .5)],
-    "H04": [("viento", 0, .9)],
-    "H05": [("agua", 0, 1.0)],
-    "H06": [("agua", 0, .8), ("latido", 3.4, .7), ("latido", 4.9, .8)],
-    "H07": [("gotas", 0, .8)],
-    "I01": [("zumbido", 0, .8)],
-    "I02": [("zumbido", 0, .5)],
-    "I03": [("gotas", 0, .8), ("tic", 1.6, .8), ("tic", 1.9, .8), ("clic", 6.55, 1.0)],
+# Cada entrada: (S, D) → [(sonido, segundo en que entra, volumen[, segundo en que termina])], con S = inicio de cada frase y D = duración del bloque.
+SFX = {
+    "A00": lambda S, D: [("nieve", 0, 1.0)],
+    "A01": lambda S, D: [("nieve", 0, .8)],
+    "A02": lambda S, D: [("nieve", 0, .6)],
+    "A03": lambda S, D: [("golpe", .15, .8), ("golpe", S[1] + .05, .9), ("golpe", S[2], 1.0), ("susurro", S[2], .8)],
+    "A04": lambda S, D: [("nieve", 0, .45)],
+    "A05": lambda S, D: [("gotas", 0, 1.0)],
+    "A06": lambda S, D: [("olas", 0, 1.4), ("subida", .1, .7), ("golpe", 1.85, .9)],
+    "B01": lambda S, D: [("recreo", 0, .55), ("pajaros", 0, .8)],
+    "B02": lambda S, D: [("pajaros", 0, .6), ("tela", S[1] - .1, .5)],
+    "B03": lambda S, D: [("pajaros", 0, .35, S[1]), ("subida", D - 2.6, .45)],
+    "C01": lambda S, D: [("pajaros", 0, .3, S[1]), ("silla", S[1] - .1, .7), ("golpe_suave", S[1] + .3, .8), ("tictac", S[1] + .4, .22)],
+    "C02": lambda S, D: [("silla", S[0] + .1, .5), ("pies", S[1] + .25, 1.0), ("tela", S[2], .8), ("tictac", 0, .18)],
+    "C03": lambda S, D: [("pasos", 0, .7, S[2]), ("tictac", 0, .2, S[2]), ("tictac", S[2], .6), ("golpe_suave", S[2] + .15, .7)],
+    "C04": lambda S, D: [("tictac", 0, .12), ("tela", S[1] - .4, .5)],
+    "C05": lambda S, D: [("camara", .45, 1.0)],
+    "D01": lambda S, D: [("tiza", S[1] - .1, .8), ("tiza", S[1] + .7, .6), ("tiza", S[2] - .1, .8), ("tiza", S[2] + .7, .6)],
+    "D02": lambda S, D: [("tela", .1, .9), ("golpe_suave", .35, .7), ("olas", 0, .8)],
+    "D03": lambda S, D: [("tela", .3, .6), ("pasos_varios", S[2] - .3, .6)],
+    "E01": lambda S, D: [("papel", .1, .7), ("papel", .28, .6), ("papel", .44, .6), ("papel", S[1] - .05, .7), ("golpe", S[1] + .25, .9), ("latido", S[2], .6), ("latido", S[3], .7)],
+    "E02": lambda S, D: [("susurro", 0, 1.0)],
+    "E03": lambda S, D: [("pasos", 0, .9)],
+    "E04": lambda S, D: [("pajaros", 0, .3), ("multitud", S[1] - .4, .9), ("pasos_varios", 0, .6), ("golpe", S[2] - .1, .9)],
+    "F01": lambda S, D: [("silla", .1, .6)],
+    "F02": lambda S, D: [("pasos", 0, .8)],
+    "F03": lambda S, D: [("tictac", 0, .14), ("pajaros", 0, .35)],
+    "F04": lambda S, D: [("grillos", 0, .9), ("motor", 0, .9)],
+    "F05": lambda S, D: [("papel", .15, .5), ("papel", .8, .5), ("papel", 1.4, .5), ("papel", 2.0, .5), ("grillos", 0, .3), ("tiza", S[3] - .1, .8)],
+    "F06": lambda S, D: [("papel", .05, .4), ("desgarro", S[0] + .12, .9), ("desgarro", S[1] - .05, .7), ("golpe_suave", S[1], .7)],
+    "G01": lambda S, D: [("pies", .3, .6), ("golpe_suave", S[1], .7), ("nieve", S[2] - .1, .6)],
+    "G02": lambda S, D: [("nieve", 0, .7)],
+    "G03": lambda S, D: [("nieve", 0, .6), ("tictac", 0, .3, S[2]), ("nieve", S[2] - .1, .6)],
+    "G04": lambda S, D: [("nieve", 0, .5), ("silla", S[1] - .1, .8), ("golpe", S[2] - .05, .8)],
+    "G05": lambda S, D: [("nieve", 0, 1.0, S[0] + .2), ("clic", S[0] + .1, .7), ("apagado", S[0] + .15, 1.0)],
+    "G06": lambda S, D: [("clic", S[0] + .2, .8), ("arranque", S[0] + .3, 1.0), ("proyector", S[0] + .9, .9)],
+    "G07": lambda S, D: [("proyector", 0, .6)],
+    "H01": lambda S, D: [("gotas", 0, 1.0)],
+    "H02": lambda S, D: [("papel", .1, .7), ("golpe", .38, .8), ("golpe", S[1] - .1, 1.0)],
+    "H03": lambda S, D: [("viento", 0, .9)],
+    "H04": lambda S, D: [("agua", 0, 1.0), ("papel", .1, .4)],
+    "H05": lambda S, D: [("agua", 0, .9), ("latido", 3.2, .7), ("latido", 4.6, .8)],
+    "H06": lambda S, D: [("gotas", 0, .8)],
+    "I01": lambda S, D: [("zumbido", 0, .6), ("tela", S[1] - .1, .6), ("silla", S[2] - .1, .4)],
+    "I02": lambda S, D: [("gotas", 0, .8, S[1] - .3), ("clic", S[1] - .35, 1.0)],
 }
 
+AJUSTE = {"golpe": .5, "desgarro": .45, "golpe_suave": .7}      # los golpes no deben tapar la voz
+
 # (acorde, pulsos por minuto, fuerza del pulso, caja de música)
-MUSICA = {"A00": ("tension", 0, 0, 0), "A05": ("nostalgia", 0, 0, 1), "A06": ("oscuro", 0, 0, 1),
-          "C05": ("nostalgia", 0, 0, 1), "G05": None, "G06": ("oscuro", 0, 0, 0), "G07": ("oscuro", 0, 0, 0),
-          "H05": ("nostalgia", 0, 0, 1), "H06": ("nostalgia", 0, 0, 1), "H07": None}
+MUSICA = {"A05": ("nostalgia", 0, 0, 1), "A06": ("oscuro", 0, 0, 1), "B03": ("oscuro", 0, 0, 0), "C05": ("nostalgia", 0, 0, 1), "F05": ("esperanza", 0, 0, 1), "F06": ("oscuro", 0, 0, 0),
+          "G05": None, "G06": ("oscuro", 0, 0, 0), "G07": ("oscuro", 0, 0, 1), "H04": ("nostalgia", 0, 0, 1), "H05": ("nostalgia", 0, 0, 1), "H06": None, "I02": ("esperanza", 0, 0, 1), "I03": ("esperanza", 0, 0, 1)}
 MUSICA_CAP = {"A": ("tension", 60, .5, 0), "B": ("esperanza", 0, 0, 1), "C": ("marcial", 72, .5, 0), "D": ("marcial", 80, .7, 0), "E": ("tension", 88, .9, 0),
               "F": ("nostalgia", 0, 0, 0), "G": ("tension", 60, .8, 0), "H": ("oscuro", 0, 0, 0), "I": ("nostalgia", 0, 0, 1)}
 ACORDES = {
@@ -510,12 +507,12 @@ def mezclar(plan):
     fx, voz, baja = np.zeros(n), np.zeros(n), np.ones(n)
     for p in plan:
         id = p["b"]["id"]
-        a, esc = p["inicio"], p["dur"] / p["guia"]
-        for nombre, t0, gan, *fin in SFX.get(id, []):
-            e = efecto(nombre)
-            k = int((a + t0 * esc) * SR)
+        a, S = p["inicio"], [q[0] for q in p["subs"]]
+        for nombre, t0, gan, *fin in SFX[id](S, p["dur"]) if id in SFX else []:
+            e = efecto(nombre) * AJUSTE.get(nombre, 1)
+            k = int((a + t0) * SR)
             if nombre in AMBIENTES:
-                m = int(((fin[0] * esc if fin else p["dur"]) - t0 * esc) * SR)
+                m = int(((fin[0] if fin else p["dur"]) - t0) * SR)
                 e = np.resize(e, m).copy()
                 r_ = min(m // 3, int(.12 * SR))
                 e[:r_] *= np.linspace(0, 1, r_)

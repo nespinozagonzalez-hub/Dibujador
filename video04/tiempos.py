@@ -14,8 +14,8 @@ from guion import BLOQUES
 RAIZ = Path(__file__).resolve().parent
 VOZ = RAIZ / "voz"
 
-FPS_ANIM = 8             # las duraciones calzan con 8, 12 y 24 cuadros por segundo
-PALABRAS_POR_SEG = {"NARRADOR": 2.35, "NORA": 2.2}
+
+PALABRAS_POR_SEG = {"NARRADOR": 2.3, "NORA": 2.1}
 PAUSA_CORTA = 0.35
 PAUSA_LARGA = 0.8
 PRE_DEF = 0.35
