@@ -99,7 +99,7 @@ def correr(id, muestra=0, escala=1.0):
                 render(ruta)
                 im = Image.open(ruta).convert("RGB")
                 m = Image.new("L", (W, H), 0)
-                g = 6
+                g = 14          # bien adentro del recorte: el borde sale negro y se acumularía
                 m.paste(255, (x0 + g, H - y1 + g, x1 - g, H - y0 - g))
                 m = m.filter(ImageFilter.GaussianBlur(3))
                 previa = Image.composite(im, previa, m)
