@@ -178,9 +178,11 @@ def televisor(emision=3.2):
     q = q.reshape(-1, 3)
     # esquinas redondeadas y pantalla abombada
     a, b = q[:, 0] / .2875, q[:, 2] / .2225
-    k = np.sqrt(1 - .5 * b * b * (.24 + .42 * np.abs(b) ** 6)), np.sqrt(1 - .5 * a * a * (.24 + .42 * np.abs(a) ** 6))
-    q[:, 0], q[:, 2] = q[:, 0] * k[0], q[:, 2] * k[1]
-    q[:, 1] = .030 * (a * a + b * b)
+    m_ = np.maximum(np.abs(a), np.abs(b))
+    k = m_ / np.maximum((np.abs(a) ** 5 + np.abs(b) ** 5) ** .2, 1e-6)      # del rectángulo a una superelipse
+    k = 1 + (k - 1) * m_ ** 3
+    q[:, 0], q[:, 2] = q[:, 0] * k, q[:, 2] * k
+    q[:, 1] = .010 * (a * a + b * b)
     o.data.vertices.foreach_set("co", q.astype(np.float32).ravel())
 
     def cuadro(n):
@@ -607,7 +609,7 @@ def biblioteca():
     suelto(caja(9, 9, .1, .02), piso, "piso", T(0, 0, -.05))
     suelto(caja(9, .12, 3.6, .02), pared, "fondo", T(0, 3.6, 1.8))
     suelto(caja(9, 9, .1, .02), arcilla("#C9BA9A", .9, .3, False, .3), "techo", T(0, 0, 3.6))
-    for yy in (-3.4, -1.0, 1.4, 3.4):
+    for yy in (-3.95, -3.4, -1.0, 1.4, 3.4):
         suelto(caja(.6, .12, 3.6, .02), pared, "izq", T(-4.4, yy, 1.8, 0, 0, PI / 2))
     for yy in (-2.2, .2, 2.4):
         suelto(caja(1.9, .12, .8, .02), pared, "izq", T(-4.4, yy, .4, 0, 0, PI / 2))

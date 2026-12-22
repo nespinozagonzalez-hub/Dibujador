@@ -52,7 +52,7 @@ def ambiente_reunion(k=1.0):
     luz("AREA", (0, -5.8, 3.3), (0, 0, 1), "#7FA8CC", 420 * k, 7, 1.0)          # contorno azul desde atrás
 
 
-@toma("A00", 6)
+@toma("A00", 4)
 def _(R, D):
     sala_reunion(); telon(T(0, 5.25, 2.1)); ambiente_reunion(.5)
     tv = pone_tv(3.0); l = luz_tv(300)
@@ -65,7 +65,7 @@ def _(R, D):
     return c
 
 
-@toma("A01", 5)
+@toma("A01", 3)
 def _(R, D):
     sala_reunion(); telon(T(0, 5.25, 2.1)); ambiente_reunion()
     tv = pone_tv(4.2); l = luz_tv()
@@ -98,7 +98,7 @@ def caras_tv(R, nombres, xs, ys, cam=None):
     return A, l
 
 
-@toma("A02", 5)
+@toma("A02", 3)
 def _(R, D):
     xs = (-1.5, -.76, 0, .76, 1.5)
     A, l = caras_tv(R, ["c4_ola", "c5_ola", "c2_ola", "c7_ola", "c0_ola"], xs, (0,) * 5)
@@ -116,7 +116,7 @@ def _(R, D):
     return c
 
 
-@toma("A03", 5)
+@toma("A03", 3)
 def _(R, D):
     """Ráfaga: cuatro mini planos en una misma escena, separados en el espacio."""
     S = Sala(1, True, oculta=("fondo",))
@@ -158,7 +158,7 @@ def _(R, D):
     return c
 
 
-@toma("A04", 5, fija=False)
+@toma("A04", 3, fija=False)
 def _(R, D):
     sala_reunion(); telon(T(0, 5.2, 2.1), img=lienzo("claro", 64, 36, "#DCEBEE", lambda d, im: None), emision=1.15)
     mundo("#5F8FA8", .10)
@@ -220,7 +220,7 @@ def cuarto_frontal(R, foto=None):
     return m, fo
 
 
-@toma("A05", 6)
+@toma("A05", 4)
 def _(R, D):
     on, fo = cuarto_frontal(R)
     papel = lamina(.52, .38, arcilla("#EADFD0", .6, .1), T(0, -.60, .965, -PI / 2))
@@ -335,7 +335,7 @@ def mar():
     return mueve
 
 
-@toma("A06", 5)
+@toma("A06", 3)
 def _(R, D):
     mv = mar()
 
@@ -358,7 +358,7 @@ def curso(S, R, hasta=10, sufijo=lambda k: "", salta=(), clase=Muneco, **k):
     return A
 
 
-@toma("B01", 5)
+@toma("B01", 3)
 def _(R, D):
     S = Sala(0)
     A = curso(S, R, 15, clase=Actor)
@@ -380,7 +380,7 @@ def _(R, D):
     return c
 
 
-@toma("B02", 5, fija=False)
+@toma("B02", 3, fija=False)
 def _(R, D):
     S = Sala(0); S.escritorio.location = (-2.4, 2.6, 0)
     curso(S, R, 13, salta=(12, 11), sufijo=lambda k: "")
@@ -402,7 +402,7 @@ def _(R, D):
     return c
 
 
-@toma("B03", 6)
+@toma("B03", 4)
 def _(R, D):
     S = Sala(0, oculta=("frente",)); x, y, g = S.puestos[7]
     curso(S, R, 15, salta=(7,))
@@ -414,7 +414,7 @@ def _(R, D):
     return c
 
 
-@toma("B04", 6)
+@toma("B04", 4)
 def _(R, D):
     S = Sala(0, oculta=("fondo",)); S.escritorio.location = (-2.4, 2.6, 0)
     p = Actor(R["profe"], pose())
@@ -430,7 +430,7 @@ def _(R, D):
 
 # ============================================================ II · disciplina
 
-@toma("C01", 5)
+@toma("C01", 3)
 def _(R, D):
     Sala(1, True)
 
@@ -439,7 +439,7 @@ def _(R, D):
     return c
 
 
-@toma("C02", 5)
+@toma("C02", 3)
 def _(R, D):
     S = Sala(1, True, oculta=("frente",))
     F = [S.puestos[k] for k in range(5)]
@@ -474,7 +474,7 @@ def _(R, D):
     return c
 
 
-@toma("C03", 5)
+@toma("C03", 3)
 def _(R, D):
     S = Sala(1, True, oculta=("frente",))
     curso(S, R, 15, salta=(7,), sufijo=lambda k: "_ola" if k in (4, 11) else "", )
@@ -496,7 +496,7 @@ def _(R, D):
     return c
 
 
-@toma("C04", 5)
+@toma("C04", 3)
 def _(R, D):
     S = Sala(1, True, oculta=("frente",))
     F = S.puestos[:5]
@@ -515,7 +515,7 @@ def _(R, D):
     return c
 
 
-@toma("C05", 6)
+@toma("C05", 4)
 def _(R, D):
     Sala(1, True, oculta=("frente",))
     n = Actor(R["nora"], pose())
@@ -532,7 +532,7 @@ def _(R, D):
 
 # ============================================================ III · comunidad
 
-@toma("D01", 5, fija=True)
+@toma("D01", 3, fija=True)
 def _(R, D):
     S = Sala(2, True)
     curso(S, R, 15, sufijo=lambda k: "_ola" if k in (1, 5, 8, 9, 12) else "", boca="seria")
@@ -552,7 +552,7 @@ def _(R, D):
     return c
 
 
-@toma("D02", 5)
+@toma("D02", 3)
 def _(R, D):
     mv = mar()
     g = [Actor(R[n], saludo(pose(boca="seria"))) for n in ("c0_ola", "c3_ola", "c4_ola", "c7_ola", "c6_ola", "c1_ola", "c5_ola", "c2_ola")]
@@ -570,7 +570,7 @@ def _(R, D):
     return c
 
 
-@toma("D03", 6, fija=True)
+@toma("D03", 4, fija=True)
 def _(R, D):
     S = Sala(2, True, oculta=("frente",))
     curso(S, R, 15, salta=(1, 2, 3), sufijo=lambda k: "_ola" if k % 2 else "", boca="seria")
@@ -604,7 +604,7 @@ def paso_por(R, n, x, y0, v, giro, fase=0.0, sal=None):
     return mueve
 
 
-@toma("D04", 5)
+@toma("D04", 3)
 def _(R, D):
     pasillo()
     v = .95
@@ -623,7 +623,7 @@ def _(R, D):
 
 # ============================================================ IV · acción
 
-@toma("E01", 6)
+@toma("E01", 4)
 def _(R, D):
     S = Sala(3, True, oculta=("izq",) if False else ())
     curso(S, R, 15, salta=(1, 2, 7, 12), sufijo=lambda k: "_ola" if k not in (0, 9) else "", boca="seria")
@@ -649,7 +649,7 @@ def _(R, D):
     return c
 
 
-@toma("E02", 6, fija=True)
+@toma("E02", 4, fija=True)
 def _(R, D):
     S = Sala(3, True, oculta=("frente",))
     curso(S, R, 15, salta=(1, 2, 3), sufijo=lambda k: "_ola", boca="seria")
@@ -671,7 +671,7 @@ def _(R, D):
     return c
 
 
-@toma("E03", 6, fija=True)
+@toma("E03", 4, fija=True)
 def _(R, D):
     pared = arcilla("#C9A878", .85, .5, False, .22, .06)
     suelto(caja(9, .12, 4.6, .02), pared, "muro", T(0, 1.9, 2.3)); suelto(caja(9, 6, .1, .02), arcilla("#6A5644", .6, .5, False, .3), "piso", T(0, 0, -.05))
@@ -692,7 +692,7 @@ def _(R, D):
     return c
 
 
-@toma("E04", 5)
+@toma("E04", 3)
 def _(R, D):
     pasillo()
     v = -1.0
@@ -715,7 +715,7 @@ def _(R, D):
     return c
 
 
-@toma("E05", 5)
+@toma("E05", 3)
 def _(R, D):
     ladera_patio()
     col = [Muneco(R[f"c{k}"], pose()).o for k in range(8)]
@@ -765,7 +765,7 @@ def _(R, D):
 
 # ============================================================ V · los rompeolas
 
-@toma("F01", 5)
+@toma("F01", 3)
 def _(R, D):
     S = Sala(3, True); S.escribe(["Fuerza por la disciplina", "Fuerza por la comunidad"], 1)
     A = curso(S, R, 15, salta=(7,), sufijo=lambda k: "_ola", boca="seria", clase=Actor)
@@ -790,7 +790,7 @@ def _(R, D):
     return c
 
 
-@toma("F02", 5)
+@toma("F02", 3)
 def _(R, D):
     pasillo()
     v = .85
@@ -812,7 +812,7 @@ def _(R, D):
     return c
 
 
-@toma("F03", 5)
+@toma("F03", 3)
 def _(R, D):
     biblioteca()
     a, b = Actor(R["alumna"], pose()), Actor(R["biblio"], pose())
@@ -826,7 +826,7 @@ def _(R, D):
     return c
 
 
-@toma("F04", 5)
+@toma("F04", 3)
 def _(R, D):
     estacionamiento()
     a = auto()
@@ -870,7 +870,7 @@ def cartel(k, x, y, z, lado, noche=True):
     return o
 
 
-@toma("F05", 5)
+@toma("F05", 3)
 def _(R, D):
     pasillo(True)
     for k, (s, y, z) in enumerate(((-1, -3.7, 2.46), (1, -2.9, 2.50), (-1, -1.6, 2.44), (1, -.5, 2.47), (1, 1.7, 2.45), (-1, 3.6, 2.5))):
@@ -900,7 +900,7 @@ def _(R, D):
     return c
 
 
-@toma("F06", 6)
+@toma("F06", 4)
 def _(R, D):
     pasillo(False, 10)
     im = imagen(tex_cartel(1), 0, .8)
@@ -948,7 +948,7 @@ def _(R, D):
 
 # ============================================================ VI · la reunión
 
-@toma("G01", 5)
+@toma("G01", 3)
 def _(R, D):
     S = Sala(4, True); S.escribe(["Fuerza por la disciplina", "Fuerza por la comunidad", "Fuerza por la acción"], 1)
     A = curso(S, R, 15, sufijo=lambda k: "_ola", boca="seria", clase=Actor)
@@ -966,7 +966,7 @@ def _(R, D):
     return c
 
 
-@toma("G02", 5)
+@toma("G02", 3)
 def _(R, D):
     sala_reunion(); telon(T(0, 5.25, 2.1)); ambiente_reunion()
     tv = pone_tv(4.2); l = luz_tv()
@@ -978,7 +978,7 @@ def _(R, D):
     return c
 
 
-@toma("G03", 5)
+@toma("G03", 3)
 def _(R, D):
     xs = (-1.5, -.76, 0, .76, 1.5)
     A, l = caras_tv(R, ["c1_ola", "c0_ola", "nora_ola", "c4_ola", "c6_ola"], xs, (0,) * 5)
@@ -1001,7 +1001,7 @@ def _(R, D):
     return c
 
 
-@toma("G04", 5)
+@toma("G04", 3)
 def _(R, D):
     sala_reunion(); telon(T(0, 5.25, 2.1)); ambiente_reunion(.8)
     tv = pone_tv(4.0); l = luz_tv()
@@ -1018,7 +1018,7 @@ def _(R, D):
     return c
 
 
-@toma("G05", 6)
+@toma("G05", 4)
 def _(R, D):
     sala_reunion(); telon(T(0, 5.25, 2.1)); mundo("#6F9DB5", .12)
     tv = pone_tv(3.4); l = luz_tv(260)
@@ -1085,7 +1085,7 @@ def _(R, D):
 MULT = "/tmp/render04/multitud.png"
 
 
-@toma("G06", 5)
+@toma("G06", 3)
 def _(R, D):
     sala_reunion(); telon(T(0, 5.2, 2.15), 5.0, 2.82, img=MULT, emision=1.25)
     mundo("#8FA0AA", .16)
@@ -1101,7 +1101,7 @@ def _(R, D):
     return c
 
 
-@toma("G07", 5)
+@toma("G07", 3)
 def _(R, D):
     xs = (-1.5, -.76, 0, .80, 1.6)
     A, l = caras_tv(R, ["c5_ola", "c2_ola", "c7_ola", "guardia_ola", "c3_ola"], xs, (0,) * 5)
@@ -1149,7 +1149,7 @@ def bandeja_cerca(R, foto, velo, quien="nora"):
     return on, h, n, revela
 
 
-@toma("H01", 6)
+@toma("H01", 4)
 def _(R, D):
     on, h, n, rev = bandeja_cerca(R, cuadro_de("G03", .3), .95)
 
@@ -1162,7 +1162,7 @@ def _(R, D):
     return c
 
 
-@toma("H02", 6)
+@toma("H02", 4)
 def _(R, D):
     pared = arcilla("#6A5A54", .85, .5, False, .25, .1)
     suelto(caja(12, .12, 4, .02), pared, "fondo", T(1, 1.4, 1.6))
@@ -1188,7 +1188,7 @@ def _(R, D):
     return c
 
 
-@toma("H03", 6)
+@toma("H03", 4)
 def _(R, D):
     cuarto_oscuro(); 
     foto = cuadro_de("A03", .36)
@@ -1222,7 +1222,7 @@ def _(R, D):
     return c
 
 
-@toma("H04", 5, fija=True)
+@toma("H04", 3, fija=True)
 def _(R, D):
     sala_reunion(); telon(T(0, 5.25, 2.1))
     s0 = silla("#8A6A4A", "#50585A", False); s0.location.z = NAD
@@ -1248,7 +1248,7 @@ def _(R, D):
     return c
 
 
-@toma("H05", 6)
+@toma("H05", 4)
 def _(R, D):
     on, fo = cuarto_frontal(R)
     h = lamina(.54, .391, arcilla("#EADFD0", .6, .1), T(0, -.60, 1.2, -PI / 2), "papel", 6, 5)
@@ -1284,7 +1284,7 @@ def _(R, D):
 NORA_FOTO = "/tmp/render04/ultima.png"
 
 
-@toma("H06", 6)
+@toma("H06", 4)
 def _(R, D):
     on, h, n, rev = bandeja_cerca(R, NORA_FOTO, 0)
 
@@ -1299,7 +1299,7 @@ def _(R, D):
     return c
 
 
-@toma("H07", 6)
+@toma("H07", 4)
 def _(R, D):
     on, fo = cuarto_frontal(R)
     h = lamina(.54, .391, imagen(foto_revelada(NORA_FOTO, 1.6, 0, "ultima_final"), 0, .5), None, "papel", 6, 5)
@@ -1342,7 +1342,7 @@ def sala_hoy(R, act):
     return S, A
 
 
-@toma("I01", 5)
+@toma("I01", 3)
 def _(R, D):
     S, A = sala_hoy(R, (0, 1, 2, 3, 4, 6, 7, 8))
 
@@ -1355,7 +1355,7 @@ def _(R, D):
     return c
 
 
-@toma("I02", 6, fija=False)
+@toma("I02", 4, fija=False)
 def _(R, D):
     S, A = sala_hoy(R, (1, 2, 3, 7))
     x, y, g = S.puestos[7]
@@ -1378,7 +1378,7 @@ def _(R, D):
     return c
 
 
-@toma("I03", 6)
+@toma("I03", 4)
 def _(R, D):
     on, fo = cuarto_frontal(R)
     suelto(tubo(bezier([V(-2, -.42, 1.99), V(0, -.42, 1.93), V(2, -.42, 1.99)], 30), [.007, .007], 8), liso("#C9B89A", .8), "cuerda2")

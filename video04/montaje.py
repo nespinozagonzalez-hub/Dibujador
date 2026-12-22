@@ -69,7 +69,7 @@ def capa_texto(p, previa):
         d.text((110, 92), "LA TERCERA", font=bold(200), fill="#23434A")
         d.text((110, 262), "OLA", font=bold(300), fill="#1E6E6E")
         s = nueva()
-        ImageDraw.Draw(s).text((116, 600), "El profesor que convirtió su clase en una dictadura", font=fuente("BarlowCondensed-SemiBold.ttf", 46), fill="#4A3A2C")
+        ImageDraw.Draw(s).text((116, 958), "El profesor que convirtió su clase en una dictadura", font=fuente("BarlowCondensed-SemiBold.ttf", 54), fill=CREMA)
         out += [(im, lambda t: suave((t - 2.6) / .25)), (s, lambda t: suave((t - 3.4) / .3))]
     if b["id"] == "I04":
         im = nueva()
@@ -110,7 +110,7 @@ FUNDIDO = {"A00": (.8, 0), "A06": (0, .5), "B01": (.5, 0), "B04": (0, .3), "F06"
 
 _yy, _xx = np.mgrid[0:H, 0:W]
 VIN = Image.fromarray((np.clip(((_xx / W - .5) ** 2 + (_yy / H - .5) ** 2) * 2 - .38, 0, 1) * 150).astype(np.uint8))
-GRANO = [Image.fromarray((np.random.default_rng(k).normal(128, 7.0, (H, W))).clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.6)) for k in range(6)]
+GRANO = [Image.fromarray((np.random.default_rng(k).normal(128, 5.0, (H, W))).clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.6)) for k in range(6)]
 NEGRO = Image.new("RGB", (W, H))
 
 
@@ -170,7 +170,7 @@ def codifica(ps, ruta, previa, textos=True, sonido=None, crf=18):
     c = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-"]
     if sonido:
         c += ["-i", str(sonido), "-c:a", "aac", "-b:a", "192k", "-af", "loudnorm=I=-16:TP=-1.5:LRA=14", "-ar", "48000", "-shortest"]
-    c += ["-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf), "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(ruta)]
+    c += ["-c:v", "libx264", "-preset", "medium" if crf > 20 else "fast", "-crf", str(crf), "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(ruta)]
     pr = subprocess.Popen(c, stdin=subprocess.PIPE)
     for p in ps:
         for f in cuadros(p, previa, textos):
@@ -213,6 +213,6 @@ if __name__ == "__main__":
         tmp = Path("/tmp") / f"mezcla04_{modo}{''.join(ids)}.wav"
         audio.guardar(x + v, tmp)
         nom = "GamiAula_YT04_" + (modo if not ids else f"{modo}_{'_'.join(ids)}")
-        codifica(ps, SALIDA / f"{nom}.mp4", modo == "previa", sonido=tmp, crf=21 if modo == "previa" else 17)
+        codifica(ps, SALIDA / f"{nom}.mp4", modo == "previa", sonido=tmp, crf=25 if modo == "previa" else 19)
         srt(ps, SALIDA / f"{nom}.srt")
         print(SALIDA / f"{nom}.mp4")
